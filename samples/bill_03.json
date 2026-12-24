@@ -1,0 +1,61 @@
+{
+  "document_type": "receipt",
+  "invoice_number": "R-10293",
+  "invoice_date": "2026-02-03",
+  "supplier": {
+    "name": "Hotel Saravana Tiffin",
+    "gstin": "29ZZACH5502H1ZO",
+    "address": "5 MG Road, Bengaluru",
+    "state": "Karnataka",
+    "state_code": "29"
+  },
+  "buyer": {
+    "name": null,
+    "gstin": null,
+    "address": null,
+    "state": null,
+    "state_code": null
+  },
+  "place_of_supply": null,
+  "reverse_charge": null,
+  "line_items": [
+    {
+      "description": "Masala Dosa",
+      "hsn_sac": null,
+      "quantity": "2",
+      "unit": null,
+      "rate": "90.00",
+      "taxable_value": "180.00",
+      "gst_rate": null,
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": null,
+      "total": null
+    },
+    {
+      "description": "Filter Coffee",
+      "hsn_sac": null,
+      "quantity": "2",
+      "unit": null,
+      "rate": "30.00",
+      "taxable_value": "60.00",
+      "gst_rate": null,
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": null,
+      "total": null
+    }
+  ],
+  "totals": {
+    "taxable_value": "240.00",
+    "cgst": "6.00",
+    "sgst": "6.00",
+    "igst": null,
+    "tax_total": null,
+    "discount": null,
+    "other_charges": null,
+    "round_off": null,
+    "grand_total": "252.00"
+  },
+  "amount_in_words": null
+}

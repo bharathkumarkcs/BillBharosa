@@ -1,0 +1,61 @@
+{
+  "document_type": "gst_invoice",
+  "invoice_number": "ST/1189",
+  "invoice_date": "2025-08-30",
+  "supplier": {
+    "name": "Sabarmati Textiles",
+    "gstin": "24ZZCFS3390S1ZI",
+    "address": "Ring Road, Surat",
+    "state": "Gujarat",
+    "state_code": "24"
+  },
+  "buyer": {
+    "name": "Rann Garments",
+    "gstin": "24ZZCFR8125R1ZM",
+    "address": "Station Road, Bhuj",
+    "state": "Gujarat",
+    "state_code": "24"
+  },
+  "place_of_supply": "Gujarat (24)",
+  "reverse_charge": "No",
+  "line_items": [
+    {
+      "description": "Polyester blend fabric",
+      "hsn_sac": "5407",
+      "quantity": "80",
+      "unit": "MTR",
+      "rate": "212.75",
+      "taxable_value": "17020.00",
+      "gst_rate": "12",
+      "cgst_amount": "1021.20",
+      "sgst_amount": "1021.20",
+      "igst_amount": null,
+      "total": "19062.40"
+    },
+    {
+      "description": "Cotton thread cones",
+      "hsn_sac": "5204",
+      "quantity": "40",
+      "unit": "PCS",
+      "rate": "96.25",
+      "taxable_value": "3850.00",
+      "gst_rate": "12",
+      "cgst_amount": "231.00",
+      "sgst_amount": "231.00",
+      "igst_amount": null,
+      "total": "4312.00"
+    }
+  ],
+  "totals": {
+    "taxable_value": "20870.00",
+    "cgst": "1252.20",
+    "sgst": "1252.20",
+    "igst": null,
+    "tax_total": null,
+    "discount": null,
+    "other_charges": null,
+    "round_off": "-0.40",
+    "grand_total": "23374.00"
+  },
+  "amount_in_words": "Twenty Three Thousand Three Hundred Seventy Four Rupees Only"
+}

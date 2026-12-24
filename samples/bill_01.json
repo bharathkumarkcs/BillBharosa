@@ -1,0 +1,74 @@
+{
+  "document_type": "gst_invoice",
+  "invoice_number": "733",
+  "invoice_date": "2025-04-05",
+  "supplier": {
+    "name": "Shree Solutions",
+    "gstin": "19KZYCG1000W1Z1",
+    "address": "12 Park Street, Kolkata",
+    "state": "West Bengal",
+    "state_code": "19"
+  },
+  "buyer": {
+    "name": "Sri Marketing Private Limited",
+    "gstin": "27IAVCX4837X1ZE",
+    "address": "44 Linking Road, Mumbai",
+    "state": "Maharashtra",
+    "state_code": "27"
+  },
+  "place_of_supply": "Maharashtra (27)",
+  "reverse_charge": "No",
+  "line_items": [
+    {
+      "description": "Split AC 1.5 Ton",
+      "hsn_sac": "8415",
+      "quantity": "3",
+      "unit": "PCS",
+      "rate": "43646.00",
+      "taxable_value": "130938.00",
+      "gst_rate": "28",
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": "36662.64",
+      "total": "167600.64"
+    },
+    {
+      "description": "Air Cooler 50 L",
+      "hsn_sac": "8479",
+      "quantity": "2",
+      "unit": "PCS",
+      "rate": "6384.57",
+      "taxable_value": "12769.14",
+      "gst_rate": "18",
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": "2298.45",
+      "total": "15067.59"
+    },
+    {
+      "description": "Voltage Stabilizer",
+      "hsn_sac": "8504",
+      "quantity": "2",
+      "unit": "PCS",
+      "rate": "15961.43",
+      "taxable_value": "31922.86",
+      "gst_rate": "18",
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": "5746.11",
+      "total": "37668.97"
+    }
+  ],
+  "totals": {
+    "taxable_value": "175630.00",
+    "cgst": "0.00",
+    "sgst": "0.00",
+    "igst": "44707.20",
+    "tax_total": null,
+    "discount": null,
+    "other_charges": null,
+    "round_off": "-0.20",
+    "grand_total": "220337.00"
+  },
+  "amount_in_words": "Two Lakh Twenty Thousand Three Hundred Thirty Seven Rupees Only"
+}

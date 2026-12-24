@@ -1,0 +1,7 @@
+# BRD section 7.2, rule G05. Rates in percent.
+# A bill dated on or after `from` uses that list. The list with from: null applies to older bills.
+periods:
+  - from: "2025-09-22"
+    rates: [0, 0.1, 0.25, 1.5, 3, 5, 18, 40]
+  - from: null
+    rates: [0, 0.1, 0.25, 1.5, 3, 5, 6, 12, 18, 28, 40]

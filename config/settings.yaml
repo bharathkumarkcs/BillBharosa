@@ -1,0 +1,12 @@
+# BRD section 14.2. Change only with the owner's agreement (every part depends on it).
+money_tolerance: {pass: 0.05, near: 1.00}
+name_similarity: 0.90
+points: {three_agree: 50, first_two_agree: 45, two_of_three: 40, proof: 30, no_rule: 10, confidence: 20}
+default_min_prob: 0.80
+image: {longest_side: 1600, band_width: 1600}
+bands: [[0.0, 0.45], [0.30, 0.75], [0.55, 1.0]]
+limits: {files: 20, file_mb: 10, pdf_pages: 5, megapixels: 40, min_side_px: 400}
+patram: {timeout_seconds: 120, retries: 2, bills_at_once: 2, max_tokens_full: 3000, max_tokens_zoom: 800}
+always_review_above: null
+own_gstins: []
+today: null

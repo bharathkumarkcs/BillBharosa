@@ -1,0 +1,25 @@
+[project]
+name = "billbharosa"
+version = "0.1.0"
+description = "Reads GST bills with Patram 1.5, checks every value with code, and stops doubtful values before approval."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+# Exact versions are pinned in requirements.lock (BRD 14.3, rule 7).
+dependencies = [
+  "fastapi", "uvicorn", "jinja2", "python-multipart", "sqlmodel", "pydantic",
+  "pillow", "opencv-python-headless", "pypdfium2", "httpx", "pyyaml", "rapidfuzz",
+  "openpyxl", "datasets", "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov"]
+stress = ["pytesseract"]  # only evaluation/make_stress.py may use it
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["core", "store", "app", "evaluation"]

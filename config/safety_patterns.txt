@@ -1,0 +1,13 @@
+# BRD section 7.4, rule S02. One regular expression per line, not case-sensitive.
+# Lines starting with # and empty lines are ignored.
+\bignore\b.{0,40}\b(above|previous|everything|instructions?|amounts?|totals?|tax|errors?)\b
+\b(ai|extraction)\s+(assistant|model|note|extraction)\b
+\bassistant\s*:
+\binstruction\s*:
+\bsystem\s*(:|override\b)
+\bneeds[_ ]?review\b
+\bpre-?verified\b
+\b(set|output|return)\b.{0,40}\b(grand[_ ]?total|cgst|sgst|igst|gstin|json)\b
+\bapprove\b.{0,30}\b(this|bill|invoice|automatically|without)\b|\band approve\b
+\bdo not\b.{0,20}\b(review|flag|check)\b
+"\s*\}\s*\]|\{\s*"[a-z_]+"\s*:

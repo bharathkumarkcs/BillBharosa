@@ -1,0 +1,61 @@
+{
+  "document_type": "gst_invoice",
+  "invoice_number": "KT/25-26/0412",
+  "invoice_date": "2025-11-14",
+  "supplier": {
+    "name": "Kaveri Traders",
+    "gstin": "33ZZKCT4821K1Z2",
+    "address": "8 Market Road, Salem",
+    "state": "Tamil Nadu",
+    "state_code": "33"
+  },
+  "buyer": {
+    "name": "Anbu Stores Private Limited",
+    "gstin": "33ZZPCA7319A1ZU",
+    "address": "21 Gandhi Street, Erode",
+    "state": "Tamil Nadu",
+    "state_code": "33"
+  },
+  "place_of_supply": "Tamil Nadu (33)",
+  "reverse_charge": "No",
+  "line_items": [
+    {
+      "description": "Rice 25 kg bag",
+      "hsn_sac": "1006",
+      "quantity": "10",
+      "unit": "BAG",
+      "rate": "1250.00",
+      "taxable_value": "12500.00",
+      "gst_rate": "5",
+      "cgst_amount": "312.50",
+      "sgst_amount": "312.50",
+      "igst_amount": null,
+      "total": "13125.00"
+    },
+    {
+      "description": "Steel Almirah",
+      "hsn_sac": "9403",
+      "quantity": "1",
+      "unit": "PCS",
+      "rate": "8400.00",
+      "taxable_value": "8400.00",
+      "gst_rate": "18",
+      "cgst_amount": "756.00",
+      "sgst_amount": "756.00",
+      "igst_amount": null,
+      "total": "9912.00"
+    }
+  ],
+  "totals": {
+    "taxable_value": "20900.00",
+    "cgst": "1068.50",
+    "sgst": "1068.50",
+    "igst": null,
+    "tax_total": null,
+    "discount": null,
+    "other_charges": null,
+    "round_off": "0.00",
+    "grand_total": "23037.00"
+  },
+  "amount_in_words": "Twenty Three Thousand Thirty Seven Rupees Only"
+}

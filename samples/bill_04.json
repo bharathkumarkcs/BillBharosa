@@ -1,0 +1,61 @@
+{
+  "document_type": "gst_invoice",
+  "invoice_number": "NCS-2025-0187",
+  "invoice_date": "2025-07-18",
+  "supplier": {
+    "name": "Nimbus Cloud Services LLP",
+    "gstin": "29ZZBFN6614N1ZR",
+    "address": "Tower B, Outer Ring Road, Bengaluru",
+    "state": "Karnataka",
+    "state_code": "29"
+  },
+  "buyer": {
+    "name": "Malabar Exports",
+    "gstin": "32ZZCFM2087M1Z3",
+    "address": "Willingdon Island, Kochi",
+    "state": "Kerala",
+    "state_code": "32"
+  },
+  "place_of_supply": "Kerala (32)",
+  "reverse_charge": "No",
+  "line_items": [
+    {
+      "description": "Website hosting annual plan",
+      "hsn_sac": "998315",
+      "quantity": "1",
+      "unit": "NOS",
+      "rate": "24000.00",
+      "taxable_value": "24000.00",
+      "gst_rate": "18",
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": "4320.00",
+      "total": "28320.00"
+    },
+    {
+      "description": "Domain renewal",
+      "hsn_sac": "998319",
+      "quantity": "2",
+      "unit": "NOS",
+      "rate": "850.00",
+      "taxable_value": "1700.00",
+      "gst_rate": "18",
+      "cgst_amount": null,
+      "sgst_amount": null,
+      "igst_amount": "306.00",
+      "total": "2006.00"
+    }
+  ],
+  "totals": {
+    "taxable_value": "25700.00",
+    "cgst": null,
+    "sgst": null,
+    "igst": "4626.00",
+    "tax_total": null,
+    "discount": null,
+    "other_charges": null,
+    "round_off": null,
+    "grand_total": "30326.00"
+  },
+  "amount_in_words": "Thirty Thousand Three Hundred Twenty Six Rupees Only"
+}

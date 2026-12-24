@@ -1,0 +1,44 @@
+{
+  "bill_id": "b_0012",
+  "state": "NEEDS_REVIEW",
+  "document_type": "gst_invoice",
+  "approve_locked": true,
+  "values_left": 1,
+  "flags": [],
+  "values": [
+    {
+      "value_id": "v_0101",
+      "field": "supplier.gstin",
+      "item_no": null,
+      "needed": true,
+      "value": "19KZYCG1000W1Z1",
+      "status": "accept",
+      "points": 99.6,
+      "reason_code": null,
+      "other_readings": [],
+      "expected_by_maths": null,
+      "human_status": "NONE",
+      "final_value": "19KZYCG1000W1Z1"
+    },
+    {
+      "value_id": "v_0117",
+      "field": "totals.grand_total",
+      "item_no": null,
+      "needed": true,
+      "value": "220337.00",
+      "status": "send_for_review",
+      "points": 48.0,
+      "reason_code": "READS_DIFFER",
+      "reason": "The readings do not match: 2,20,337.00 and 2,20,387.00.",
+      "other_readings": ["220387.00"],
+      "expected_by_maths": "220337.00",
+      "human_status": "NONE",
+      "final_value": null
+    }
+  ],
+  "checks": [
+    {"rule_id": "G02", "result": "pass", "fields": ["supplier.gstin"], "difference": null},
+    {"rule_id": "M05", "result": "pass", "fields": ["totals.grand_total"], "difference": 0.0}
+  ],
+  "versions": {"app": "0.1.0", "prompts": "p1", "rules": "r1", "pass_mark": 75}
+}
