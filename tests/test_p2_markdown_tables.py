@@ -1,7 +1,7 @@
 """Read 2 as Patram 1.5 really writes it (first Kaggle run, 2026-12-24).
 
 Patram returned Markdown pipe tables, not HTML tables, joined quantity and unit in one
-cell ("80 MTR") and CGST and SGST in one column ("1021.20+1021.20"). See D-044.
+cell ("80 MTR") and CGST and SGST in one column ("1021.20+1021.20"). See D-061.
 """
 
 from __future__ import annotations
@@ -68,3 +68,16 @@ def test_html_tables_still_work():
                  "<tr><td>Pen</td><td>2</td><td>10.00</td></tr></table>")
     got = match_read2(html_page, {_ref("quantity"): "2", _ref("rate"): "10.00"}, VTYPES)
     assert got == {_ref("quantity"): "2", _ref("rate"): "10.00"}
+
+
+def test_padded_totals_row_is_not_an_item():
+    page = ("| Description | Qty | Rate | Amount |\n|:-:|---|---|---|\n"
+            "| Cloth | 80 MTR | 10 | 800 |\n|  |  | Total | 800 |\n")
+    got = match_read2(page, {_ref("quantity"): "80", _ref("taxable_value", 2): "800"}, VTYPES)
+    assert got == {_ref("quantity"): "80", _ref("taxable_value", 2): None}
+
+
+def test_one_dash_separator_and_escaped_pipe():
+    rows = parse_page("| Item | Qty |\n|:-:|-|\n| A\\|B | 2 |\n").rows
+    assert rows == (("Item", "Qty"), ("A|B", "2"))
+

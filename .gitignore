@@ -30,3 +30,6 @@ results/*
 .idea/
 Thumbs.db
 .DS_Store
+
+# Kaggle run output (loaded into cache/ by scripts/load_kaggle_out.py)
+patram_out.zip

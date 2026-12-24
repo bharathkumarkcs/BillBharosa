@@ -34,6 +34,16 @@
   D-055..D-060. P4 review: 13 findings, all fixed. 387 tests pass.
   Memory on this laptop is tight: stop run.py before running the tests.
 
+- P7 first real Patram run (Kaggle, 2026-12-24): DONE for 5 sample bills, reads 1, 2 and
+  header zoom. Notebook kaggle/patram_test.ipynb (private Kaggle notebook patram_test,
+  version 1, GPU T4 x2, 12.5 min, 15 of 15 calls ok). Built by scripts/make_kaggle_notebook.py,
+  loaded with scripts/load_kaggle_out.py patram_out.zip (fills cache/, writes
+  results/kaggle_patram/compare.md). D-061. Per call on T4 x2 fp16: read 1 35-49 s,
+  read 2 16-33 s, header zoom 8-10 s; download 78 s, load 48 s.
+  Result: read 1 176 right / 16 wrong, read 2 175 / 8, header zoom 29 / 3.
+  Real Patram wrote read 2 tables as Markdown pipe tables: matcher fixed
+  (tests/test_p2_markdown_tables.py).
+
 ## 3. In progress
 - P5 Data: writing loaders, get_data.py, make_stress.py, make_wrongdocs.py with small
   made-up fixtures. Datasets NOT downloaded: waiting for the user's yes (list in chat).
@@ -50,4 +60,15 @@
 - App: .venv\Scripts\python run.py  -> http://127.0.0.1:8080/api/health (READER_BACKEND in .env)
 
 ## 6. Problems
+- Sample bills (scripts/make_samples.py) print overlapping columns: CGST+SGST runs into Total
+  ("1021.20+1021.2019062.40") and unit into rate ("80 MTR212.75"). Patram then dropped the
+  leading digits of item totals on bills 02 and 05. Fix the layout, redraw, and run the Kaggle
+  notebook again (new images mean new cache keys). Other real Patram errors: bill_04 GSTIN
+  29ZZBFN... read as 29ZZBPN... in the header zoom, bill_02 buyer GSTIN gained a Z, bill_04 item
+  IGST put under CGST in read 1, bill_04 buyer GSTIN not in the header band.
+- The cache_only pipeline finishes only bill_01 (NEEDS_REVIEW); the others want zoom items,
+  which the Kaggle run did not do. Add zoom items/totals on all 3 bands to the next run.
+- Open (review LOW): core.clean.clean_number keeps only the digits of a code ("A1" -> 1,
+  "Pkt 12" -> 12), so such a cell can agree with a number. A joined tax cell holding a rate
+  ("9% 90.00 + 9% 90.00") is not split into amounts yet.
 - Question: BRD 7.5 row "item 2 quantity read as 7" shows rate 6384.57; maths gives 1824.16 (D-015). Mock reader numbers only test code; never report them as results.

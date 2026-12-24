@@ -72,3 +72,28 @@ def test_zip_with_unexpected_file_is_refused(tmp_path, payload):
     path = _zip(tmp_path, payload, {}, extra={"../evil.py": b"x"})
     with pytest.raises(lk.BadZip):
         lk.load_zip(path, tmp_path / "cache", tmp_path / "out")
+
+
+def test_manifest_path_values_are_checked_and_nothing_is_written(tmp_path, payload):
+    path = _zip(tmp_path, payload, {})
+    bad = tmp_path / "bad.zip"
+    with zipfile.ZipFile(path) as src, zipfile.ZipFile(bad, "w") as dst:
+        for item in src.infolist():
+            data = src.read(item)
+            if item.filename == "manifest.json":
+                m = json.loads(data)
+                m["records"][0]["bill"] = "../../secret"
+                data = json.dumps(m).encode()
+            dst.writestr(item, data)
+    cache = tmp_path / "cache"
+    with pytest.raises(lk.BadZip):
+        lk.load_zip(bad, cache, tmp_path / "out")
+    assert not cache.exists()
+
+
+def test_non_object_cache_entry_and_newline_name_are_refused(tmp_path, payload):
+    key = "a" * 64
+    for extra in ({f"cache/aa/{key}.json": b"[]"}, {"manifest.json\n": b"{}"}):
+        path = _zip(tmp_path, payload, {}, extra=extra)
+        with pytest.raises(lk.BadZip):
+            lk.load_zip(path, tmp_path / "cache", tmp_path / "out")

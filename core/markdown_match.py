@@ -33,6 +33,11 @@ _DATE = re.compile(
 _TAG = re.compile(r"<[^>]+>")
 _TR = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
 _CELL = re.compile(r"<t[dh][^>]*>(.*?)</t[dh]>", re.IGNORECASE | re.DOTALL)
+_PIPE_SEPARATOR = re.compile(r"^:?-+:?$")
+_PIPE_SPLIT = re.compile(r"(?<!\\)\|")
+_NUMBER_WITH_UNIT = re.compile(r"^\s*(-?[0-9][0-9,]*(?:\.[0-9]+)?)\s*[A-Za-z./]{1,6}\s*$")
+_TOTAL_ROW = re.compile(r"\b(total|grand|round)\b", re.IGNORECASE)
+JOINED_TAX = "cgst+sgst"  # one column holding both amounts, e.g. "1021.20+1021.20" (D-061)
 SIMILAR = 90
 
 # Labels that a totals row must carry (BRD 6.6). Specific labels come first.
@@ -74,11 +79,28 @@ class Page:
     flat_upper: str  # letters and digits only, in capitals (for GST numbers)
 
 
+def _pipe_rows(markdown: str) -> list[tuple[str, ...]]:
+    """Markdown pipe-table rows. Patram 1.5 writes these even when asked for HTML (D-061)."""
+    rows = []
+    for line in markdown.splitlines():
+        line = line.strip()
+        if not line.startswith("|") or line.count("|") < 2:
+            continue
+        inner = line[1:-1] if line.endswith("|") and not line.endswith("\\|") else line[1:]
+        cells = [" ".join(html.unescape(_TAG.sub(" ", c.replace("\\|", "|"))).split())
+                 for c in _PIPE_SPLIT.split(inner)]
+        if all(_PIPE_SEPARATOR.match(c.replace(" ", "")) for c in cells if c) and any(cells):
+            continue
+        rows.append(tuple(cells))
+    return rows
+
+
 def parse_page(markdown: str) -> Page:
     rows = []
     for tr in _TR.findall(markdown):
         cells = [html.unescape(_TAG.sub(" ", c)).strip() for c in _CELL.findall(tr)]
         rows.append(tuple(" ".join(c.split()) for c in cells))
+    rows += _pipe_rows(markdown)
     text = html.unescape(_TAG.sub("\n", markdown))
     lines = tuple(" ".join(ln.lstrip("#*- ").split()) for ln in text.splitlines()
                   if ln.strip())
@@ -145,6 +167,9 @@ def _header_map(cells: tuple[str, ...]) -> dict[int, str]:
     mapping: dict[int, str] = {}
     for col, cell in enumerate(cells):
         low = cell.lower()
+        if "cgst" in low and ("sgst" in low or "utgst" in low):
+            mapping[col] = JOINED_TAX
+            continue
         for key, words in _ITEM_HEADERS:
             if key not in mapping.values() and any(w in low for w in words):
                 mapping[col] = key
@@ -160,6 +185,9 @@ def _item_table(page: Page) -> tuple[dict[int, str], list[tuple[str, ...]]]:
             for data in page.rows[i + 1:]:
                 if len(data) < len(row) - 1 or not _numbers(" ".join(data)):
                     break
+                if not data[0].strip() and (len(data) < 2 or not data[1].strip()
+                                            or _TOTAL_ROW.search(" ".join(data))):
+                    break  # a totals row padded with empty cells (pipe tables have no colspan)
                 items.append(data)
             return mapping, items
     return {}, []
@@ -171,11 +199,18 @@ def _match_item(mapping: dict[int, str], items: list[tuple[str, ...]], key: str,
         return None
     row = items[item_no - 1]
     column = next((col for col, k in mapping.items() if k == key), None)
+    part = None
+    if column is None and key in ("cgst_amount", "sgst_amount"):
+        column = next((col for col, k in mapping.items() if k == JOINED_TAX), None)
+        part = 0 if key == "cgst_amount" else 1
     if column is None or column >= len(row):
         if candidate and candidate.lower() in " ".join(row).lower():
             return candidate
         return None
     cell = row[column].strip()
+    if part is not None:
+        pieces = re.split(r"\s*[+/]\s*", cell)
+        cell = pieces[part] if len(pieces) == 2 else ""
     if not cell:
         return None
     if UNREADABLE_MARK in cell.lower():
@@ -186,8 +221,12 @@ def _match_item(mapping: dict[int, str], items: list[tuple[str, ...]], key: str,
 
 
 def _canon_cell(vtype: ValueType, cell: str) -> str:
-    from core.clean import canonical
+    from core.clean import canonical, clean_number
 
+    if vtype in (ValueType.MONEY, ValueType.NUMBER) and clean_number(cell) is None:
+        unit = _NUMBER_WITH_UNIT.match(cell)
+        if unit:  # "80 MTR": the quantity with its unit in one cell
+            return canonical(vtype, unit.group(1)) or cell
     return canonical(vtype, cell) or cell
 
 
