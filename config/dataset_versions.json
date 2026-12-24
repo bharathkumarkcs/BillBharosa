@@ -1,0 +1,30 @@
+{
+  "gst": {
+    "repo": "Divya52/indian-gst-invoices",
+    "commit": "fece40b9a96ac3949934fc05c714853a5283d730",
+    "licence": "CC BY 4.0",
+    "files": 2067,
+    "downloaded": "2026-12-24T09:02:18+00:00"
+  },
+  "invoicebench": {
+    "repo": "jngb-labs/InvoiceBenchmark",
+    "commit": "f0699d8c94468fb2fefaa22f669684b22e68c3d3",
+    "licence": "MIT",
+    "files": 401,
+    "downloaded": "2026-12-24T09:02:18+00:00"
+  },
+  "sroie": {
+    "repo": "jsdnrs/ICDAR2019-SROIE",
+    "commit": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+    "licence": "CC BY 4.0",
+    "files": 2,
+    "downloaded": "2026-12-24T09:02:18+00:00"
+  },
+  "cord": {
+    "repo": "naver-clova-ix/cord-v2",
+    "commit": "7f0115a4b758a71d6473b8d085751692da2fef98",
+    "licence": "CC BY 4.0",
+    "files": 2,
+    "downloaded": "2026-12-24T09:02:18+00:00"
+  }
+}
