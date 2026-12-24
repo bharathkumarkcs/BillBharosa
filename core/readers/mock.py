@@ -57,11 +57,17 @@ def load_sample_answers(samples_dir: Path = SAMPLES_DIR) -> dict[str, dict[str, 
 
 @lru_cache(maxsize=None)
 def _sample_hashes(samples_dir: Path = SAMPLES_DIR) -> dict[str, str]:
-    """{sha256 of the png: sample name}."""
-    return {
-        hashlib.sha256(samples_dir.joinpath(f"{name}.png").read_bytes()).hexdigest(): name
-        for name in load_sample_answers(samples_dir)
-    }
+    """{sha256: sample name} for each sample file and for the exact page and band images
+    the pipeline makes from it, so zoom reads of a sample get that sample's answer."""
+    from core.bands import bands, page_for_reading
+
+    hashes: dict[str, str] = {}
+    for name in load_sample_answers(samples_dir):
+        raw = samples_dir.joinpath(f"{name}.png").read_bytes()
+        page = page_for_reading(raw)
+        for image in (raw, page, *bands(page)):
+            hashes[hashlib.sha256(image).hexdigest()] = name
+    return hashes
 
 
 class MockReader(ReaderBackend):

@@ -18,18 +18,23 @@
   safety,runner,blame}.py. 2 review agents: 10 findings, all fixed with regression tests.
   BRD table differences: DECISIONS D-014, D-015 (open question), D-016.
 
+- P2 Reading: DONE with mock. 295 tests pass, coverage 97%. Sample bill goes file -> result
+  (tests/test_p2_pipeline.py). Files: core/prompts/*_p1.txt, core/{intake,bands,answers,
+  markdown_match,pipeline}.py, core/readers/{cache,cache_only,vllm_http,transformers_local}.py,
+  check.py. PENDING: real Patram test (P7, needs GPU server) for vllm_http and transformers_local.
+
 ## 3. In progress
-- P2 Reading: not started.
+- P2 review agents running; then P3 Storage and API.
 
 ## 4. Next step
-- P2: core/prompts/*_p1.txt + loader, core/bands.py, core/intake.py (S05, PDF, Q01),
-  core/readers/{cache,cache_only,vllm_http,transformers_local}.py, core/pipeline.py
-  (JSON repair, S03, min_prob per value, read-2 matching, zoom step), check.py. Mock only.
+- Fix P2 review findings, commit. Then P3: store/{db,models,actions}.py (SQLite, events
+  triggers), app/{main,api,worker}.py, run.py; tests AT01-AT17, AT21-AT26 through the API.
 
 ## 5. How to run
 - Tests: .venv\Scripts\python -m pytest
 - Coverage: .venv\Scripts\python -m pytest --cov
 - Redraw samples: .venv\Scripts\python scripts\make_samples.py
+- One bill: .venv\Scripts\python check.py samples\bill_01.png [--json]  (mock by default)
 
 ## 6. Problems
 - Question: BRD 7.5 row "item 2 quantity read as 7" shows rate 6384.57; maths gives 1824.16 (D-015). Mock reader numbers only test code; never report them as results.

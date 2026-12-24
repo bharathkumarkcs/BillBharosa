@@ -1,0 +1,3 @@
+Convert this page to Markdown. Keep every table as an HTML table with all rows and columns.
+Copy every word and number exactly, including small print, notes and faint text.
+Write [UNREADABLE] where text cannot be read. Do not add, correct or summarise anything.
