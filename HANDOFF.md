@@ -34,7 +34,15 @@
   D-055..D-058. Memory on this laptop is tight: stop run.py before running the tests.
 
 ## 3. In progress
-- P4 review agents; then P5 Data (needs your yes on the dataset list first).
+- P4 review: 13 findings. DONE so far: non-Latin names (X-Person percent-encoded),
+  Reading counter covers UPLOADED, approve-all uses every READY bill, approve returns
+  next_bill, history gives field names, oldest-first timelines, `more` flag for paging.
+  LEFT: app.js (encodeURIComponent name, toast on fetch errors, >20 files message,
+  copy 'use this reading' value into Edit, keep approve message on next page via
+  sessionStorage + next_bill); templates (pager links on / and /history, field column
+  and Indian money in history, label word in item cells); results page (show any
+  results/*.png, failure images; fix the P6 results JSON contract); story test asserts
+  (data-total sum, needs-review first, part image differs, data-next).
 
 ## 4. Next step
 - Fix P4 review findings. Then P5: show the BRD 12 dataset list with sizes and WAIT for yes

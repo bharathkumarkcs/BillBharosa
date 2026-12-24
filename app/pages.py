@@ -81,14 +81,16 @@ def _page(request: Request, name: str, **data: Any) -> HTMLResponse:
 # ------------------------------------------------------------------ My bills
 
 @router.get("/", response_class=HTMLResponse)
-def my_bills(request: Request, c: Ctx, state: str | None = None, q: str | None = None
-             ) -> HTMLResponse:
-    listed = api.list_bills(c, state=state, q=q, page=1)
+def my_bills(request: Request, c: Ctx, state: str | None = None, q: str | None = None,
+             page: int = 1) -> HTMLResponse:
+    page = min(max(page, 1), 10_000)
+    listed = api.list_bills(c, state=state, q=q, page=page)
     counts = listed["counts"]
-    ready = [b for b in api.list_bills(c, state="READY", q=None, page=1)["bills"]]
+    pages = max(1, -(-listed["total"] // listed["page_size"]))
     return _page(request, "bills.html", bills=listed["bills"], counts=counts,
                  counters=COUNTERS, state=(state or "").upper(), q=q or "",
-                 total=listed["total"], ready=ready, empty=sum(counts.values()) == 0)
+                 total=listed["total"], ready=api.ready_bills(c), page=page, pages=pages,
+                 empty=sum(counts.values()) == 0)
 
 
 @router.post("/samples/load")
@@ -182,21 +184,23 @@ def check_bill(request: Request, c: Ctx, bill_id: str) -> HTMLResponse:
 def history_page(request: Request, c: Ctx, person: str | None = None,
                  state: str | None = None, supplier: str | None = None,
                  since: str | None = None, until: str | None = None,
-                 bill_id: str | None = None) -> HTMLResponse:
+                 bill_id: str | None = None, page: int = 1) -> HTMLResponse:
     error = None
+    page = min(max(page, 1), 100_000)
     try:
         data = api_misc.history(c, bill_id=bill_id or None, person=person or None,
                                 event_type=None, state=state or None,
                                 supplier=supplier or None, since=since or None,
-                                until=until or None, page=1)
+                                until=until or None, page=page)
     except ActionError as exc:
-        error, data = exc.message, {"events": [], "counters": api_misc._counters(c)}
+        error, data = exc.message, {"events": [], "more": False,
+                                    "counters": api_misc._counters(c)}
     timeline: dict[str, list[dict[str, Any]]] = {}
-    for e in data["events"]:
+    for e in reversed(data["events"]):  # each bill's timeline reads oldest first
         timeline.setdefault(e["bill_id"] or "Other", []).append(e)
     states = _bill_states(c, [k for k in timeline if k != "Other"])
     return _page(request, "history.html", timeline=timeline, counters=data["counters"],
-                 states=states, error=error, filters={
+                 states=states, error=error, page=page, more=data["more"], filters={
                      "person": person or "", "state": state or "", "supplier": supplier or "",
                      "since": since or "", "until": until or "", "bill_id": bill_id or ""})
 

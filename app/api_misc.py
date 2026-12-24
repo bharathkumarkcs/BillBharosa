@@ -48,8 +48,10 @@ async def extract(c: Ctx, file: UploadFile = File(...)) -> dict[str, Any]:
     return to_bill_result(result.decision, "extract").to_api()
 
 
-def _event_out(e: Event) -> dict[str, Any]:
-    return {"id": e.id, "bill_id": repo.bill_ref(e.bill_id) if e.bill_id else None,
+def _event_out(e: Event, fields: dict[int, FieldValue] | None = None) -> dict[str, Any]:
+    fv = (fields or {}).get(e.field_value_id) if e.field_value_id else None
+    return {"id": e.id, "field": fv.field if fv else None,
+            "item_no": fv.item_no if fv else None, "bill_id": repo.bill_ref(e.bill_id) if e.bill_id else None,
             "bill_version": e.bill_version,
             "value_id": repo.value_ref(e.field_value_id) if e.field_value_id else None,
             "event_type": e.event_type, "person": e.person, "role": e.role,
@@ -126,8 +128,12 @@ def history(c: Ctx, bill_id: str | None = None, person: str | None = None,
     with session(c.engine) as s:
         rows = s.exec(query.order_by(Event.id.desc()).offset((page - 1) * EVENTS_PAGE)
                       .limit(EVENTS_PAGE)).all()
-        events = [_event_out(e) for e in rows]
-    return {"events": events, "page": page, "counters": _counters(c)}
+        ids = {e.field_value_id for e in rows if e.field_value_id}
+        fields = {fv.id: fv for fv in s.exec(select(FieldValue).where(
+            FieldValue.id.in_(ids))).all()} if ids else {}
+        events = [_event_out(e, fields) for e in rows]
+    return {"events": events, "page": page, "page_size": EVENTS_PAGE,
+            "more": len(events) == EVENTS_PAGE, "counters": _counters(c)}
 
 
 @router.get("/export")

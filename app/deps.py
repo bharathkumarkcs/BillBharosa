@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
 from fastapi import Header, Request
 from pydantic import BaseModel, Field
@@ -40,7 +41,8 @@ def ctx(request: Request) -> AppContext:
 def person(x_person: str | None = Header(default=None),
            x_role: str | None = Header(default=None)) -> tuple[str, str]:
     """The name and role for the log (BRD 11). They are not a login."""
-    name = (x_person or "").strip()
+    # The pages send the name percent-encoded, so names in any script survive the header.
+    name = unquote(x_person or "").strip()
     role = (x_role or "").strip().lower()
     if not name or len(name) > 100:
         raise ActionError(ErrorCode.VALUE_NOT_VALID, "Send your name in the X-Person header")

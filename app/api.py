@@ -102,6 +102,14 @@ def _matches(row: dict[str, Any], q: str) -> bool:
     return any(q in (w or "").lower() for w in words)
 
 
+def ready_bills(c: AppContext) -> list[dict[str, Any]]:
+    """Every READY bill, for 'Approve all ready bills' (not only the first page)."""
+    with session(c.engine) as s:
+        bills = s.exec(select(Bill).where(Bill.state == BillState.READY.value)
+                       .order_by(Bill.id)).all()
+        return [_row(s, b) for b in bills]
+
+
 @router.get("/bills")
 def list_bills(c: Ctx, state: str | None = None, q: str | None = None,
                page: Annotated[int, Query(ge=1, le=10_000)] = 1) -> dict[str, Any]:
@@ -109,7 +117,9 @@ def list_bills(c: Ctx, state: str | None = None, q: str | None = None,
         counts = dict(s.exec(select(Bill.state, func.count()).group_by(Bill.state)).all())
         query = select(Bill)
         if state:
-            query = query.where(Bill.state == state.upper())
+            # "Reading" also covers bills still waiting their turn (BRD 5.1 progress).
+            wanted = ("UPLOADED", "READING") if state.upper() == "READING" else (state.upper(),)
+            query = query.where(Bill.state.in_(wanted))
         bills = list(s.exec(query).all())
         bills.sort(key=lambda b: (b.state not in REVIEW_FIRST, -b.id))
         rows = [_row(s, b) for b in bills]
@@ -220,7 +230,10 @@ def approve(c: Ctx, who: Person, bill_id: str) -> dict[str, Any]:
     with session(c.engine) as s:
         bill = actions.get_bill(s, bill_id)
         message = actions.approve(s, bill, who)
-        return {"message": message, "bill": _bill_out(s, c, bill)}
+        nxt = s.exec(select(Bill.id).where(Bill.state == BillState.NEEDS_REVIEW.value,
+                                           Bill.id != bill.id).order_by(Bill.id)).first()
+        return {"message": message, "bill": _bill_out(s, c, bill),
+                "next_bill": repo.bill_ref(nxt) if nxt else None}
 
 
 @router.post("/bills/{bill_id}/reject")
