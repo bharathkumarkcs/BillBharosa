@@ -3,7 +3,8 @@
     V0 Patram alone    read 1 only; every value that is not empty is accepted
     V1 Two reads       accept when reads 1 and 2 agree; no rules
     V2 One read+rules  read 1 plus all rules: the full decision with read 1 standing in
-                       for read 2 and no zoom reads (DECISIONS D-066)
+                       for read 2, no zoom reads, and the instruction check run on read 1's
+                       own text (DECISIONS D-066, D-069)
     V3 BillBharosa     the full system, as the pipeline decided it
 
 V0 and V1 have no points, so their trade-off line moves the pass mark over
@@ -51,6 +52,9 @@ class BillReads:
     document_type: str | None
     suspicious_text: tuple[str, ...] = ()
     dropped_keys: tuple[str, ...] = ()
+    # What read 1 alone showed, for V2, which makes no other Patram call.
+    read1_suspicious: tuple[str, ...] = ()
+    read1_dropped: tuple[str, ...] = ()
 
 
 def _prob_score(v: ValueReads, settings: config.Settings) -> float:
@@ -104,10 +108,13 @@ def _from_decision(decision: BillDecision) -> VersionResult:
 
 
 def _redecide(bill: BillReads, values: Sequence[ValueReads], pass_mark: float,
-              settings: config.Settings, today: date) -> BillDecision:
-    return decide_bill(values, document_type=bill.document_type,
-                       suspicious_text=bill.suspicious_text, dropped_keys=bill.dropped_keys,
-                       settings=settings, pass_mark=pass_mark, today=today)
+              settings: config.Settings, today: date, *, read1_only: bool = False
+              ) -> BillDecision:
+    suspicious = bill.read1_suspicious if read1_only else bill.suspicious_text
+    dropped = bill.read1_dropped if read1_only else bill.dropped_keys
+    return decide_bill(values, document_type=bill.document_type, suspicious_text=suspicious,
+                       dropped_keys=dropped, settings=settings, pass_mark=pass_mark,
+                       today=today)
 
 
 def one_read(v: ValueReads) -> ValueReads:
@@ -120,7 +127,7 @@ def one_read(v: ValueReads) -> ValueReads:
 def v2(bill: BillReads, pass_mark: float, settings: config.Settings, today: date
        ) -> VersionResult:
     return _from_decision(_redecide(bill, [one_read(v) for v in bill.values], pass_mark,
-                                    settings, today))
+                                    settings, today, read1_only=True))
 
 
 def v3(bill: BillReads, pass_mark: float, settings: config.Settings, today: date

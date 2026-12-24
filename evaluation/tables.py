@@ -169,14 +169,17 @@ def _goal(name: str, value: float | None, target: float, part: Sequence[ValueRow
 
 
 def _fewer_silent(rows: Sequence[ValueRow]) -> Row:
+    """Met only when V3 has strictly fewer silent errors than V0 on every set (BRD 13.5)."""
     silent = _by([r for r in rows if r.silent_error], lambda r: (r.dataset, r.version))
-    datasets = sorted({r.dataset for r in rows})
-    worse = [d for d in datasets
-             if len(silent.get((d, "V3"), [])) >= len(silent.get((d, "V0"), [])) > 0
-             or (len(silent.get((d, "V3"), [])) > 0 and not silent.get((d, "V0")))]
+    datasets = sorted({r.dataset for r in rows if r.version in ("V0", "V3")})
+    count = lambda d, v: len(silent.get((d, v), []))  # noqa: E731
+    worse = [d for d in datasets if count(d, "V3") > count(d, "V0")]
+    equal = [f"{d} ({count(d, 'V3')})" for d in datasets if count(d, "V3") == count(d, "V0")]
+    parts = ([f"worse on: {', '.join(worse)}"] if worse else []) + \
+        ([f"equal on: {', '.join(equal)}"] if equal else [])
+    met = "no data" if not datasets else ("NO" if parts else "yes")
     return {"goal": "Fewer silent errors than Patram alone, every set", "target": "every set",
-            "value": "worse or equal on: " + ", ".join(worse) if worse else "fewer on all sets",
-            "met": "no data" if not datasets else ("NO" if worse else "yes")}
+            "value": "; ".join(parts) or "fewer on all sets", "met": met}
 
 
 def build(rows: Sequence[ValueRow], bills: Sequence[BillRow], ranges: bool = True

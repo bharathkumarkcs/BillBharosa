@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import UTC, date, datetime
+from collections.abc import Iterator
 from pathlib import Path
 
 from core import config
@@ -28,7 +29,7 @@ from evaluation.loaders.base import DATA_DIR
 TODAY = date(2026, 12, 31)  # BRD 13.6 rule 5
 QUICK_BILLS = 5
 TUNE_BILLS = {"gst": 200, "sroie": 50, "cord": 50}  # BRD 12.2
-EXIT_OK, EXIT_PATRAM = 0, 3
+EXIT_OK, EXIT_NO_BILLS, EXIT_PATRAM = 0, 2, 3
 MOCK_NOTE = "Mock reader: these numbers only test the code. They are not results."
 
 
@@ -52,57 +53,48 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     return args
 
 
-def collect(args: argparse.Namespace) -> tuple[list[EvalBill], dict[str, int], list[str]]:
-    bills: list[EvalBill] = []
-    counts: dict[str, int] = {}
-    notes: list[str] = []
-    for name in args.sets:
+class Collection:
+    """The bills of the chosen sets, streamed one at a time (images are not all held)."""
+
+    def __init__(self, args: argparse.Namespace) -> None:
+        self.args = args
+        self.counts: dict[str, int] = {}
+        self.notes: list[str] = []
+
+    def _plan(self, name: str) -> dict | None:
+        args = self.args
         split = (TUNE_SPLIT if args.split == "tune" else TEST_SPLIT).get(name)
         if args.split == "tune" and split is None:
-            notes.append(f"{name}: skipped, it is never used for tuning (BRD 12.2).")
-            continue
+            self.notes.append(f"{name}: skipped, it is never used for tuning (BRD 12.2).")
+            return None
         limit = QUICK_BILLS if args.mode == "quick" else \
             TUNE_BILLS.get(name) if args.split == "tune" else None
-        kwargs = {"root": args.data_dir, "limit": limit, **({"split": split} if split else {})}
-        try:
-            part = list(load(name, **kwargs))
-        except FileNotFoundError as err:
-            notes.append(f"{name}: skipped. {err}")
-            continue
-        counts[name] = len(part)
-        bills += part
-    return bills, counts, notes
+        return {"root": args.data_dir, "limit": limit, **({"split": split} if split else {})}
+
+    def __iter__(self) -> Iterator[EvalBill]:
+        for name in self.args.sets:
+            kwargs = self._plan(name)
+            if kwargs is None:
+                continue
+            try:
+                for bill in load(name, **kwargs):
+                    self.counts[name] = self.counts.get(name, 0) + 1
+                    yield bill
+            except FileNotFoundError as err:
+                self.notes.append(f"{name}: skipped. {err}")
 
 
-def _progress(total: int):
-    def show(n: int, run: runner.BillRun) -> None:
-        state = run.error or (run.reads.decision.state.value if run.reads else "?")
-        print(f"  [{n}/{total}] {run.bill.dataset} {run.bill.bill_id}: {state} "
-              f"({run.seconds:.1f} s, {run.calls} calls)", flush=True)
-    return show
+def _progress(n: int, run: runner.BillRun) -> None:
+    state = run.error or (run.reads.decision.state.value if run.reads else "?")
+    print(f"  [{n}] {run.bill.dataset} {run.bill.bill_id}: {state} "
+          f"({run.seconds:.1f} s, {run.calls} calls)", flush=True)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+def finish(args: argparse.Namespace, run_id: str, stamp: datetime, backend: str,
+           pass_mark: float, runs: list[runner.BillRun], bills: Collection) -> Path:
+    """Count, build the tables and chart, save every file and print the tables."""
     settings = config.load_settings()
-    pass_mark = config.load_pass_mark() if args.pass_mark is None else args.pass_mark
-    backend = args.backend or config.load_env().reader_backend
-    stamp = datetime.now(UTC)
-    run_id = args.run_name or f"{stamp:%Y-%m-%d_%H%M%S}_{args.mode}_{backend}"
-    bills, counts, notes = collect(args)
-    if backend == "mock":
-        notes.insert(0, MOCK_NOTE)
-    print(f"Run {run_id}: {len(bills)} bills, backend {backend}, pass mark {pass_mark}")
-    for note in notes:
-        print(f"  note: {note}")
-    try:
-        runs = runner.read_all(bills, make_reader(backend), settings, pass_mark, TODAY,
-                               _progress(len(bills)))
-    except ReaderUnavailable as err:
-        print(f"Stopped: {err}")
-        return EXIT_PATRAM
+    notes = ([MOCK_NOTE] if backend == "mock" else []) + bills.notes
     failed = [r for r in runs if r.error]
     if failed:
         notes.append(f"{len(failed)} bill(s) could not be read and count as nothing accepted; "
@@ -121,13 +113,41 @@ def main(argv: list[str] | None = None) -> int:
         "notes": notes, "tradeoff_chart": "tradeoff.png", "tables": built,
         "tradeoff": lines, "failures": [dict(r) for r in built["5_silent_errors_v3"]],
     }
-    info = output.run_info(run_id, vars(args), pass_mark, TODAY, counts)
+    info = output.run_info(run_id, vars(args), pass_mark, TODAY, bills.counts, backend,
+                           (m for r in runs for m in r.models))
     output.write_run(folder, info, summary, values, built, runs)
     for name, rows in built.items():
         limit = tables.SILENT_SHOWN if name.startswith("5_") else None
         print("\n" + tables.markdown(name, rows, limit))
     for note in notes:
         print(f"note: {note}")
+    return folder
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    pass_mark = config.load_pass_mark() if args.pass_mark is None else args.pass_mark
+    backend = args.backend or config.load_env().reader_backend
+    stamp = datetime.now(UTC)
+    run_id = args.run_name or f"{stamp:%Y-%m-%d_%H%M%S}_{args.mode}_{backend}"
+    bills = Collection(args)
+    print(f"Run {run_id}: sets {', '.join(args.sets)}, backend {backend}, pass mark {pass_mark}")
+    if backend == "mock":
+        print(f"  note: {MOCK_NOTE}")
+    try:
+        runs = runner.read_all(bills, make_reader(backend), config.load_settings(), pass_mark,
+                               TODAY, _progress)
+    except ReaderUnavailable as err:
+        print(f"Stopped: {err}")
+        return EXIT_PATRAM
+    if not runs:
+        for note in bills.notes:
+            print(f"note: {note}")
+        print("No bill was loaded, so nothing was saved. Download the sets first.")
+        return EXIT_NO_BILLS
+    folder = finish(args, run_id, stamp, backend, pass_mark, runs, bills)
     print(f"Saved in {folder}")
     return EXIT_OK
 

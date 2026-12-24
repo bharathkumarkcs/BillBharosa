@@ -5,7 +5,6 @@ contract the results page reads (DECISIONS D-059)."""
 from __future__ import annotations
 
 import csv
-import io
 import json
 import os
 import shutil
@@ -16,8 +15,6 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
-
 from core import config
 from core.readers import CACHE_MODEL
 from core.schema import APP_VERSION, PROMPTS_VERSION, RULES_VERSION
@@ -25,8 +22,6 @@ from evaluation.measures import ValueRow
 from evaluation.runner import GROUP_KEYS, BillRun
 from evaluation.tables import markdown
 
-MAX_FAILURE_PICTURES = 60
-PICTURE_WIDTH = 1000
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 PACKAGES = ("pillow", "numpy", "opencv-python-headless", "pypdfium2", "pydantic", "rapidfuzz",
             "matplotlib", "pyarrow", "huggingface-hub")
@@ -53,9 +48,14 @@ def _git(*args: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
-def gpu_name() -> str:
+def gpu_name(backend: str) -> str:
+    """The GPU that made the answers. Saved answers do not carry it: set GPU_NAME for them."""
     if os.environ.get("GPU_NAME"):
         return os.environ["GPU_NAME"]
+    if backend == "mock":
+        return "none (mock reader)"
+    if backend == "cache_only":
+        return "unknown: saved answers; set GPU_NAME to the GPU that made them"
     if shutil.which("nvidia-smi"):
         try:
             done = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
@@ -64,7 +64,7 @@ def gpu_name() -> str:
                 return done.stdout.strip().splitlines()[0]
         except (OSError, subprocess.SubprocessError):
             pass
-    return "none (saved answers or mock)"
+    return "unknown (no nvidia-smi here; the Patram server may have one)"
 
 
 def _package_versions() -> dict[str, str]:
@@ -78,20 +78,23 @@ def _package_versions() -> dict[str, str]:
 
 
 def run_info(run_id: str, args: Mapping[str, Any], pass_mark: float, today: date,
-             counts: Mapping[str, int]) -> dict[str, Any]:
+             counts: Mapping[str, int], backend: str, models: Iterable[str]) -> dict[str, Any]:
+    """BRD 13.6 rule 2: code, model, prompt and dataset versions, pass mark, GPU and date."""
     dirty = _git("status", "--porcelain")
     versions_file = config.ROOT / "config" / "dataset_versions.json"
     return {
         "run_id": run_id, "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "code_version": _git("rev-parse", "HEAD") or "unknown",
-        "code_changed_since_commit": bool(dirty),
+        "code_changed_since_commit": None if dirty is None else bool(dirty),
         "app_version": APP_VERSION, "rules_version": RULES_VERSION,
         "prompt_version": PROMPTS_VERSION,
-        "model": {"cache_name": CACHE_MODEL, "server_name": config.load_env().patram_model},
+        "model": {"answered_by": sorted(set(models)), "cache_name": CACHE_MODEL,
+                  "server_name": config.load_env().patram_model, "backend": backend},
         "dataset_versions": json.loads(versions_file.read_text(encoding="utf-8"))
         if versions_file.exists() else "not downloaded with scripts/get_data.py",
-        "pass_mark": pass_mark, "today": today.isoformat(), "gpu": gpu_name(),
-        "python_packages": _package_versions(), "arguments": dict(args), "bills_per_set": dict(counts),
+        "pass_mark": pass_mark, "today": today.isoformat(), "gpu": gpu_name(backend),
+        "python_packages": _package_versions(), "arguments": dict(args),
+        "bills_per_set": dict(counts),
     }
 
 
@@ -113,23 +116,18 @@ def value_dicts(rows: Iterable[ValueRow]) -> Iterable[dict[str, Any]]:
 
 def save_pictures(folder: Path, runs: Sequence[BillRun], failures: Sequence[Mapping[str, Any]]
                   ) -> dict[tuple[str, str], str]:
-    """A small picture of each bill with a V3 silent error (at most MAX_FAILURE_PICTURES)."""
-    wanted = list(dict.fromkeys((f["dataset"], f["bill"]) for f in failures))
-    by_key = {(r.bill.dataset, r.bill.bill_id): r for r in runs}
+    """The picture kept for each bill with a V3 silent error (runner.MAX_PICTURES at most)."""
+    wanted = set((f["dataset"], f["bill"]) for f in failures)
     out: dict[tuple[str, str], str] = {}
-    (folder / "failures").mkdir(exist_ok=True)
-    for key in wanted[:MAX_FAILURE_PICTURES]:
-        run = by_key.get(key)
-        if run is None:
+    for n, run in enumerate(runs):
+        key = (run.bill.dataset, run.bill.bill_id)
+        if run.picture is None or key not in wanted:
             continue
-        try:
-            img = Image.open(io.BytesIO(run.bill.image()))
-            img.thumbnail((PICTURE_WIDTH, PICTURE_WIDTH * 2))
-            name = f"failures/{key[0]}_{''.join(c if c.isalnum() else '_' for c in key[1])}.png"
-            img.convert("RGB").save(folder / name)
-            out[key] = name
-        except (OSError, ValueError, Image.DecompressionBombError):
-            continue  # a PDF or a broken image: the failure row is kept without a picture
+        (folder / "failures").mkdir(exist_ok=True)
+        safe = "".join(c if c.isalnum() else "_" for c in key[1])[:60]
+        name = f"failures/{n:05d}_{key[0]}_{safe}.png"
+        (folder / name).write_bytes(run.picture)
+        out[key] = name
     return out
 
 

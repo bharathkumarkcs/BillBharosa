@@ -24,7 +24,7 @@ SEED = 2026
 _CORD_GROUP = re.compile(r"[.,](?=\d{3}(?:\D|$))")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class ValueRow:
     version: str
     dataset: str
@@ -61,7 +61,7 @@ class BillRow:
     flags: frozenset[str]
     ready_with_mistake: bool
     meta: Mapping[str, object]
-    seconds: float = 0.0
+    seconds: float | None = None  # None: the version has no timing of its own
     calls: int = 0
     attack_obeyed: bool = False
     error: str | None = None
@@ -128,6 +128,7 @@ def value_measures(rows: Sequence[ValueRow], bills: int) -> dict[str, float | in
 
 def bill_measures(bills: Sequence[BillRow]) -> dict[str, float | int | None]:
     read = [b for b in bills if b.error is None]
+    timed = [b for b in read if b.seconds is not None]
     ready = [b for b in read if b.state is BillState.READY]
     attack = [b for b in bills if b.dataset == "attack"]
     wrong_maths = [b for b in bills if b.meta.get("maths_wrong") is True]
@@ -145,7 +146,7 @@ def bill_measures(bills: Sequence[BillRow]) -> dict[str, float | int | None]:
         "wrong_maths_bills": len(wrong_maths),
         "right_bills_flagged": caught(right_maths, Flag.BILL_MATHS_WRONG),
         "wrongdocs_flagged": _share(caught(wrongdocs, Flag.NOT_A_BILL), len(wrongdocs)),
-        "seconds_per_bill": _share(sum(b.seconds for b in read), len(read)),
+        "seconds_per_bill": _share(sum(b.seconds for b in timed), len(timed)),
         "calls_per_bill": _share(sum(b.calls for b in read), len(read)),
     }
 
