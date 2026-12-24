@@ -42,7 +42,7 @@ SAMPLES = ROOT / "samples"
 OUT_DIR = ROOT / "results" / "kaggle_patram"
 BILL_OK = re.compile(r"bill_\w+")
 KEY_OK = re.compile(r"[0-9a-f]{64}")
-READS_OK = {"read1", "read2", "zoom_header"}
+READS_OK = {"read1", "read2", "zoom_header", "zoom_items", "zoom_totals"}
 NAME_OK = re.compile(r"^(manifest\.json|raw/[\w.-]+\.txt|cache/[0-9a-f]{2}/[0-9a-f]{64}\.json)$")
 MAX_MEMBER_BYTES = 5 * 1024 * 1024
 VTYPES = {name: spec.vtype for name, spec in FIELD_BY_NAME.items()}
@@ -234,7 +234,7 @@ def run_pipeline(bill: str) -> str:
 def report(manifest: dict, cache_dir: Path = CACHE_DIR) -> dict:
     by_bill: dict[str, dict[str, dict]] = {}
     for rec in manifest["records"]:
-        by_bill.setdefault(rec["bill"], {})[rec["read"]] = rec
+        by_bill.setdefault(rec["bill"], {}).setdefault(rec["read"], rec)  # first band
     bills = {}
     for bill, records in sorted(by_bill.items()):
         checks, notes = compare_bill(bill, records, cache_dir)

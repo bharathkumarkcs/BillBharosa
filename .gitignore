@@ -36,3 +36,4 @@ patram_out.zip
 
 # crash dumps from Git Bash / node on Windows
 *.stackdump
+kaggle/dataset/

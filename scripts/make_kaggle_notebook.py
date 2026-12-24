@@ -14,7 +14,6 @@ import base64
 import hashlib
 import io
 import json
-import zlib
 import sys
 from pathlib import Path
 
@@ -32,9 +31,10 @@ from core.readers.cache import cache_key  # noqa: E402
 from core.schema import ReadName  # noqa: E402
 
 OUT = ROOT / "kaggle" / "patram_test.ipynb"
+PAYLOAD_OUT = ROOT / "kaggle" / "dataset" / "patram_payload.json"  # private Kaggle dataset
 SAMPLES = ROOT / "samples"
 MAX_NOTEBOOK_BYTES = 1000 * 1000  # Kaggle: kernel source under 1 MB
-JSON_READS = (ReadName.READ1, ReadName.ZOOM_HEADER)
+JSON_READS = (ReadName.READ1, ReadName.ZOOM_HEADER, ReadName.ZOOM_ITEMS, ReadName.ZOOM_TOTALS)
 
 
 def _job(bill: str, image_name: str, image: bytes, read: ReadName, max_tokens: int) -> dict:
@@ -73,13 +73,17 @@ def build_payload() -> dict:
         bill = png_path.stem
         intake = check_file(png_path.read_bytes(), settings)
         page = page_for_reading(intake.first_page.png, settings)
-        header = bands(intake.first_page.png, settings)[0]
-        for name, data in ((f"{bill}_page", page), (f"{bill}_header", header)):
+        parts = bands(intake.first_page.png, settings)
+        named = [(f"{bill}_page", page)] + [(f"{bill}_band{i}", b) for i, b in enumerate(parts)]
+        for name, data in named:
             images[name] = _lossless_webp(data)
         full, zoom = settings.patram.max_tokens_full, settings.patram.max_tokens_zoom
         jobs += [_job(bill, f"{bill}_page", page, ReadName.READ1, full),
                  _job(bill, f"{bill}_page", page, ReadName.READ2, full),
-                 _job(bill, f"{bill}_header", header, ReadName.ZOOM_HEADER, zoom)]
+                 _job(bill, f"{bill}_band0", parts[0], ReadName.ZOOM_HEADER, zoom)]
+        # Items and totals try all three bands (BRD 6.2), so cache_only can replay them.
+        for read in (ReadName.ZOOM_ITEMS, ReadName.ZOOM_TOTALS):
+            jobs += [_job(bill, f"{bill}_band{i}", b, read, zoom) for i, b in enumerate(parts)]
     return {"cache_model": CACHE_MODEL, "images": images, "jobs": jobs}
 
 
@@ -281,11 +285,12 @@ for name, img in PAYLOAD["images"].items():
 records = []
 for job in PAYLOAD["jobs"]:
     rec = {k: job[k] for k in ("bill", "read", "image", "max_tokens", "key")}
-    print(f"{job['bill']} {job['read']} ...", flush=True)
+    stem = f"{job['bill']}_{job['read']}_{job['image'].rsplit('_', 1)[-1]}"
+    print(f"{job['bill']} {job['read']} {job['image']} ...", flush=True)
     try:
         text, tokens, seconds = ask(IMAGES[job["image"]], job["prompt"], job["max_tokens"])
         save(job["key"], text, tokens, seconds)
-        (OUT_DIR / "raw" / f"{job['bill']}_{job['read']}.txt").write_text(text, "utf-8")
+        (OUT_DIR / "raw" / f"{stem}.txt").write_text(text, "utf-8")
         probs = [p for _, p in tokens]
         rec.update(ok=True, seconds=round(seconds, 2), n_tokens=len(tokens),
                    min_prob=min(probs) if probs else None, chars=len(text))
@@ -293,7 +298,7 @@ for job in PAYLOAD["jobs"]:
             rtext, rtokens, rsec = ask(IMAGES[job["image"]], job["retry_prompt"],
                                        job["max_tokens"])
             save(job["retry_key"], rtext, rtokens, rsec)
-            (OUT_DIR / "raw" / f"{job['bill']}_{job['read']}_retry.txt").write_text(rtext,
+            (OUT_DIR / "raw" / f"{stem}_retry.txt").write_text(rtext,
                                                                                    "utf-8")
             rec.update(retry=True, retry_key=job["retry_key"], retry_seconds=round(rsec, 2),
                        retry_has_json=has_json_object(rtext))
@@ -320,11 +325,26 @@ if manifest["ok"] == 0:
 '''
 
 
+DATA = r'''
+# The images and jobs come from the private dataset holding patram_payload.json, because
+# Kaggle allows under 1 MB of notebook source (D-061, D-062).
+found = sorted(Path("/kaggle/input").rglob("patram_payload.json"))
+assert found, "attach the private dataset with patram_payload.json (Add Input)"
+raw = found[0].read_bytes()
+assert hashlib.sha256(raw).hexdigest() == "PAYLOAD_SHA256", \
+    "patram_payload.json does not match this notebook: upload the new dataset version"
+PAYLOAD = json.loads(raw)
+print(len(PAYLOAD["jobs"]), "jobs,", len(PAYLOAD["images"]), "images from", found[0])
+'''
+
+
+def _payload_bytes(payload: dict) -> bytes:
+    return json.dumps(payload, separators=(",", ":")).encode("utf-8")
+
+
 def build_notebook(payload: dict) -> dict:
-    packed = base64.b64encode(zlib.compress(json.dumps(payload).encode("utf-8"), 9))
-    data_cell = "import zlib\nPAYLOAD = json.loads(zlib.decompress(base64.b64decode(\n    \"" \
-        + packed.decode("ascii") + "\")))\n" \
-        "print(len(PAYLOAD['jobs']), 'jobs,', len(PAYLOAD['images']), 'images')"
+    data_cell = DATA.replace("PAYLOAD_SHA256", hashlib.sha256(_payload_bytes(payload))
+                             .hexdigest())
     cells = [_md(INTRO), _code(INSTALL), _code(LOAD), _code(MODEL), _code(GENERATE),
              _code(data_cell), _code(RUN)]
     return {"cells": cells, "nbformat": 4, "nbformat_minor": 5,
@@ -335,11 +355,14 @@ def build_notebook(payload: dict) -> dict:
 
 def main() -> None:
     payload = build_payload()
+    PAYLOAD_OUT.parent.mkdir(parents=True, exist_ok=True)
+    PAYLOAD_OUT.write_bytes(_payload_bytes(payload))
+    print(f"wrote {PAYLOAD_OUT} ({PAYLOAD_OUT.stat().st_size / 1e6:.2f} MB)")
     text = json.dumps(build_notebook(payload), indent=1)
     if len(text.encode("utf-8")) >= MAX_NOTEBOOK_BYTES:
         raise SystemExit(f"notebook is {len(text)} bytes, over the Kaggle 1 MB limit")
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(text, encoding="utf-8")
+    OUT.write_bytes(text.encode("utf-8"))
     print(f"wrote {OUT} ({len(text.encode('utf-8')) / 1e6:.2f} MB, "
           f"{len(payload['jobs'])} jobs)")
 

@@ -137,12 +137,48 @@ def _date_dmy(iso: str) -> str:
     return f"{d}/{m}/{y}"
 
 
+INVOICE_WIDTH, INVOICE_HEIGHT = 1240, 1754  # A4 at 150 dpi
+RECEIPT_WIDTH, RECEIPT_HEIGHT = 620, 1000
+FONT_SIZE = 22
+MARGIN = 40  # left and right page margin for text
+MIN_GAP = 24  # least space between two table columns (D-062)
+
+
+def font(size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.load_default(size=size)
+
+
+def text_width(text: str, fnt: ImageFont.FreeTypeFont) -> float:
+    return fnt.getlength(str(text))
+
+
+def column_positions(rows: list[list[str]], fnt: ImageFont.FreeTypeFont,
+                     page_width: int) -> list[int]:
+    """Left x of each column, from the widest cell in it, spread over the page.
+
+    Every column ends at least MIN_GAP before the next one starts (D-062). Raises
+    ValueError when the table cannot fit, so a bad sample is never drawn.
+    """
+    widths = [max(text_width(r[i], fnt) for r in rows) for i in range(len(rows[0]))]
+    room = page_width - 2 * MARGIN - sum(widths)
+    gaps = len(widths) - 1
+    if room < MIN_GAP * gaps:
+        raise ValueError(f"table needs {sum(widths) + MIN_GAP * gaps:.0f} px, "
+                         f"page has {page_width - 2 * MARGIN}")
+    gap = room / gaps if gaps else 0
+    xs, x = [], float(MARGIN)
+    for w in widths:
+        xs.append(int(round(x)))
+        x += w + gap
+    return xs
+
+
 class _Canvas:
     def __init__(self, width: int, height: int, size: int) -> None:
         self.img = Image.new("RGB", (width, height), "white")
         self.draw = ImageDraw.Draw(self.img)
-        self.font = ImageFont.load_default(size=size)
-        self.bold = ImageFont.load_default(size=int(size * 1.4))
+        self.font = font(size)
+        self.bold = font(int(size * 1.4))
         self.y = 40
         self.line = int(size * 1.6)
 
@@ -154,13 +190,40 @@ class _Canvas:
             self.text(x, s, big)
         self.y += int(self.line * (1.5 if big else 1))
 
+    def table(self, rows: list[list[str]], rule_after_head: bool = True) -> None:
+        xs = column_positions(rows, self.font, self.img.width)
+        for n, cells in enumerate(rows):
+            self.row(list(zip(xs, cells)))
+            if n == 0 and rule_after_head:
+                self.rule()
+
     def rule(self) -> None:
         self.draw.line((30, self.y, self.img.width - 30, self.y), fill="black", width=2)
         self.y += self.line // 2
 
 
+def invoice_table(a: dict[str, Any]) -> list[list[str]]:
+    """Header row and one row per item, as printed on the invoice."""
+    inter = a["totals"]["igst"] is not None
+    rows = [["#", "Description", "HSN/SAC", "Qty", "Rate", "Taxable", "GST%",
+             "IGST" if inter else "CGST+SGST", "Total"]]
+    for n, it in enumerate(a["line_items"], start=1):
+        tax = it["igst_amount"] if inter else f"{it['cgst_amount']}+{it['sgst_amount']}"
+        rows.append([str(n), it["description"], it["hsn_sac"],
+                     f"{it['quantity']} {it['unit']}", it["rate"], it["taxable_value"],
+                     it["gst_rate"], tax, it["total"]])
+    return rows
+
+
+def receipt_table(a: dict[str, Any]) -> list[list[str]]:
+    rows = [["Item", "Qty", "Rate", "Amt"]]
+    rows += [[it["description"], it["quantity"], it["rate"], it["taxable_value"]]
+             for it in a["line_items"]]
+    return rows
+
+
 def draw_invoice(a: dict[str, Any]) -> Image.Image:
-    c = _Canvas(1240, 1754, 22)
+    c = _Canvas(INVOICE_WIDTH, INVOICE_HEIGHT, FONT_SIZE)
     s, b, t = a["supplier"], a["buyer"], a["totals"]
     c.row([(40, "TAX INVOICE")], big=True)
     c.row([(40, s["name"])], big=True)
@@ -177,21 +240,10 @@ def draw_invoice(a: dict[str, Any]) -> Image.Image:
     c.row([(40, b["address"])])
     c.row([(40, f"GSTIN: {b['gstin']}"), (700, f"State: {b['state']} ({b['state_code']})")])
     c.rule()
-    inter = t["igst"] is not None
-    head = [(40, "#"), (80, "Description"), (400, "HSN/SAC"), (520, "Qty"), (600, "Rate"),
-            (740, "Taxable"), (890, "GST%"), (960, "IGST" if inter else "CGST+SGST"),
-            (1100, "Total")]
-    c.row(head)
-    c.rule()
-    for n, it in enumerate(a["line_items"], start=1):
-        tax = it["igst_amount"] if inter else f"{it['cgst_amount']}+{it['sgst_amount']}"
-        c.row([(40, str(n)), (80, it["description"]), (400, it["hsn_sac"]),
-               (520, f"{it['quantity']} {it['unit']}"), (600, it["rate"]),
-               (740, it["taxable_value"]), (890, it["gst_rate"]), (960, tax),
-               (1100, it["total"])])
+    c.table(invoice_table(a))
     c.rule()
     lines = [("Taxable Value", t["taxable_value"])]
-    if inter:
+    if t["igst"] is not None:
         lines.append(("IGST", t["igst"]))
     else:
         lines += [("CGST", t["cgst"]), ("SGST", t["sgst"])]
@@ -208,7 +260,7 @@ def draw_invoice(a: dict[str, Any]) -> Image.Image:
 
 
 def draw_receipt(a: dict[str, Any]) -> Image.Image:
-    c = _Canvas(620, 1000, 22)
+    c = _Canvas(RECEIPT_WIDTH, RECEIPT_HEIGHT, FONT_SIZE)
     s, t = a["supplier"], a["totals"]
     c.row([(40, s["name"])], big=True)
     c.row([(40, s["address"])])
@@ -216,10 +268,7 @@ def draw_receipt(a: dict[str, Any]) -> Image.Image:
     c.rule()
     c.row([(40, f"Bill: {a['invoice_number']}"), (330, _date_dmy(a["invoice_date"]))])
     c.rule()
-    c.row([(40, "Item"), (300, "Qty"), (370, "Rate"), (480, "Amt")])
-    for it in a["line_items"]:
-        c.row([(40, it["description"]), (300, it["quantity"]), (370, it["rate"]),
-               (480, it["taxable_value"])])
+    c.table(receipt_table(a), rule_after_head=False)
     c.rule()
     for label, value in (("Sub Total", t["taxable_value"]), ("CGST 2.5%", t["cgst"]),
                          ("SGST 2.5%", t["sgst"])):
@@ -230,10 +279,13 @@ def draw_receipt(a: dict[str, Any]) -> Image.Image:
     return c.img
 
 
+def draw(answer: dict[str, Any]) -> Image.Image:
+    return draw_receipt(answer) if answer["document_type"] == "receipt" else draw_invoice(answer)
+
+
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     for name, answer in SAMPLES.items():
-        draw = draw_receipt if answer["document_type"] == "receipt" else draw_invoice
         draw(answer).save(OUT / f"{name}.png", optimize=True)
         (OUT / f"{name}.json").write_text(json.dumps(answer, indent=2) + "\n", encoding="utf-8")
         print(f"wrote samples/{name}.png and samples/{name}.json")

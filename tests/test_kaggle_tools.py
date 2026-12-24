@@ -16,12 +16,32 @@ def payload():
     return mk.build_payload()
 
 
-def test_notebook_fits_kaggle_limit_and_has_15_jobs(payload):
+def test_notebook_fits_kaggle_limit_and_has_45_jobs(payload):
     text = json.dumps(mk.build_notebook(payload), indent=1)
     assert len(text.encode("utf-8")) < mk.MAX_NOTEBOOK_BYTES
-    assert len(payload["jobs"]) == 15
-    assert {j["read"] for j in payload["jobs"]} == {"read1", "read2", "zoom_header"}
+    assert len(payload["jobs"]) == 45  # 5 bills x (read 1, read 2, header, 3 items, 3 totals)
+    assert {j["read"] for j in payload["jobs"]} == {"read1", "read2", "zoom_header",
+                                                    "zoom_items", "zoom_totals"}
     assert all("retry_key" in j for j in payload["jobs"] if j["read"] != "read2")
+    assert mk._payload_bytes(payload).decode() not in text  # images live in the dataset
+
+
+def test_zoom_jobs_use_the_pipeline_bands_and_keys(payload):
+    from core import config
+    from core.bands import bands
+    from core.intake import check_file
+    from core.prompts import load_prompt
+    from core.readers import CACHE_MODEL
+    from core.readers.cache import cache_key
+    from core.schema import ReadName
+
+    settings = config.load_settings()
+    png = check_file((lk.SAMPLES / "bill_02.png").read_bytes(), settings).first_page.png
+    parts = bands(png, settings)
+    want = {cache_key(b, load_prompt(ReadName.ZOOM_TOTALS), 800, CACHE_MODEL) for b in parts}
+    got = {j["key"] for j in payload["jobs"]
+           if j["bill"] == "bill_02" and j["read"] == "zoom_totals"}
+    assert got == want
 
 
 def test_notebook_never_prints_the_token():
@@ -41,7 +61,7 @@ def _zip(tmp_path, payload, answers: dict[str, str], extra: dict[str, bytes] | N
             z.writestr(f"cache/{job['key'][:2]}/{job['key']}.json", json.dumps(entry))
             records.append({"bill": job["bill"], "read": job["read"], "key": job["key"],
                             "ok": True, "seconds": 1.0})
-        z.writestr("manifest.json", json.dumps({"env": {}, "records": records, "ok": 15,
+        z.writestr("manifest.json", json.dumps({"env": {}, "records": records, "ok": 45,
                                                 "failed": 0}))
         for name, data in (extra or {}).items():
             z.writestr(name, data)
@@ -57,7 +77,7 @@ def test_perfect_read1_is_all_right_and_wrong_header_is_found(tmp_path, payload,
     path = _zip(tmp_path, payload, {"bill_01/read1": truth, "bill_01/zoom_header": header})
     cache = tmp_path / "cache"
     manifest = lk.load_zip(path, cache, tmp_path / "out")
-    assert manifest["copied_cache_entries"] == 15
+    assert manifest["copied_cache_entries"] == 45
     monkeypatch.setattr(lk, "run_pipeline", lambda bill: "skipped")
     rep = lk.report(manifest, cache)
     checks = rep["bills"]["bill_01"]["checks"]
