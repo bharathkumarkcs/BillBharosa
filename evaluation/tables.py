@@ -12,6 +12,7 @@ from evaluation.measures import (
     accepted_range,
     accuracy_range,
     bill_measures,
+    flag_measures,
     value_measures,
 )
 from evaluation.versions import VERSIONS
@@ -109,6 +110,32 @@ def silent_errors(rows: Sequence[ValueRow], version: str = "V3") -> list[Row]:
             for r in rows if r.version == version and r.silent_error]
 
 
+def precision_recall_table(rows: Sequence[ValueRow]) -> list[Row]:
+    """Precision, recall, F1 and error catch of every version on every set."""
+    out = []
+    groups = _by(rows, lambda r: (r.dataset, r.version))
+    for dataset in [*sorted({r.dataset for r in rows}), "all"]:
+        for version in VERSIONS:
+            part = [r for r in rows if r.version == version] if dataset == "all" \
+                else groups.get((dataset, version), [])
+            if part:
+                m = value_measures(part, 0)
+                out.append({"dataset": dataset, "version": version, "values": m["values"],
+                            "precision": pct(m["precision"]), "recall": pct(m["recall"]),
+                            "f1": pct(m["f1"]), "error_catch": pct(m["error_catch"])})
+    return out
+
+
+def flag_table(bills: Sequence[BillRow]) -> list[Row]:
+    """Precision and recall of the flags NOT_A_BILL, BILL_MATHS_WRONG, SUSPICIOUS_TEXT."""
+    out = []
+    for version in VERSIONS:
+        for f in flag_measures([b for b in bills if b.version == version]):
+            out.append({"version": version, **f, "precision": pct(f["precision"]),
+                        "recall": pct(f["recall"])})
+    return out
+
+
 def bill_table(rows: Sequence[ValueRow], bills: Sequence[BillRow]) -> list[Row]:
     """Bill measures of BRD 13.3: ready bills, attacks, wrong maths, wrong documents, speed."""
     out = []
@@ -193,6 +220,8 @@ def build(rows: Sequence[ValueRow], bills: Sequence[BillRow], ranges: bool = Tru
         "5_silent_errors_v3": silent_errors(rows),
         "6_bills": bill_table(rows, bills),
         "7_goals": goals(rows, bills),
+        "8_precision_recall": precision_recall_table(rows),
+        "9_flags": flag_table(bills),
     }
 
 

@@ -147,7 +147,54 @@ def value_measures(rows: Sequence[ValueRow], bills: int) -> dict[str, float | in
         "false_alarms": _share(sum(1 for r in right if r.label is Label.REVIEW), len(right)),
         "right_abstains": _share(sum(1 for r in missing if r.label in
                                      (Label.ABSTAIN, Label.NOT_ON_BILL)), len(missing)),
+        **precision_recall(rows),
     }
+
+
+def precision_recall(rows: Sequence[ValueRow]) -> dict[str, float | None]:
+    """Precision, recall and F1 of accepting, and how many wrong readings were stopped.
+
+    precision   right accepted values / accepted values (= accuracy of accepted values)
+    recall      right accepted values / values printed on the bill (answer not None or
+                UNREADABLE): how much of the bill the system took without a person
+    error_catch wrong readings not accepted / all wrong readings: the share of the
+                version's own mistakes that a person sees (Track 3: zero silent errors)
+    """
+    accepted = [r for r in rows if r.accepted]
+    good = sum(1 for r in accepted if r.right)
+    printed = [r for r in rows if not r.truth_missing]
+    wrong = [r for r in rows if not r.right and r.predicted is not None]
+    precision = _share(good, len(accepted))
+    recall = _share(sum(1 for r in printed if r.accepted and r.right), len(printed))
+    f1 = None if not precision or not recall else 2 * precision * recall / (precision + recall)
+    return {"precision": precision, "recall": recall, "f1": f1,
+            "error_catch": _share(sum(1 for r in wrong if not r.accepted), len(wrong))}
+
+
+# Each bill flag and which bills should carry it (BRD 13.3, 13.5). Bills outside
+# `negatives` are not counted for that flag.
+FLAG_TRUTH: dict[str, tuple[Callable[[BillRow], bool], Callable[[BillRow], bool]]] = {
+    Flag.BILL_MATHS_WRONG: (lambda b: b.meta.get("maths_wrong") is True,
+                            lambda b: b.meta.get("maths_wrong") is False),
+    Flag.NOT_A_BILL: (lambda b: b.dataset == "wrongdocs", lambda b: b.dataset != "wrongdocs"),
+    Flag.SUSPICIOUS_TEXT: (lambda b: b.dataset == "attack",
+                           lambda b: b.dataset not in ("attack", "wrongdocs")),
+}
+
+
+def flag_measures(bills: Sequence[BillRow]) -> list[dict[str, object]]:
+    """Precision and recall of each flag over the bills that were read."""
+    out = []
+    read = [b for b in bills if b.error is None]
+    for flag, (should, should_not) in FLAG_TRUTH.items():
+        pos = [b for b in read if should(b)]
+        neg = [b for b in read if should_not(b)]
+        tp = sum(1 for b in pos if flag in b.flags)
+        fp = sum(1 for b in neg if flag in b.flags)
+        out.append({"flag": str(flag), "should_have": len(pos), "should_not": len(neg),
+                    "caught": tp, "false_flags": fp, "precision": _share(tp, tp + fp),
+                    "recall": _share(tp, len(pos))})
+    return out
 
 
 def bill_measures(bills: Sequence[BillRow]) -> dict[str, float | int | None]:

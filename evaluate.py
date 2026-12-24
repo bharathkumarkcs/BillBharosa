@@ -31,6 +31,8 @@ QUICK_BILLS = 5
 TUNE_BILLS = {"gst": 200, "sroie": 50, "cord": 50}  # BRD 12.2
 EXIT_OK, EXIT_PATRAM, EXIT_NO_BILLS = 0, 3, 4  # 2 is argparse's usage error
 MOCK_NOTE = "Mock reader: these numbers only test the code. They are not results."
+PARTIAL_NOTE = ("Run without the item and total zoom reads: V0, V1 and V2 are complete; "
+                "V3 is partial (not the full system).")
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -42,6 +44,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                         help=f"comma list from: {', '.join(LOADERS)}")
     parser.add_argument("--split", choices=("test", "tune"), default="test")
     parser.add_argument("--pass-mark", type=float, default=None)
+    parser.add_argument("--no-zoom-parts", action="store_true",
+                        help="skip the item and total zoom reads (to replay saved answers "
+                             "that lack them); V3 is then partial")
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--results-dir", type=Path, default=config.ROOT / "results")
@@ -98,7 +103,8 @@ def finish(args: argparse.Namespace, run_id: str, stamp: datetime, backend: str,
            pass_mark: float, runs: list[runner.BillRun], bills: Collection) -> Path:
     """Count, build the tables and chart, save every file and print the tables."""
     settings = config.load_settings()
-    notes = ([MOCK_NOTE] if backend == "mock" else []) + bills.notes
+    notes = ([MOCK_NOTE] if backend == "mock" else []) + \
+        ([PARTIAL_NOTE] if args.no_zoom_parts else []) + bills.notes
     failed = [r for r in runs if r.error]
     if failed:
         notes.append(f"{len(failed)} bill(s) could not be read and count as nothing accepted; "
@@ -142,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  note: {MOCK_NOTE}")
     try:
         runs = runner.read_all(bills, make_reader(backend), config.load_settings(), pass_mark,
-                               TODAY, _progress)
+                               TODAY, _progress, zoom_parts=not args.no_zoom_parts)
     except ReaderUnavailable as err:
         print(f"Stopped: {err}")
         return EXIT_PATRAM

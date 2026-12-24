@@ -67,12 +67,12 @@ def _bill_reads(result: PipelineResult) -> ver.BillReads:
 
 
 def read_one(bill: EvalBill, reader: ReaderBackend, settings: config.Settings,
-             pass_mark: float, today: date) -> BillRun:
+             pass_mark: float, today: date, zoom_parts: bool = True) -> BillRun:
     """One bill through the full pipeline. A bill that cannot be read is kept as failed."""
     started = time.perf_counter()
     try:
         result = read_bill(bill.image(), reader, settings=settings, pass_mark=pass_mark,
-                           today=today)
+                           today=today, zoom_parts=zoom_parts)
     except ReaderUnavailable:
         raise  # Patram is down: stop the run instead of failing every bill
     except (FileNotAllowed, ReaderError, OSError, ValueError) as err:
@@ -104,11 +104,12 @@ def has_silent_error(run: BillRun, pass_mark: float, settings: config.Settings,
 
 def read_all(bills: Iterable[EvalBill], reader: ReaderBackend, settings: config.Settings,
              pass_mark: float, today: date,
-             progress: Callable[[int, BillRun], None] | None = None) -> list[BillRun]:
+             progress: Callable[[int, BillRun], None] | None = None,
+             zoom_parts: bool = True) -> list[BillRun]:
     runs: list[BillRun] = []
     pictures = 0
     for n, bill in enumerate(bills, start=1):
-        run = read_one(bill, reader, settings, pass_mark, today)
+        run = read_one(bill, reader, settings, pass_mark, today, zoom_parts)
         picture = None
         if pictures < MAX_PICTURES and has_silent_error(run, pass_mark, settings, today):
             picture = thumbnail(bill.image())

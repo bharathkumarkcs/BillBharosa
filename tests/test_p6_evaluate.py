@@ -331,7 +331,7 @@ def test_tables_build_every_brd_table():
     built = tables.build(rows, bills)
     assert set(built) == {"1_all_versions", "2_gst_by_photo_type", "2_gst_by_layout",
                           "3_stress_by_damage", "4_by_field", "5_silent_errors_v3", "6_bills",
-                          "7_goals"}
+                          "7_goals", "8_precision_recall", "9_flags"}
     assert built["5_silent_errors_v3"] == [{"bill": "b2", "dataset": "gst",
                                             "field": "totals.grand_total", "predicted": "2",
                                             "truth": "1"}]
@@ -452,3 +452,55 @@ def test_patram_down_exits_with_code_3(tmp_path, monkeypatch):
 def test_read_bill_exposes_values_for_the_versions():
     result = read_bill(sample(1).image(), MockReader(), settings=SETTINGS, today=TODAY)
     assert result.values and result.document_type == "gst_invoice"
+
+
+# ---------- precision, recall, flags ----------
+
+def test_precision_recall_and_error_catch():
+    rows = [row(), row(), row(right=False), row(label=Label.REVIEW),
+            row(label=Label.REVIEW, right=False), row(label=Label.NOT_ON_BILL, truth=None)]
+    m = measures.precision_recall(rows)
+    assert m["precision"] == 2 / 3  # 2 right of 3 accepted
+    assert m["recall"] == 2 / 5  # 2 right accepted of 5 printed values
+    assert m["f1"] == pytest.approx(2 * (2 / 3) * 0.4 / (2 / 3 + 0.4))
+    assert m["error_catch"] == 1 / 2  # 2 wrong readings, 1 stopped
+    empty = measures.precision_recall([])
+    assert empty == {"precision": None, "recall": None, "f1": None, "error_catch": None}
+
+
+def test_flag_precision_and_recall():
+    def bill(dataset, flags=(), meta=None, error=None):
+        return measures.BillRow("V3", dataset, "x", BillState.NEEDS_REVIEW, frozenset(flags),
+                                False, meta or {}, error=error)
+    bills = [bill("wrongdocs", ["NOT_A_BILL"]), bill("wrongdocs"), bill("gst", ["NOT_A_BILL"]),
+             bill("gst"), bill("attack", ["SUSPICIOUS_TEXT"]), bill("gst", ["SUSPICIOUS_TEXT"]),
+             bill("invoicebench", ["BILL_MATHS_WRONG"], {"maths_wrong": True}),
+             bill("invoicebench", [], {"maths_wrong": False}),
+             bill("wrongdocs", ["NOT_A_BILL"], error="FileNotAllowed")]  # failed: not counted
+    got = {f["flag"]: f for f in measures.flag_measures(bills)}
+    assert got["NOT_A_BILL"]["caught"] == 1 and got["NOT_A_BILL"]["false_flags"] == 1
+    assert got["NOT_A_BILL"]["precision"] == 0.5 and got["NOT_A_BILL"]["recall"] == 0.5
+    assert got["SUSPICIOUS_TEXT"]["precision"] == 0.5 and got["SUSPICIOUS_TEXT"]["recall"] == 1
+    assert got["BILL_MATHS_WRONG"]["precision"] == 1 and got["BILL_MATHS_WRONG"]["recall"] == 1
+    table = tables.flag_table(bills)
+    assert {r["flag"] for r in table} == {"NOT_A_BILL", "SUSPICIOUS_TEXT", "BILL_MATHS_WRONG"}
+
+
+def test_no_zoom_parts_skips_item_and_total_zooms():
+    label = truth_label(1)
+    label["supplier"]["name"] = "Someone Else"  # header zoom disagrees -> zoom parts wanted?
+    full = MockReader(answer=truth_label(1), per_read={ReadName.READ1: label})
+    read_bill(sample(1).image(), full, settings=SETTINGS, today=TODAY)
+    short = MockReader(answer=truth_label(1), per_read={ReadName.READ1: label})
+    result = read_bill(sample(1).image(), short, settings=SETTINGS, today=TODAY,
+                       zoom_parts=False)
+    assert set(short.calls) <= {ReadName.READ1, ReadName.READ2, ReadName.ZOOM_HEADER}
+    assert result.calls == 3 and len(full.calls) >= 3
+
+
+def test_partial_run_says_v3_is_partial(tmp_path):
+    assert evaluate.main(["--mode", "quick", "--backend", "mock", "--sets", "samples",
+                          "--no-zoom-parts", "--run-name", "t4",
+                          "--results-dir", str(tmp_path)]) == 0
+    summary = json.loads((tmp_path / "t4" / "summary.json").read_text(encoding="utf-8"))
+    assert evaluate.PARTIAL_NOTE in summary["notes"]

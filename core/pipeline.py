@@ -226,8 +226,13 @@ def read_bill(
     today: date | None = None,
     is_duplicate: DuplicateCheck | None = None,
     progress: Progress | None = None,
+    zoom_parts: bool = True,
 ) -> PipelineResult:
-    """Read and check one bill. Raises FileNotAllowed, ReaderUnavailable or ReaderError."""
+    """Read and check one bill. Raises FileNotAllowed, ReaderUnavailable or ReaderError.
+
+    `zoom_parts=False` skips the item and total zoom reads of BRD 8.2 step 4. Only
+    evaluate.py uses it, to replay saved answers that have no such reads (DECISIONS D-071).
+    """
     settings = settings or config.load_settings()
     intake = check_file(data, settings)
     page = page_for_reading(intake.first_page.png, settings)
@@ -251,7 +256,7 @@ def read_bill(
                            pass_mark=pass_mark, today=today)
 
     decision = decide()
-    for zoom in sorted(zoom_parts_needed(decision, reads.zooms)):
+    for zoom in sorted(zoom_parts_needed(decision, reads.zooms) if zoom_parts else ()):
         reads.zooms[zoom] = _zoom_on_bands(runner, parts, zoom, settings)
     if len(reads.zooms) > 1:
         dropped = tuple(k for rec in runner.records for k in rec.dropped_keys)
