@@ -13,6 +13,7 @@ from core import config
 
 WHITE_LEVEL = 200  # pixels darker than this count as ink
 MARGIN_PX = 8
+MAX_BAND_HEIGHT = 8000  # a thin strip of ink must not grow into a huge image
 
 
 def _decode(png: bytes) -> np.ndarray:
@@ -42,11 +43,14 @@ def trim_margins(img: np.ndarray) -> np.ndarray:
 
 
 def _resize_width(img: np.ndarray, width: int) -> np.ndarray:
+    """Resize to `width` px wide; a very narrow strip stops at MAX_BAND_HEIGHT px high."""
     h, w = img.shape[:2]
-    if w == width:
+    scale = min(width / w, MAX_BAND_HEIGHT / h)
+    if abs(scale - 1) < 1e-9:
         return img
-    interp = cv2.INTER_CUBIC if width > w else cv2.INTER_AREA
-    return cv2.resize(img, (width, max(1, round(h * width / w))), interpolation=interp)
+    interp = cv2.INTER_CUBIC if scale > 1 else cv2.INTER_AREA
+    size = (max(1, round(w * scale)), max(1, round(h * scale)))
+    return cv2.resize(img, size, interpolation=interp)
 
 
 def page_for_reading(png: bytes, settings: config.Settings | None = None) -> bytes:

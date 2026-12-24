@@ -53,7 +53,10 @@ def is_missing(raw: object) -> bool:
 
 
 def is_unreadable(raw: object) -> bool:
-    return raw is not None and str(raw).strip().lower() in UNREADABLE_WORDS
+    if raw is None:
+        return False
+    word = str(raw).strip().strip(".!()[]").strip().lower()
+    return word in UNREADABLE_WORDS
 
 
 # --------------------------------------------------------------------------

@@ -26,7 +26,14 @@ from core.schema import (
 _FENCE = re.compile(r"```(?:json)?", re.IGNORECASE)
 _LITERAL = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null")
 _WS = re.compile(r"\s*")
-_DECODER = json.JSONDecoder()
+MAX_ANSWER_CHARS = 100_000  # a real answer is a few thousand characters
+
+
+def _no_constants(name: str) -> Any:
+    raise ValueError(f"{name} is not a value")  # NaN and Infinity are not JSON values here
+
+
+_DECODER = json.JSONDecoder(parse_constant=_no_constants)
 
 
 @dataclass(frozen=True)
@@ -42,11 +49,13 @@ class ParsedJson:
 
 def extract_json(text: str) -> tuple[dict[str, Any], int] | None:
     """The first JSON object in the text and where it starts, or None."""
+    if len(text) > MAX_ANSWER_CHARS:
+        return None
     cleaned = _FENCE.sub(lambda m: " " * len(m.group()), text)  # keep offsets unchanged
     for start in (m.start() for m in re.finditer(r"\{", cleaned)):
         try:
             obj, _ = _DECODER.raw_decode(cleaned, start)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):  # JSONDecodeError, huge ints, NaN, deep nesting
             continue
         if isinstance(obj, dict):
             return obj, start
@@ -115,8 +124,12 @@ def value_probs(text: str, start: int, tokens: Sequence[TokenProb] | None
     for t in tokens:
         pos += len(t.token)
         ends.append(pos)
+    try:
+        spans = value_spans(text, start)
+    except (ValueError, RecursionError, IndexError):
+        return {}  # no probabilities: the 0.8 default applies
     probs: dict[str, float] = {}
-    for path, (lo, hi) in value_spans(text, start).items():
+    for path, (lo, hi) in spans.items():
         if hi <= lo:
             continue
         inside, begin = [], 0

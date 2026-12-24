@@ -22,12 +22,13 @@
   (tests/test_p2_pipeline.py). Files: core/prompts/*_p1.txt, core/{intake,bands,answers,
   markdown_match,pipeline}.py, core/readers/{cache,cache_only,vllm_http,transformers_local}.py,
   check.py. PENDING: real Patram test (P7, needs GPU server) for vllm_http and transformers_local.
+  P2 review: 11 findings, all fixed (D-040..D-043, tests/test_p2_review_fixes.py). 307 tests pass.
 
 ## 3. In progress
-- P2 review agents running; then P3 Storage and API.
+- P3 Storage and API: store/models.py and store/db.py written, not yet tested.
 
 ## 4. Next step
-- Fix P2 review findings, commit. Then P3: store/{db,models,actions}.py (SQLite, events
+- P3: tests for store/{db,models}, then store/actions.py (SQLite, events
   triggers), app/{main,api,worker}.py, run.py; tests AT01-AT17, AT21-AT26 through the API.
 
 ## 5. How to run

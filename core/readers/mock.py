@@ -65,7 +65,7 @@ def _sample_hashes(samples_dir: Path = SAMPLES_DIR) -> dict[str, str]:
     for name in load_sample_answers(samples_dir):
         raw = samples_dir.joinpath(f"{name}.png").read_bytes()
         page = page_for_reading(raw)
-        for image in (raw, page, *bands(page)):
+        for image in (raw, page, *bands(raw)):
             hashes[hashlib.sha256(image).hexdigest()] = name
     return hashes
 

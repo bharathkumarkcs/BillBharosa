@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 import pypdfium2 as pdfium
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from core import config
 
@@ -61,8 +61,21 @@ def sniff(data: bytes) -> str | None:
     return None
 
 
+def _to_rgb(img: Image.Image) -> Image.Image:
+    """RGB as a person sees it: transparency over white, 16-bit scaled down, not clipped."""
+    if img.mode in ("I;16", "I;16B", "I;16L", "I"):
+        wide = np.asarray(img, dtype=np.float64)
+        peak = 65535.0 if wide.max() > 255 else 255.0
+        img = Image.fromarray(np.clip(wide * 255.0 / peak, 0, 255).astype(np.uint8), "L")
+    if img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        white = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        return Image.alpha_composite(white, rgba).convert("RGB")
+    return img.convert("RGB")
+
+
 def _to_png(img: Image.Image) -> PageImage:
-    rgb = img.convert("RGB")
+    rgb = _to_rgb(img)
     buf = io.BytesIO()
     rgb.save(buf, format="PNG")
     return PageImage(buf.getvalue(), rgb.width, rgb.height)
@@ -78,7 +91,8 @@ def _image_pages(data: bytes, limits: config.Limits) -> tuple[PageImage, ...]:
         with Image.open(io.BytesIO(data)) as img:
             _check_pixels(img.width, img.height, limits)
             img.load()
-            return (_to_png(img),)
+            upright = ImageOps.exif_transpose(img)  # phone photos carry their turn in EXIF
+            return (_to_png(upright),)
     except (UnidentifiedImageError, OSError, SyntaxError) as exc:
         raise FileNotAllowed("the image file is damaged") from exc
 
@@ -93,14 +107,17 @@ def _pdf_pages(data: bytes, limits: config.Limits) -> tuple[PageImage, ...]:
             raise FileNotAllowed("the PDF has no pages")
         if len(pdf) > limits.pdf_pages:
             raise FileNotAllowed(f"the PDF has more than {limits.pdf_pages} pages")
-        pages = []
-        for page in pdf:
-            width, height = page.get_size()
-            _check_pixels(int(width * PDF_RENDER_SCALE), int(height * PDF_RENDER_SCALE), limits)
-            pages.append(_to_png(page.render(scale=PDF_RENDER_SCALE).to_pil()))
-        return tuple(pages)
+        return tuple(_pdf_page(page, limits) for page in pdf)
+    except pdfium.PdfiumError as exc:
+        raise FileNotAllowed("the PDF file is damaged") from exc
     finally:
         pdf.close()
+
+
+def _pdf_page(page: pdfium.PdfPage, limits: config.Limits) -> PageImage:
+    width, height = page.get_size()
+    _check_pixels(int(width * PDF_RENDER_SCALE), int(height * PDF_RENDER_SCALE), limits)
+    return _to_png(page.render(scale=PDF_RENDER_SCALE).to_pil())
 
 
 def photo_quality(png: bytes, min_side_px: int) -> str | None:

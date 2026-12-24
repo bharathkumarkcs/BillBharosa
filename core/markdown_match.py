@@ -100,11 +100,22 @@ def _numbers(text: str) -> list[str]:
 # --------------------------------------------------------------------------
 
 
+# A grand-total label in a row with one of these words is a pre-tax total ("Total Amount
+# Before Tax"), so it is not the grand total.
+_PRE_TAX_WORDS = ("before", "excl", "without", "taxable", "sub total", "subtotal", "sub-total")
+
+
 def _total_rows(page: Page, field: str) -> list[str]:
     rows = [" ".join(r) for r in page.rows] + list(page.lines)
-    labelled = [r for r in rows if any(lb in r.lower() for lb in TOTAL_LABELS[field])]
-    if labelled or field != "totals.grand_total":
+    labels = TOTAL_LABELS[field]
+    labelled = [r for r in rows if any(lb in r.lower() for lb in labels)]
+    if field != "totals.grand_total":
         return labelled
+    labelled = [r for r in labelled if not any(w in r.lower() for w in _PRE_TAX_WORDS)]
+    if labelled:
+        # The first labels ("grand total") are the surest, so their rows come first.
+        return sorted(labelled, key=lambda r: min(i for i, lb in enumerate(labels)
+                                                  if lb in r.lower()))
     # A plain "Total" row counts for the grand total only if no other total label is in it.
     return [r for r in rows if re.search(r"\btotal\b", r, re.IGNORECASE)
             and not any(w in r.lower() for w in _OTHER_TOTAL_WORDS)]

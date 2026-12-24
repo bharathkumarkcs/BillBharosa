@@ -123,6 +123,9 @@ class _Reads:
         answer = self._call(image, read, max_tokens)
         parsed = parse_json_answer(answer.text, answer.tokens, read)
         if parsed is None:
+            self.records.append(ReadRecord(  # the raw text is always kept (BRD 9.1)
+                read, PROMPTS_VERSION, answer.model_name, answer.text, None, None,
+                answer.seconds))
             answer = self._call(image, read, max_tokens, retry_json=True)
             parsed = parse_json_answer(answer.text, answer.tokens, read)
         self.records.append(ReadRecord(
@@ -225,7 +228,7 @@ def read_bill(
     settings = settings or config.load_settings()
     intake = check_file(data, settings)
     page = page_for_reading(intake.first_page.png, settings)
-    parts = bands(page, settings)
+    parts = bands(intake.first_page.png, settings)  # cut from the full-size page
     runner = _Reads(reader, settings, progress)
     reads = _BillReads()
     reads.read1 = runner.json(page, ReadName.READ1, settings.patram.max_tokens_full)
