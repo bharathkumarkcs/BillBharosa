@@ -15,12 +15,13 @@
   evaluation/loaders/{gst,invoicebench,sroie,cord,stress,wrongdocs,samples}.py, scripts/get_data.py
   (lists sizes; downloads only with --yes), evaluation/make_stress.py, make_wrongdocs.py.
   Tests on made-up fixtures: tests/test_p5_*.py. Review: 5 real findings fixed. D-062..D-065.
-- P6 Evaluation: code DONE (commit 3807f8b), review running. evaluate.py, evaluation/{versions,
+- P6 Evaluation: DONE (3807f8b, fixes 2072d9b, 11e64b8). evaluate.py, evaluation/{versions,
   measures,runner,tables,charts,output}.py. Quick mode runs on saved answers (samples set,
-  cache_only) and prints all tables. D-066..D-068. 467 tests pass, coverage 97%.
+  cache_only) and prints all tables. Review: 11 real findings fixed, then 4 more from a check
+  of the fixes. D-066..D-069. 484 tests pass, coverage 97%.
 
 ## 3. In progress
-- P6 review findings, then the P5 finish line once the user says yes to the downloads.
+- P5 finish line: waiting for the user's yes to the dataset downloads.
 
 ## 4. Next step
 - Ask the user for the dataset yes: GST 470 MB, InvoiceBenchmark 35 MB, SROIE 510 MB, CORD
