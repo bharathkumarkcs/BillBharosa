@@ -73,6 +73,9 @@ class PipelineResult:
     dropped_keys: tuple[str, ...]
     duplicate_key: tuple[str, str, str] | None
     calls: int = field(default=0)
+    # What evaluate.py needs to rebuild the simpler versions V0-V2 (BRD 13.2).
+    values: tuple[ValueReads, ...] = ()
+    document_type: str | None = None
 
 
 def _ask(reader: ReaderBackend, image: bytes, read: ReadName, max_tokens: int,
@@ -255,8 +258,10 @@ def read_bill(
         decision = decide()
     if progress:
         progress("checking")
+    final_values = tuple(_value_reads(reads))
     return PipelineResult(intake, decision, tuple(runner.records), suspicious, dropped,
-                          _duplicate_key(_value_reads(reads)), runner.calls)
+                          _duplicate_key(list(final_values)), runner.calls, final_values,
+                          _text(document_type))
 
 
 def _zoom_on_bands(runner: _Reads, parts: tuple[bytes, ...], zoom: ReadName,
