@@ -8,7 +8,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import Response
-from sqlmodel import func, select
+from sqlmodel import func, or_, select
 from starlette.concurrency import run_in_threadpool
 
 from app import export
@@ -20,7 +20,7 @@ from core.schema import ErrorCode, EventType, HumanStatus, Label
 from store import repo
 from store.db import session
 from store.errors import ActionError
-from store.models import Bill, Event, FieldValue
+from store.models import Bill, BillVersion, Event, FieldValue
 
 router = APIRouter(prefix="/api")
 Ctx = Annotated[AppContext, Depends(ctx)]
@@ -86,9 +86,20 @@ def _since(text: str | None) -> datetime | None:
     return moment if moment.tzinfo else moment.replace(tzinfo=INDIA)
 
 
+def _bills_of_supplier(text: str):  # noqa: ANN202
+    """Bills whose supplier name contains the text (the person's value if corrected)."""
+    pattern = f"%{text.strip()[:100]}%"
+    named = select(BillVersion.bill_id).join(
+        FieldValue, FieldValue.bill_version_id == BillVersion.id).where(
+        FieldValue.field == "supplier.name",
+        or_(FieldValue.system_value.ilike(pattern), FieldValue.final_value.ilike(pattern)))
+    return named
+
+
 @router.get("/history")
 def history(c: Ctx, bill_id: str | None = None, person: str | None = None,
             event_type: str | None = None, state: str | None = None,
+            supplier: str | None = None,
             since: str | None = None, until: str | None = None,
             page: Annotated[int, Query(ge=1, le=100_000)] = 1) -> dict[str, Any]:
     query = select(Event)
@@ -104,6 +115,8 @@ def history(c: Ctx, bill_id: str | None = None, person: str | None = None,
     if state:
         query = query.where(Event.bill_id.in_(select(Bill.id).where(
             Bill.state == state.upper())))
+    if supplier:
+        query = query.where(Event.bill_id.in_(_bills_of_supplier(supplier)))
     if (start := _since(since)) is not None:
         query = query.where(Event.created_at >= start)
     if (end := _since(until)) is not None:

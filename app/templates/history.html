@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set page = "history" %}
+{% block title %}History{% endblock %}
+{% block main %}
+<section class="counters">
+  <div class="counter"><span class="count">{{ counters.accepted_by_system }}</span><span>Accepted by the system</span></div>
+  <div class="counter"><span class="count">{{ counters.confirmed_by_person }}</span><span>Confirmed by a person</span></div>
+  <div class="counter"><span class="count">{{ counters.corrected_by_person }}</span><span>Corrected by a person</span></div>
+  <div class="counter"><span class="count" id="silent-errors">{{ counters.silent_errors_found }}</span><span>Silent errors found</span></div>
+</section>
+
+<section class="toolbar">
+  <form method="get" action="/history" class="filters">
+    <input name="person" value="{{ filters.person }}" placeholder="Person">
+    <select name="state"><option value="">Any state</option>
+      {% for st in ["READY", "NEEDS_REVIEW", "APPROVED", "REJECTED", "SENT_BACK", "FAILED"] %}
+      <option {% if filters.state == st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select>
+    <input name="supplier" value="{{ filters.supplier }}" placeholder="Supplier">
+    <label>From <input type="date" name="since" value="{{ filters.since }}"></label>
+    <label>To <input type="date" name="until" value="{{ filters.until }}"></label>
+    <button type="submit">Filter</button>
+  </form>
+  <span><button type="button" data-download="csv">Download CSV</button>
+    <button type="button" data-download="xlsx">Download Excel</button></span>
+</section>
+{% if error %}<p class="banner red">{{ error }}</p>{% endif %}
+
+{% for bill_id, events in timeline.items() %}
+<section class="timeline">
+  <h2>{% if bill_id != "Other" %}<a href="/bills/{{ bill_id }}">{{ bill_id }}</a>
+    <small>{{ states.get(bill_id, "") | replace("_", " ") | title }}</small>{% else %}Other actions{% endif %}</h2>
+  {% if states.get(bill_id) in ["APPROVED", "REJECTED"] %}
+  <form class="inline reopen manager-only" data-bill="{{ bill_id }}" hidden>
+    <input name="note" placeholder="Why reopen (5+ letters)" minlength="5" required>
+    <button type="submit">Reopen</button>
+  </form>
+  {% endif %}
+  <table class="events">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Old value</th><th>New value</th><th>Reason</th><th>Note</th></tr></thead>
+    <tbody>{% for e in events %}
+    <tr class="{{ e.event_type | lower }}"><td>{{ e.created_at | ist }}</td><td>{{ e.person }} <small>{{ e.role }}</small></td>
+      <td>{{ e.event_type | replace("_", " ") | title }}{% if e.bill_version and e.bill_version > 1 %} <small>v{{ e.bill_version }}</small>{% endif %}</td>
+      <td>{{ e.old_value or "" }}</td><td>{{ e.new_value or "" }}</td><td>{{ e.reason or "" }}</td><td>{{ e.note or "" }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% else %}
+<p class="muted">Nothing has happened yet.</p>
+{% endfor %}
+{% endblock %}

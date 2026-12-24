@@ -29,12 +29,16 @@
   value_actions}.py, app/{main,api,api_misc,deps,worker,export}.py, run.py. D-044..D-050.
   P3 review: 15 findings, all fixed (D-051..D-054, tests/test_p3_review_fixes.py). 364 pass.
 
+- P4 Pages: DONE. Section 3 story passes with mock (tests/test_p4_pages.py). Files:
+  app/pages.py, app/templates/*.html, app/static/{app.js,app.css}. Checked in Chrome too.
+  D-055..D-058. Memory on this laptop is tight: stop run.py before running the tests.
+
 ## 3. In progress
-- P4 Pages (next).
+- P4 review agents; then P5 Data (needs your yes on the dataset list first).
 
 ## 4. Next step
-- P4: four Jinja2 pages (BRD 5) on the same API;
-  the whole section 3 story works with mock.
+- Fix P4 review findings. Then P5: show the BRD 12 dataset list with sizes and WAIT for yes
+  before any download; loaders, scripts/get_data.py, make_stress.py, make_wrongdocs.py.
 
 ## 5. How to run
 - Tests: .venv\Scripts\python -m pytest

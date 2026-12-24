@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set page = "bills" %}
+{% block title %}My bills{% endblock %}
+{% block main %}
+<section class="upload" id="upload-box">
+  <p><strong>Upload bills</strong>: drag them here or
+    <label class="link">choose files<input type="file" id="upload-input" multiple
+      accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden></label>.
+    Up to 20 files, JPG, PNG or PDF, 10 MB each, 5 pages per PDF.</p>
+  <ul id="upload-refused" class="refused"></ul>
+</section>
+
+<section class="counters">
+  {% for key, title in counters %}
+  <a class="counter {% if state == key %}active{% endif %}"
+     href="{% if state == key %}/{% else %}/?state={{ key }}{% endif %}">
+    <span class="count">{{ counts.get(key, 0) + (counts.get("UPLOADED", 0) if key == "READING" else 0) }}</span>
+    <span>{{ title }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="toolbar">
+  <form method="get" action="/" class="search">
+    {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search file, supplier or bill number">
+  </form>
+  <button type="button" class="primary" id="approve-ready"
+          data-ids="{{ ready | map(attribute='bill_id') | join(',') }}"
+          data-total="{{ ready | map(attribute='grand_total') | reject('none') | join(',') }}"
+          {% if not ready %}disabled{% endif %}>Approve all ready bills ({{ ready | length }})</button>
+</section>
+
+{% if empty %}
+<section class="empty">
+  <p>No bills yet. Upload bills or try our sample bills.</p>
+  <button type="button" id="load-samples">Try the sample bills</button>
+</section>
+{% else %}
+<table class="bills" id="bill-list" data-reading="{{ bills | selectattr('state', 'in', ['UPLOADED', 'READING']) | list | length }}">
+  <thead><tr><th></th><th>File</th><th>Supplier</th><th>Bill number</th><th>Date</th>
+    <th class="num">Total</th><th>State</th><th class="num">Doubtful</th><th>Uploaded</th></tr></thead>
+  <tbody>
+  {% for b in bills %}
+  <tr>
+    <td><img class="thumb" src="/api/bills/{{ b.bill_id }}/image" alt="" loading="lazy"></td>
+    <td><a href="/bills/{{ b.bill_id }}">{{ b.file_name }}</a></td>
+    <td>{{ b.supplier or "" }}</td>
+    <td>{{ b.invoice_number or "" }}</td>
+    <td>{{ b.invoice_date or "" }}</td>
+    <td class="num">{{ shown("totals.grand_total", b.grand_total) }}</td>
+    <td><span class="state {{ b.state | lower }}">{{ b.state | replace("_", " ") | title }}</span>
+      {% if b.state in ["UPLOADED", "READING"] %}<small>{{ b.progress or "waiting" }}</small>{% endif %}</td>
+    <td class="num">{{ b.doubtful if b.state in ["READY", "NEEDS_REVIEW"] else "" }}</td>
+    <td>{{ b.uploaded_at | ist }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if not bills %}<p class="muted">No bills match.</p>{% endif %}
+{% endif %}
+{% endblock %}

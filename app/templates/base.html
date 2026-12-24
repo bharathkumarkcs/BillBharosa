@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BillBharosa{% endblock %} · BillBharosa</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">BillBharosa</a>
+    <nav>
+      <a href="/" {% if page == "bills" %}aria-current="page"{% endif %}>My bills</a>
+      <a href="/history" {% if page == "history" %}aria-current="page"{% endif %}>History</a>
+      <a href="/results" {% if page == "results" %}aria-current="page"{% endif %}>Test results</a>
+    </nav>
+    <button type="button" class="person" id="person-button">Choose your name</button>
+  </header>
+  <div id="patram-banner" class="banner red" role="alert" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <main>{% block main %}{% endblock %}</main>
+
+  <dialog id="person-dialog">
+    <form method="dialog" id="person-form">
+      <h2>Who is working?</h2>
+      <p>There is no login. Your name is saved with every action.</p>
+      <label>Name <input name="name" required maxlength="100" autocomplete="name"></label>
+      <label>Role
+        <select name="role">
+          <option value="executive">Accounts executive</option>
+          <option value="manager">Accounts manager or CA</option>
+          <option value="tester">Judge or tester</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">Save</button>
+    </form>
+  </dialog>
+  <script src="/static/app.js"></script>
+</body>
+</html>

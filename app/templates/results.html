@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set page = "results" %}
+{% block title %}Test results{% endblock %}
+{% block main %}
+{% if not latest %}
+<section class="empty"><p>No test has been run yet</p></section>
+{% else %}
+<p class="muted">From {{ latest.file }}.</p>
+{% set r = latest.results %}
+{% for chart in r.get("charts", []) %}
+<figure><img src="/results/files/{{ chart }}" alt="{{ chart }}"></figure>
+{% endfor %}
+{% for name, table in r.get("tables", {}).items() %}
+<h2>{{ name | replace("_", " ") | capitalize }}</h2>
+<div class="scroll"><table class="items">
+  {% if table and table[0] is mapping %}
+  <thead><tr>{% for col in table[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in table %}<tr>{% for col in table[0].keys() %}<td>{{ row.get(col, "") }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  {% endif %}
+</table></div>
+{% endfor %}
+{% if r.get("failures") %}
+<h2>Failure examples</h2>
+<div class="failures">{% for f in r.failures[:20] %}
+  <article><p><strong>{{ f.get("field", "") }}</strong> in {{ f.get("bill", "") }}</p>
+    <p>Wrong: {{ f.get("predicted", "") }} · True: {{ f.get("truth", "") }}</p></article>
+{% endfor %}</div>
+{% endif %}
+{% endif %}
+{% endblock %}

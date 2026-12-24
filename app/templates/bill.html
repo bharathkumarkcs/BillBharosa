@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set page = "bill" %}
+{% block title %}Check bill {{ bill.bill_id }}{% endblock %}
+{% macro label(v) -%}
+  {%- if v.human_status == "CONFIRMED" -%}<span class="label green">Confirmed</span>
+  {%- elif v.human_status == "CORRECTED" -%}<span class="label green">Corrected</span>
+  {%- elif v.human_status == "UNREADABLE" -%}<span class="label grey">Can't read</span>
+  {%- else -%}{% set w = label_words[v.status] %}<span class="label {{ w[1] }}">{{ w[0] }}</span>{%- endif -%}
+{%- endmacro %}
+{% macro value_text(v) -%}{{ shown(v.field, v.final_value if v.human_status == "CORRECTED" else v.value) }}{%- endmacro %}
+{% block main %}
+<div class="check" id="check" data-bill="{{ bill.bill_id }}" data-state="{{ bill.state }}"
+     data-next="{{ next_bill or '' }}">
+  <section class="image-side">
+    <div class="image-tools">
+      <button type="button" data-zoom="1.25">Zoom in</button>
+      <button type="button" data-zoom="0.8">Zoom out</button>
+      <button type="button" data-rotate="90">Rotate</button>
+      <button type="button" data-page="-1">Page −</button>
+      <button type="button" data-page="1">Page +</button>
+      <button type="button" data-whole>Whole page</button>
+    </div>
+    <div class="image-frame"><img id="bill-image" src="/api/bills/{{ bill.bill_id }}/image" alt="Bill image"></div>
+  </section>
+
+  <section class="values-side">
+    <p class="top-line"><span class="state {{ bill.state | lower }}">{{ bill.state | replace("_", " ") | title }}</span>
+      {{ top_line }}</p>
+
+    {% for f in bill.flags %}
+    <div class="banner {% if f.settled %}grey{% else %}red{% endif %}">
+      <strong>{{ f.flag | replace("_", " ") | title }}</strong>
+      {% if f.detail %}<pre class="plain">{{ f.detail }}</pre>{% endif %}
+      {% if f.settled %} — settled
+      {% elif f.flag != "NOT_A_BILL" %}
+      <form class="inline" data-flag="{{ f.flag }}">
+        <input name="note" placeholder="I have checked this: note" minlength="5" required>
+        <button type="submit">Settle</button>
+      </form>
+      {% else %}<span> — this page can only be rejected</span>{% endif %}
+    </div>
+    {% endfor %}
+
+    {% if needs_you %}
+    <h2>Needs you</h2>
+    {% for v in needs_you %}
+    <article class="doubt" data-value="{{ v.value_id }}" data-part="{{ v.part }}">
+      <header><strong>{{ v.field | words(v.item_no) }}</strong> {{ label(v) }}</header>
+      <p class="value">{{ value_text(v) or "—" }}</p>
+      {% if v.reason %}<p class="reason">{{ v.reason }}</p>{% endif %}
+      {% if v.other_readings %}<p>Other readings:
+        {% for r in v.other_readings %}<button type="button" class="reading" data-use="{{ r }}">{{ shown(v.field, r) }}</button>{% endfor %}</p>{% endif %}
+      {% if v.expected_by_maths %}<p>The maths says
+        <button type="button" class="reading" data-use="{{ v.expected_by_maths }}">{{ shown(v.field, v.expected_by_maths) }}</button></p>{% endif %}
+      <div class="actions">
+        <form data-action="confirm"><input name="note" placeholder="Why it is correct (5+ letters)" minlength="5" required>
+          <button type="submit">Value is correct</button></form>
+        <form data-action="correct"><input name="new_value" placeholder="Right value" required>
+          <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select>
+          <input name="note" placeholder="Note (needed to keep a value that fails a check)">
+          <button type="submit">Edit</button></form>
+        <form data-action="unreadable"><input name="note" placeholder="Note (5+ letters)" minlength="5" required>
+          <button type="submit">Can't read</button></form>
+      </div>
+      <p class="warning" hidden></p>
+    </article>
+    {% endfor %}
+    {% endif %}
+
+    {% for title, rows in sections.items() if rows %}
+    <h2>{{ title }}</h2>
+    <table class="fields">
+      {% for v in rows %}
+      <tr data-value="{{ v.value_id }}" data-part="{{ v.part }}" class="{% if v.doubtful %}doubtful{% endif %}">
+        <th>{{ v.field | words }}</th><td>{{ value_text(v) }}</td><td>{{ label(v) }}</td>
+        <td><button type="button" class="edit-open" data-value="{{ v.value_id }}">Edit</button></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endfor %}
+
+    {% if items %}
+    <h2>Items</h2>
+    <div class="scroll"><table class="items">
+      <thead><tr><th>#</th>{% for col in item_columns %}<th>{{ col | replace("_", " ") }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for n, row in items.items() %}<tr><td>{{ n }}</td>
+        {% for col in item_columns %}{% set v = row.get(col) %}
+        <td {% if v %}data-value="{{ v.value_id }}" data-part="items"{% endif %} class="{% if v and v.doubtful %}doubtful{% endif %}">
+          {% if v %}{{ value_text(v) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+
+    <dialog id="edit-dialog">
+      <form id="edit-form">
+        <h2>Edit value</h2>
+        <input type="hidden" name="value_id">
+        <label>Right value <input name="new_value" required></label>
+        <label>Reason <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+        <label>Note <input name="note"></label>
+        <p class="warning" hidden></p>
+        <button type="submit" class="primary">Save</button> <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
+  </section>
+</div>
+
+<footer class="bottom-bar">
+  <button type="button" class="primary" id="approve" {% if bill.approve_locked %}disabled{% endif %}>
+    {% if bill.approve_locked %}{{ bill.lock_message or "Approve" }}{% else %}Approve{% endif %}</button>
+  <form id="reject-form" class="inline">
+    <select name="reason" required><option value="">Reject because…</option>
+      {% for r in reject_reasons %}<option>{{ r }}</option>{% endfor %}</select>
+    <input name="note" placeholder="Note">
+    <button type="submit">Reject</button>
+  </form>
+  <button type="button" id="send-back">Send back</button>
+  {% if bill.state == "SENT_BACK" %}<label class="link">Upload clear copy<input type="file" id="new-copy" hidden accept=".jpg,.jpeg,.png,.pdf"></label>{% endif %}
+  {% if bill.state == "FAILED" %}<button type="button" id="retry">Try again</button>{% endif %}
+  {% if next_bill %}<a href="/bills/{{ next_bill }}" id="next-bill">Next bill</a>{% endif %}
+</footer>
+<dialog id="message-dialog">
+  <h2>Message to send</h2>
+  <textarea id="message-text" readonly rows="4"></textarea>
+  <button type="button" id="copy-message" class="primary">Copy</button> <button type="button" data-close>Close</button>
+</dialog>
+{% endblock %}

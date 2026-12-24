@@ -132,15 +132,22 @@ def photo_quality(png: bytes, min_side_px: int) -> str | None:
     return PHOTO_MESSAGE if (too_small or too_dark or too_blurred) else None
 
 
-def check_file(data: bytes, settings: config.Settings | None = None) -> IntakeResult:
-    """S05 checks, then pages as PNG. Raises FileNotAllowed with a plain reason."""
+def render_pages(data: bytes, settings: config.Settings | None = None
+                 ) -> tuple[str, tuple[PageImage, ...]]:
+    """S05 checks, then pages as PNG, without the photo check (for showing a page)."""
     limits = (settings or config.load_settings()).limits
     if len(data) > limits.file_mb * 1024 * 1024:
         raise FileNotAllowed(f"the file is larger than {limits.file_mb} MB")
     kind = sniff(data)
     if kind is None:
         raise FileNotAllowed("only JPG, PNG and PDF files are allowed")
-    pages = _pdf_pages(data, limits) if kind == "pdf" else _image_pages(data, limits)
+    return kind, _pdf_pages(data, limits) if kind == "pdf" else _image_pages(data, limits)
+
+
+def check_file(data: bytes, settings: config.Settings | None = None) -> IntakeResult:
+    """S05 checks, then pages as PNG. Raises FileNotAllowed with a plain reason."""
+    limits = (settings or config.load_settings()).limits
+    kind, pages = render_pages(data, settings)
     return IntakeResult(
         kind=kind,
         sha256=hashlib.sha256(data).hexdigest(),

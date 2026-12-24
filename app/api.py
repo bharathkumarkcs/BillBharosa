@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -19,7 +21,8 @@ from app.deps import (
     person,
 )
 from core.bands import bands
-from core.intake import FileNotAllowed, check_file
+from core import config
+from core.intake import FileNotAllowed, render_pages
 from core.schema import BillState, ErrorCode
 from store import actions, repo, value_actions
 from store.db import session
@@ -134,19 +137,29 @@ def bill_image(c: Ctx, bill_id: str, version: int | None = None,
                                                BillVersion.version == number)).first()
     if row is None:
         raise ActionError(ErrorCode.NOT_FOUND, f"No version {number} of this bill")
+    if part is not None and part not in PARTS:
+        raise ActionError(ErrorCode.VALUE_NOT_VALID, "part is header, items or totals")
+    with _RENDERING:  # at most two pictures are made at once, to save memory
+        png = _picture(row.file_path, row.sha256, page, part, c.settings)
+    return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+
+
+_RENDERING = threading.BoundedSemaphore(2)
+
+
+@lru_cache(maxsize=32)
+def _picture(file_path: str, sha256: str, page: int, part: str | None,
+             settings: config.Settings) -> bytes:
+    """A page or a zoomed part, kept for the next request (the file never changes)."""
     try:
-        pages = check_file(Path(row.file_path).read_bytes(), c.settings).pages
+        _, pages = render_pages(Path(file_path).read_bytes(), settings)
     except OSError as exc:
         raise ActionError(ErrorCode.NOT_FOUND, "The stored file of this bill is missing") \
             from exc
     if page > len(pages):
         raise ActionError(ErrorCode.NOT_FOUND, f"The bill has {len(pages)} page(s)")
     png = pages[page - 1].png
-    if part is not None:
-        if part not in PARTS:
-            raise ActionError(ErrorCode.VALUE_NOT_VALID, "part is header, items or totals")
-        png = bands(png, c.settings)[PARTS[part]]
-    return Response(png, media_type="image/png")
+    return png if part is None else bands(png, settings)[PARTS[part]]
 
 
 # ------------------------------------------------------------------ one value

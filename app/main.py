@@ -14,7 +14,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.engine import Engine
 
-from app import api, api_misc
+from fastapi.staticfiles import StaticFiles
+
+from app import api, api_misc, pages
 from app.deps import AppContext
 from app.worker import NO_ANSWER, PATRAM_DOWN, Worker
 from core import config
@@ -117,4 +119,7 @@ def create_app(*, engine: Engine | None = None, reader: ReaderBackend | None = N
     _limit_body(app, settings)
     app.include_router(api.router)
     app.include_router(api_misc.router)
+    app.include_router(pages.router)
+    app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")),
+              name="static")
     return app
