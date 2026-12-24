@@ -26,4 +26,4 @@ def load(split: str = "test", root: Path = DATA_DIR, limit: int | None = None
                  for theirs, ours in FIELDS.items() if theirs in entities}
         yield EvalBill(dataset=NAME, bill_id=str(row.get("key") or f"{split}_{n}"),
                        split=split, load_image=from_bytes(image_bytes(row["image"])),
-                       truth=truth, meta={})
+                       truth=truth, meta={"number_format": "english"})

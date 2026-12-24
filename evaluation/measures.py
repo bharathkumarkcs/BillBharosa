@@ -21,7 +21,6 @@ from evaluation.loaders.base import UNREADABLE_TRUTH
 
 BOOTSTRAP_ROUNDS = 1000
 SEED = 2026
-_CORD_GROUP = re.compile(r"[.,](?=\d{3}(?:\D|$))")
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,17 +68,42 @@ class BillRow:
 
 # ---------- one value ----------
 
-def _cord_money(raw: str | None) -> str | None:
-    if raw is None:
+# Which mark groups thousands in each set's own number format (BRD 12.3: "set this per
+# dataset"). The product cleans Indian amounts only; these sets are foreign (D-070).
+THOUSANDS_MARKS = {"english": ",", "swiss": ",'", "german": ".", "cord": ".,"}
+_NOT_AMOUNT = re.compile(r"[^0-9.,()'\u2019-]")
+
+
+def foreign_amount(raw: object, number_format: str) -> str | None:
+    """An amount printed in a foreign format, as money text; None if it is no amount.
+
+    Currency marks (EUR, RM, Rp, ...) and spaces are dropped. When "." and "," both appear,
+    the last one is the decimal point. A single mark followed by 3 digits is a thousands
+    mark when the set uses it that way ("60.000" in CORD is 60000); otherwise a decimal.
+    """
+    text = _NOT_AMOUNT.sub("", str(raw)).replace("\u2019", "'")
+    negative = text.startswith("-") or (text.startswith("(") and text.endswith(")"))
+    text = text.strip("-()").replace("'", "")
+    if not text or not text[0].isdigit():
         return None
-    amount = clean_money(_CORD_GROUP.sub("", str(raw)))
-    return money_text(amount) if amount is not None else str(raw).strip()
+    marks = [c for c in text if c in ".,"]
+    if "." in marks and "," in marks:
+        decimal = marks[-1]
+        text = text.replace("," if decimal == "." else ".", "").replace(decimal, ".")
+    elif marks:
+        mark, tail = marks[0], text.rsplit(marks[0], 1)[1]
+        grouping = len(marks) > 1 or (len(tail) == 3 and mark in THOUSANDS_MARKS[number_format])
+        text = text.replace(mark, "") if grouping else text.replace(mark, ".")
+    amount = clean_money(text)
+    if amount is None:
+        return None
+    return money_text(-amount if negative else amount)
 
 
 def comparable(field_name: str, raw: object, number_format: str | None = None) -> str | None:
     vtype = vtype_of(field_name)
-    if number_format == "cord" and vtype is ValueType.MONEY:
-        return _cord_money(None if raw is None else str(raw))
+    if raw is not None and number_format in THOUSANDS_MARKS and vtype is ValueType.MONEY:
+        return foreign_amount(raw, number_format) or str(raw).strip()
     return canonical(vtype, raw)
 
 

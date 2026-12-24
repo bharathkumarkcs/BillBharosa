@@ -11,7 +11,10 @@
 - P7 first real Patram run (Kaggle, other session, D-061): 5 sample bills, reads 1, 2 and header
   zoom; kaggle/patram_test.ipynb, scripts/{make_kaggle_notebook,load_kaggle_out}.py; answers in
   cache/. T4 x2 fp16: read 1 35-49 s, read 2 16-33 s, header zoom 8-10 s per call.
-- P5 Data: code DONE (commit 482a0c8), finish line NOT yet shown: needs the datasets.
+- P5 Data: DONE. Datasets downloaded 2026-12-24 (commits in config/dataset_versions.json):
+  test parts GST 197, attack 24, regional 40, InvoiceBenchmark 64 (no discount), SROIE 361,
+  CORD 100; stress 342 (57 clean bills x 6), wrongdocs 10. `python -m evaluation.loaders all`
+  prints 3 bills of every set. Foreign money formats compared per set (D-070).
   evaluation/loaders/{gst,invoicebench,sroie,cord,stress,wrongdocs,samples}.py, scripts/get_data.py
   (lists sizes; downloads only with --yes), evaluation/make_stress.py, make_wrongdocs.py.
   Tests on made-up fixtures: tests/test_p5_*.py. Review: 5 real findings fixed. D-062..D-065.
@@ -21,14 +24,12 @@
   of the fixes. D-066..D-069. 484 tests pass, coverage 97%.
 
 ## 3. In progress
-- P5 finish line: waiting for the user's yes to the dataset downloads.
+- Nothing. P0-P6 are done. Stopped before P7 as asked.
 
 ## 4. Next step
-- Ask the user for the dataset yes: GST 470 MB, InvoiceBenchmark 35 MB, SROIE 510 MB, CORD
-  val+test 476 MB (about 1.5 GB into datasets/). Then: python scripts/get_data.py --yes,
-  python -m evaluation.make_wrongdocs, python -m evaluation.make_stress,
-  python -m evaluation.loaders all (P5 finish line), python evaluate.py --mode quick --backend mock.
-- Stop after P6. P7 (GPU server, tuning, final run) is started by the user.
+- P7 (user starts it): GPU server; run make_stress.py where Tesseract exists for stain and cut;
+  tune on --split tune, fix the pass mark, then python evaluate.py --mode full on the GPU and
+  copy the run to results/final/; check that --backend cache_only repeats it.
 
 ## 5. How to run
 - Tests: .venv\Scripts\python -m pytest   (stop run.py first: memory is tight)
