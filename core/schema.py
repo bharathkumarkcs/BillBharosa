@@ -423,6 +423,35 @@ def _get_path(extraction: Extraction, dotted: str) -> RawValue:
 
 
 # --------------------------------------------------------------------------
+# Rule results (BRD section 7)
+# --------------------------------------------------------------------------
+
+FieldRef = tuple[str, int | None]
+"""One value on a bill: (field name, item number or None)."""
+
+MATHS_RULES: frozenset[RuleId] = frozenset(
+    {RuleId.M01, RuleId.M02, RuleId.M03, RuleId.M04, RuleId.M05, RuleId.M06, RuleId.M07,
+     RuleId.M08}
+)
+# A value has proof when one of these passes for it (BRD 7.5).
+PROOF_RULES: frozenset[RuleId] = frozenset(
+    {RuleId.M01, RuleId.M02, RuleId.M03, RuleId.M04, RuleId.M05, RuleId.M06, RuleId.M07,
+     RuleId.G02}
+)
+
+
+@dataclass(frozen=True)
+class RuleCheck:
+    """The result of one rule on one bill. Rules never call Patram, the database or the web."""
+
+    rule_id: RuleId
+    result: RuleResult
+    fields: tuple[FieldRef, ...]
+    difference: Decimal | None = None
+    detail: str = ""
+
+
+# --------------------------------------------------------------------------
 # Reader answers (BRD 10.2)
 # --------------------------------------------------------------------------
 

@@ -14,7 +14,8 @@
   P0 reviewed by 2 review agents; 8 of 9 findings fixed, S03 key-recording helper moved to P1.
 
 ## 3. In progress
-- P1 Rules and labels: not started.
+- P1 Rules and labels: code + tests written, 216 tests pass, core coverage 97%.
+  Review agents running; fix findings, then commit P1.
 
 ## 4. Next step
 - P1: tests first for every table in BRD sections 7 and 8, then core/clean.py (complete),
