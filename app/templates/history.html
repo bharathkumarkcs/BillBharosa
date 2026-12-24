@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set page = "history" %}
+{% set nav = "history" %}
 {% block title %}History{% endblock %}
 {% block main %}
 <section class="counters">
@@ -36,15 +36,24 @@
   </form>
   {% endif %}
   <table class="events">
-    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Old value</th><th>New value</th><th>Reason</th><th>Note</th></tr></thead>
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Value</th><th>Old value</th><th>New value</th><th>Reason</th><th>Note</th></tr></thead>
     <tbody>{% for e in events %}
     <tr class="{{ e.event_type | lower }}"><td>{{ e.created_at | ist }}</td><td>{{ e.person }} <small>{{ e.role }}</small></td>
       <td>{{ e.event_type | replace("_", " ") | title }}{% if e.bill_version and e.bill_version > 1 %} <small>v{{ e.bill_version }}</small>{% endif %}</td>
-      <td>{{ e.old_value or "" }}</td><td>{{ e.new_value or "" }}</td><td>{{ e.reason or "" }}</td><td>{{ e.note or "" }}</td></tr>
+      <td>{% if e.field %}{{ e.field | words(e.item_no) }}{% endif %}</td>
+      <td>{{ shown(e.field, e.old_value) if e.field else (e.old_value or "") }}</td>
+      <td>{{ shown(e.field, e.new_value) if e.field else (e.new_value or "") }}</td><td>{{ e.reason or "" }}</td><td>{{ e.note or "" }}</td></tr>
     {% endfor %}</tbody>
   </table>
 </section>
 {% else %}
 <p class="muted">Nothing has happened yet.</p>
 {% endfor %}
+{% if page > 1 or more %}
+<nav class="pager">
+  {% if page > 1 %}<a href="?{{ query }}page={{ page - 1 }}">Newer</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if more %}<a href="?{{ query }}page={{ page + 1 }}">Older</a>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}

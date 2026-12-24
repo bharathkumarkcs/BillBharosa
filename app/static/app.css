@@ -87,4 +87,7 @@ dialog input, dialog select, dialog textarea { width: 100%; }
 .timeline { margin-bottom: 1.5rem; }
 .events tr.silent_error_found td { background: var(--amber-bg); }
 .failures { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .8rem; }
+.pager { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
+.chart img { max-width: 100%; background: #fff; border: 1px solid var(--line); }
+.failures img { width: 100%; max-height: 12rem; object-fit: contain; background: #fff; }
 .failures article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem; }

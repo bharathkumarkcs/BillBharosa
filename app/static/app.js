@@ -54,7 +54,8 @@ async function api(method, path, body) {
     askPerson();
     throw new Error("Choose your name first");
   }
-  const headers = { "X-Person": p.name || "", "X-Role": p.role || "" };
+  // Percent-encoded, so a name in any script fits in a header (the server decodes it).
+  const headers = { "X-Person": encodeURIComponent(p.name || ""), "X-Role": p.role || "" };
   const options = { method, headers };
   if (body instanceof FormData) {
     options.body = body;
@@ -62,7 +63,13 @@ async function api(method, path, body) {
     headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(path, options);
+  let response;
+  try {
+    response = await fetch(path, options);
+  } catch (error) {
+    toast("The app cannot be reached. Is it still running?", true);
+    throw error;
+  }
   const type = response.headers.get("content-type") || "";
   const data = type.includes("json") ? await response.json() : await response.blob();
   if (!response.ok) {
@@ -105,8 +112,13 @@ function setUpBills() {
   if (!input) return;
   const send = async (files) => {
     if (!files.length) return;
+    const chosen = Array.from(files);
+    if (chosen.length > 20) {
+      toast(`Choose at most 20 files at once; you chose ${chosen.length}. Nothing was uploaded.`, true);
+      return;
+    }
     const form = new FormData();
-    Array.from(files).slice(0, 20).forEach((f) => form.append("files", f, f.name));
+    chosen.forEach((f) => form.append("files", f, f.name));
     try {
       const out = await api("POST", "/api/bills", form);
       const list = $("#upload-refused");
@@ -180,11 +192,16 @@ function setUpImage(billId) {
   }));
 }
 
-async function valueAction(billId, valueId, action, body, warningEl) {
+async function valueAction(billId, valueId, action, body, warningEl, card) {
   const out = await api("POST", `/api/bills/${billId}/values/${valueId}/${action}`, body);
   if (!out.saved) {
-    warningEl.textContent = `${out.warning} Write a note and press Edit again to keep it.`;
+    warningEl.textContent = `${out.warning} To keep this value, write a note and press Edit.`;
     warningEl.hidden = false;
+    const edit = card ? $('form[data-action="correct"]', card) : null;
+    if (edit) {  // the value stays in the Edit form, so only the note is needed
+      edit.new_value.value = body.new_value || "";
+      edit.note.focus();
+    }
     return;
   }
   location.reload();
@@ -197,10 +214,10 @@ function setUpValues(billId) {
     $$("form[data-action]", card).forEach((form) => form.addEventListener("submit", (e) => {
       e.preventDefault();
       const body = formData(form);
-      quiet(valueAction(billId, valueId, form.dataset.action, body, warning));
+      quiet(valueAction(billId, valueId, form.dataset.action, body, warning, card));
     }));
     $$("button[data-use]", card).forEach((b) => b.addEventListener("click", () => {
-      quiet(valueAction(billId, valueId, "correct", { new_value: b.dataset.use }, warning));
+      quiet(valueAction(billId, valueId, "correct", { new_value: b.dataset.use }, warning, card));
     }));
   });
   const dialog = $("#edit-dialog");
@@ -225,13 +242,13 @@ function setUpValues(billId) {
   }));
 }
 
-function setUpBottomBar(billId, nextBill) {
-  const goNext = () => { location.href = nextBill ? `/bills/${nextBill}` : "/"; };
+function setUpBottomBar(billId) {
   $("#approve").addEventListener("click", async () => {
     try {
       const out = await api("POST", `/api/bills/${billId}/approve`);
-      toast(out.message);
-      setTimeout(goNext, 2000);
+      // The message stays on the next page; the server names the next bill to review.
+      sessionStorage.setItem("bb_message", out.message);
+      location.href = out.next_bill ? `/bills/${out.next_bill}` : "/";
     } catch (_) { /* shown */ }
   });
   $("#reject-form").addEventListener("submit", (e) => {
@@ -269,7 +286,7 @@ function setUpCheck() {
   const billId = root.dataset.bill;
   setUpImage(billId);
   setUpValues(billId);
-  setUpBottomBar(billId, root.dataset.next);
+  setUpBottomBar(billId);
   if (["UPLOADED", "READING"].includes(root.dataset.state)) setTimeout(() => location.reload(), 2000);
 }
 
@@ -296,6 +313,8 @@ function setUpHistory() {
 
 showPerson();
 if (!who().name) askPerson();
+const carried = sessionStorage.getItem("bb_message");
+if (carried) { sessionStorage.removeItem("bb_message"); toast(carried); }
 checkHealth();
 setInterval(checkHealth, 30000);
 setUpBills();

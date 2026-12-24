@@ -9,6 +9,7 @@ import copy
 import hashlib
 import io
 import re
+from pathlib import Path
 
 from PIL import Image
 
@@ -100,6 +101,13 @@ def test_section_3_story_works_with_the_mock_reader(make):
     # 1. Nine bills are Ready: "Approve all ready bills" with the count and total.
     ids = re.search(r'id="approve-ready"\s+data-ids="([^"]*)"', home).group(1).split(",")
     assert len(ids) == 9 and "Approve all ready bills (9)" in home
+    totals = re.search(r'data-total="([^"]*)"', home).group(1).split(",")
+    expected = [app.bill(i)["values"] for i in ids]
+    assert sorted(totals) == sorted(next(v["value"] for v in vals
+                                         if v["field"] == "totals.grand_total")
+                                    for vals in expected)
+    states = re.findall(r'<span class="state (\w+)">', home)
+    assert states[:3] == ["needs_review"] * 3  # bills that need review come first
     out = app.post("/api/bills/approve-ready", {"bill_ids": ids}).json()
     assert len(out["approved"]) == 9 and out["skipped"] == []
 
@@ -107,6 +115,9 @@ def test_section_3_story_works_with_the_mock_reader(make):
     tenth = bill_id_of(app, "tenth.png")
     page = app.client.get(f"/bills/{tenth}").text
     assert "The maths says" in page and "₹2,20,337.00" in page
+    whole = app.client.get(f"/api/bills/{tenth}/image").content
+    zoomed = app.client.get(f"/api/bills/{tenth}/image", params={"part": "totals"}).content
+    assert zoomed != whole  # selecting the total shows the part that was read
     value_id = re.search(r'data-value="(v_\d+)" data-part="totals"', page).group(1)
     use = re.search(r'The maths says\s*<button type="button" class="reading" '
                     r'data-use="([^"]+)"', page).group(1)
@@ -122,6 +133,7 @@ def test_section_3_story_works_with_the_mock_reader(make):
     app.post(f"/api/bills/{eleventh}/values/{value_id}/confirm", {"note": NOTE})
     approved = app.post(f"/api/bills/{eleventh}/approve").json()
     assert approved["message"] == "Bill 811 from Shree Solutions approved. Proceed for payment."
+    assert approved["next_bill"] == bill_id_of(app, "twelfth.png")  # opens the next one
 
     # 4. The GST number is smudged: "Send back" gives the message to copy.
     twelfth = bill_id_of(app, "twelfth.png")
@@ -220,18 +232,21 @@ def test_history_page_filters_counters_and_manager_reopen(make):
 def test_results_page_without_and_with_a_results_file(make, tmp_path):
     app = make()
     assert "No test has been run yet" in app.client.get("/results").text
-    folder = tmp_path / "results"
-    folder.mkdir(exist_ok=True)
-    Image.new("RGB", (10, 10)).save(folder / "tradeoff.png")
-    (folder / "latest.json").write_text(
-        '{"charts": ["tradeoff.png"], "tables": {"by_dataset": [{"dataset": "SROIE", '
-        '"accepted": 0.5}]}, "failures": [{"field": "total", "bill": "x1", '
-        '"predicted": "<b>1</b>", "truth": "2"}]}', encoding="utf-8")
+    run = tmp_path / "results" / "2026-12-24_quick"
+    (run / "failures").mkdir(parents=True)
+    Image.new("RGB", (10, 10)).save(run / "tradeoff.png")
+    Image.new("RGB", (10, 10)).save(run / "failures" / "x1_total.png")
+    example = Path(__file__).parent / "fixtures" / "results_summary_example.json"
+    (run / "summary.json").write_text(example.read_text("utf-8"), encoding="utf-8")
     page = app.client.get("/results").text
-    assert "SROIE" in page and "&lt;b&gt;1&lt;/b&gt;" in page
-    assert app.client.get("/results/files/tradeoff.png").status_code == 200
-    assert app.client.get("/results/files/..%2Flatest.json").status_code == 404
-    assert app.client.get("/results/files/latest.json").status_code == 404
+    assert "SROIE" in page and "By damage" in page and "&lt;b&gt;1&lt;/b&gt;" in page
+    assert 'src="/results/files/2026-12-24_quick/tradeoff.png"' in page
+    assert 'src="/results/files/2026-12-24_quick/failures/x1_total.png"' in page
+    for path in ("2026-12-24_quick/tradeoff.png", "2026-12-24_quick/failures/x1_total.png"):
+        assert app.client.get(f"/results/files/{path}").status_code == 200
+    for bad in ("..%2F..%2Fsecret.png", "2026-12-24_quick/summary.json", "C:/x.png",
+                "a/../../b.png"):
+        assert app.client.get(f"/results/files/{bad}").status_code == 404
 
 
 def test_unknown_bill_page(make):
@@ -241,3 +256,42 @@ def test_unknown_bill_page(make):
 def test_hidden_parts_stay_hidden_whatever_their_display(make):
     css = make().client.get("/static/app.css").text
     assert "[hidden] { display: none !important; }" in css
+
+
+def test_names_in_any_script_and_the_reading_filter(make):
+    from urllib.parse import quote
+
+    app = make()
+    bill_id = app.upload(("a.png", sample()), run=False)["bills"][0]["bill_id"]
+    assert bill_id in app.client.get("/", params={"state": "READING"}).text
+    app.worker.run_pending()
+    headers = {"X-Person": quote("प्रीति"), "X-Role": "executive"}
+    assert app.post(f"/api/bills/{bill_id}/approve", headers=headers).status_code == 200
+    assert "प्रीति" in app.client.get("/history").text
+
+
+def test_history_names_the_value_and_shows_indian_money(make):
+    app = make()
+    bill = app.one()
+    total = next(v for v in bill["values"] if v["field"] == "totals.grand_total")
+    app.post(f"/api/bills/{bill['bill_id']}/values/{total['value_id']}/correct",
+             {"new_value": "220337.50", "reason": "read wrong",
+              "note": "The bill itself has this mistake"})
+    page = app.client.get("/history").text
+    assert "Grand total" in page and "₹2,20,337.50" in page
+    assert page.index("Bill Uploaded") < page.index("Silent Error Found")  # oldest first
+    bill_page = app.client.get(f"/bills/{bill['bill_id']}").text
+    assert 'class="label green">Corrected' in bill_page
+
+
+def test_bill_list_and_history_have_pages(make, monkeypatch):
+    monkeypatch.setattr("app.api.PAGE_SIZE", 2)
+    monkeypatch.setattr("app.api_misc.EVENTS_PAGE", 3)
+    app = make()
+    for n in (1, 2, 3):
+        app.one(sample(n))
+    home = app.client.get("/").text
+    assert "Page 1 of 2" in home and 'href="?page=2"' in home
+    assert "Approve all ready bills (3)" in app.client.get("/", params={"page": 2}).text
+    history = app.client.get("/history", params={"person": "Asha"}).text
+    assert 'href="?person=Asha&amp;page=2"' in history

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlencode
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
@@ -200,9 +201,17 @@ def history_page(request: Request, c: Ctx, person: str | None = None,
         timeline.setdefault(e["bill_id"] or "Other", []).append(e)
     states = _bill_states(c, [k for k in timeline if k != "Other"])
     return _page(request, "history.html", timeline=timeline, counters=data["counters"],
-                 states=states, error=error, page=page, more=data["more"], filters={
+                 states=states, error=error, page=page, more=data["more"],
+                 query=_query(person=person, state=state, supplier=supplier, since=since,
+                              until=until, bill_id=bill_id), filters={
                      "person": person or "", "state": state or "", "supplier": supplier or "",
                      "since": since or "", "until": until or "", "bill_id": bill_id or ""})
+
+
+def _query(**values: str | None) -> str:
+    """Filters for the pager links, safely encoded, ending in '&' when not empty."""
+    kept = {k: v for k, v in values.items() if v}
+    return urlencode(kept) + "&" if kept else ""
 
 
 def _bill_states(c: AppContext, refs: list[str]) -> dict[str, str]:
@@ -214,15 +223,19 @@ def _bill_states(c: AppContext, refs: list[str]) -> dict[str, str]:
 
 # ------------------------------------------------------------------ Test results
 
-CHART_NAME = re.compile(r"[A-Za-z0-9_.-]{1,100}\.png")
+# Up to three folder levels of plain names, ending in .png: no "..", no drive, no "\\".
+PICTURE_PATH = re.compile(r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}/){0,3}"
+                          r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}\.png")
 
 
-@router.get("/results/files/{name}")
-def result_chart(c: Ctx, name: str) -> FileResponse:
-    """A chart picture from results/; only plain .png names, never a path."""
-    path = c.results_dir / name
-    if not CHART_NAME.fullmatch(name) or not path.is_file():
-        raise ActionError(ErrorCode.NOT_FOUND, "No such chart")
+@router.get("/results/files/{name:path}")
+def result_picture(c: Ctx, name: str) -> FileResponse:
+    """A chart or failure picture from results/; never a path outside it."""
+    root = c.results_dir.resolve()
+    path = (root / name).resolve()
+    if not PICTURE_PATH.fullmatch(name) or ".." in name or root not in path.parents \
+            or not path.is_file():
+        raise ActionError(ErrorCode.NOT_FOUND, "No such picture")
     return FileResponse(path, media_type="image/png")
 
 

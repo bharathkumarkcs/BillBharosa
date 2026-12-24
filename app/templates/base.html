@@ -10,9 +10,9 @@
   <header class="top">
     <a class="brand" href="/">BillBharosa</a>
     <nav>
-      <a href="/" {% if page == "bills" %}aria-current="page"{% endif %}>My bills</a>
-      <a href="/history" {% if page == "history" %}aria-current="page"{% endif %}>History</a>
-      <a href="/results" {% if page == "results" %}aria-current="page"{% endif %}>Test results</a>
+      <a href="/" {% if nav == "bills" %}aria-current="page"{% endif %}>My bills</a>
+      <a href="/history" {% if nav == "history" %}aria-current="page"{% endif %}>History</a>
+      <a href="/results" {% if nav == "results" %}aria-current="page"{% endif %}>Test results</a>
     </nav>
     <button type="button" class="person" id="person-button">Choose your name</button>
   </header>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set page = "bills" %}
+{% set nav = "bills" %}
 {% block title %}My bills{% endblock %}
 {% block main %}
 <section class="upload" id="upload-box">
@@ -58,5 +58,13 @@
   </tbody>
 </table>
 {% if not bills %}<p class="muted">No bills match.</p>{% endif %}
+{% if pages > 1 %}
+<nav class="pager">
+  {% set base = "?" ~ ({"state": state, "q": q} | dictsort | selectattr(1) | list | urlencode) ~ ("&" if state or q else "") %}
+  {% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }} · {{ total }} bills</span>
+  {% if page < pages %}<a href="{{ base }}page={{ page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}
 {% endif %}
 {% endblock %}

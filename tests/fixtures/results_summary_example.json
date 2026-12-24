@@ -1,0 +1,16 @@
+{
+  "run_id": "2026-12-24_quick",
+  "created_at": "2026-12-24T08:00:00+00:00",
+  "mode": "quick",
+  "backend": "cache_only",
+  "versions": {"app": "0.1.0", "prompts": "p1", "rules": "r1", "pass_mark": 75.0},
+  "notes": ["Example file for the page test. These are not results."],
+  "tradeoff_chart": "tradeoff.png",
+  "tables": {
+    "by_version": [{"version": "V0", "dataset": "gst_test", "share_accepted": 0.5, "accuracy_accepted": 0.9}],
+    "by_dataset": [{"dataset": "SROIE", "patram_alone": 0.8, "billbharosa": 0.95}],
+    "by_damage": [{"damage": "blur", "patram_alone": 0.7, "billbharosa": 0.9}]
+  },
+  "failures": [{"bill": "x1", "dataset": "SROIE", "field": "totals.grand_total",
+                "predicted": "<b>1</b>", "truth": "2", "image": "failures/x1_total.png"}]
+}

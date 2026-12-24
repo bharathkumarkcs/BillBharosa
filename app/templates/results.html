@@ -1,29 +1,39 @@
 {% extends "base.html" %}
-{% set page = "results" %}
+{% set nav = "results" %}
 {% block title %}Test results{% endblock %}
+{% macro pic(path) -%}/results/files/{{ (latest.folder ~ "/" if latest.folder else "") ~ path }}{%- endmacro %}
 {% block main %}
 {% if not latest %}
 <section class="empty"><p>No test has been run yet</p></section>
 {% else %}
-<p class="muted">From {{ latest.file }}.</p>
 {% set r = latest.results %}
-{% for chart in r.get("charts", []) %}
-<figure><img src="/results/files/{{ chart }}" alt="{{ chart }}"></figure>
+<p class="muted">From {{ latest.file }}{% if r.get("created_at") %}, {{ r.created_at | ist }}{% endif %}
+  {% if r.get("mode") %} · mode {{ r.mode }}{% endif %}{% if r.get("backend") %} · reader {{ r.backend }}{% endif %}</p>
+{% for note in r.get("notes", []) %}<p class="banner grey">{{ note }}</p>{% endfor %}
+
+{% for picture in latest.pictures %}
+<figure class="chart"><img src="/results/files/{{ picture }}" alt="{{ picture }}">
+  <figcaption>{{ picture.rsplit("/", 1)[-1] | replace(".png", "") | replace("_", " ") | capitalize }}</figcaption></figure>
 {% endfor %}
+
 {% for name, table in r.get("tables", {}).items() %}
 <h2>{{ name | replace("_", " ") | capitalize }}</h2>
+{% if table and table[0] is mapping %}
 <div class="scroll"><table class="items">
-  {% if table and table[0] is mapping %}
-  <thead><tr>{% for col in table[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for col in table[0].keys() %}<th>{{ col | replace("_", " ") }}</th>{% endfor %}</tr></thead>
   <tbody>{% for row in table %}<tr>{% for col in table[0].keys() %}<td>{{ row.get(col, "") }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-  {% endif %}
 </table></div>
+{% else %}<p class="muted">No rows.</p>{% endif %}
 {% endfor %}
+
 {% if r.get("failures") %}
 <h2>Failure examples</h2>
 <div class="failures">{% for f in r.failures[:20] %}
-  <article><p><strong>{{ f.get("field", "") }}</strong> in {{ f.get("bill", "") }}</p>
-    <p>Wrong: {{ f.get("predicted", "") }} · True: {{ f.get("truth", "") }}</p></article>
+  <article>
+    {% if f.get("image") %}<img src="{{ pic(f.image) }}" alt="Part of {{ f.get('bill', '') }}" loading="lazy">{% endif %}
+    <p><strong>{{ f.get("field", "") }}</strong> in {{ f.get("bill", "") }} <small>{{ f.get("dataset", "") }}</small></p>
+    <p>Wrong value: {{ f.get("predicted", "") }}<br>True value: {{ f.get("truth", "") }}</p>
+  </article>
 {% endfor %}</div>
 {% endif %}
 {% endif %}

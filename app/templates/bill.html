@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set page = "bill" %}
+{% set nav = "bill" %}
 {% block title %}Check bill {{ bill.bill_id }}{% endblock %}
 {% macro label(v) -%}
   {%- if v.human_status == "CONFIRMED" -%}<span class="label green">Confirmed</span>
@@ -86,7 +86,7 @@
       <tbody>{% for n, row in items.items() %}<tr><td>{{ n }}</td>
         {% for col in item_columns %}{% set v = row.get(col) %}
         <td {% if v %}data-value="{{ v.value_id }}" data-part="items"{% endif %} class="{% if v and v.doubtful %}doubtful{% endif %}">
-          {% if v %}{{ value_text(v) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+          {% if v %}{{ value_text(v) }}{% if v.doubtful or v.human_status != "NONE" %} {{ label(v) }}{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}
 

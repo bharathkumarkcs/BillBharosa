@@ -25,6 +25,7 @@ from store.models import Bill, BillVersion, Event, FieldValue
 router = APIRouter(prefix="/api")
 Ctx = Annotated[AppContext, Depends(ctx)]
 EVENTS_PAGE = 200
+RESULTS_FILE = "summary.json"
 DATE_ONLY = len("2026-12-24")
 INDIA = timezone(timedelta(hours=5, minutes=30))
 
@@ -156,12 +157,22 @@ def export_bills(c: Ctx, who: Annotated[tuple[str, str], Depends(person)],
 
 @router.get("/results/latest")
 def latest_results(c: Ctx) -> dict[str, Any]:
-    files = sorted(c.results_dir.rglob("*.json"), key=lambda p: p.stat().st_mtime)
+    """The newest results/**/summary.json that evaluate.py wrote (DECISIONS D-059).
+
+    `folder` is the summary's folder relative to results/, and `pictures` lists every .png
+    in it, so the trade-off chart shows even if the summary does not name it.
+    """
+    files = sorted(c.results_dir.rglob(RESULTS_FILE), key=lambda p: p.stat().st_mtime)
     if not files:
         raise ActionError(ErrorCode.NOT_FOUND, "No test has been run yet")
+    latest = files[-1]
     try:
-        data = json.loads(files[-1].read_text(encoding="utf-8"))
+        data = json.loads(latest.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise ActionError(ErrorCode.NOT_FOUND, "The latest results file cannot be read") \
             from exc
-    return {"file": files[-1].name, "results": data}
+    folder = latest.parent.relative_to(c.results_dir).as_posix()
+    prefix = "" if folder == "." else folder + "/"
+    pictures = sorted(prefix + p.name for p in latest.parent.glob("*.png"))
+    return {"file": prefix + latest.name, "folder": prefix.rstrip("/"), "pictures": pictures,
+            "results": data}

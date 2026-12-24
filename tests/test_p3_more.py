@@ -191,8 +191,11 @@ def test_results_latest(make, tmp_path):
     assert empty.json()["error"]["message"] == "No test has been run yet"
     folder = tmp_path / "results"
     folder.mkdir(exist_ok=True)
-    (folder / "run_1.json").write_text('{"v": 1}', encoding="utf-8")
-    assert app.client.get("/api/results/latest").json()["results"] == {"v": 1}
+    (folder / "run_1").mkdir()
+    (folder / "run_1" / "summary.json").write_text('{"v": 1}', encoding="utf-8")
+    (folder / "other.json").write_text('{"not": "a summary"}', encoding="utf-8")
+    latest = app.client.get("/api/results/latest").json()
+    assert latest["results"] == {"v": 1} and latest["file"] == "run_1/summary.json"
 
 
 def test_send_back_and_new_copy_check_the_state(make):
