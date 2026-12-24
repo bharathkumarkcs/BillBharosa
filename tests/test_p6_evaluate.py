@@ -267,6 +267,29 @@ def test_ready_bill_with_a_missed_needed_value_counts_as_a_mistake():
     assert bill_row.state is BillState.READY and bill_row.ready_with_mistake
 
 
+def test_missed_covered_value_is_not_a_mistake():
+    bill = sample(1)
+    extra = dict(bill.truth)
+    extra[("line_items[].taxable_value", 9)] = UNREADABLE_TRUTH
+    run = run_of(EvalBill("stress", "x", "test", bill.load_image, extra),
+                 MockReader(answer=truth_label(1)))
+    _, bill_row = runner.score(run, "V0", versions.run_version("V0", run.reads, 0, SETTINGS,
+                                                               TODAY))
+    assert bill_row.state is BillState.READY and not bill_row.ready_with_mistake
+
+
+def test_bad_row_mid_set_keeps_the_bills_already_read(tmp_path, monkeypatch):
+    def broken(**kwargs):
+        yield sample(1)
+        raise ValueError("row has no image bytes")
+    monkeypatch.setitem(evaluate.LOADERS, "samples", broken)
+    code = evaluate.main(["--mode", "quick", "--backend", "mock", "--sets", "samples",
+                          "--run-name", "t3", "--results-dir", str(tmp_path)])
+    assert code == evaluate.EXIT_OK
+    summary = json.loads((tmp_path / "t3" / "summary.json").read_text(encoding="utf-8"))
+    assert any("stopped after 1 bills (partial set)" in n for n in summary["notes"])
+
+
 def test_only_v3_has_seconds():
     run = run_of(sample(1), MockReader(answer=truth_label(1)))
     _, bills = runner.score_all([run], 75.0, SETTINGS, TODAY)

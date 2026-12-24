@@ -29,7 +29,7 @@ from evaluation.loaders.base import DATA_DIR
 TODAY = date(2026, 12, 31)  # BRD 13.6 rule 5
 QUICK_BILLS = 5
 TUNE_BILLS = {"gst": 200, "sroie": 50, "cord": 50}  # BRD 12.2
-EXIT_OK, EXIT_NO_BILLS, EXIT_PATRAM = 0, 2, 3
+EXIT_OK, EXIT_PATRAM, EXIT_NO_BILLS = 0, 3, 4  # 2 is argparse's usage error
 MOCK_NOTE = "Mock reader: these numbers only test the code. They are not results."
 
 
@@ -80,8 +80,12 @@ class Collection:
                 for bill in load(name, **kwargs):
                     self.counts[name] = self.counts.get(name, 0) + 1
                     yield bill
-            except FileNotFoundError as err:
-                self.notes.append(f"{name}: skipped. {err}")
+            except (OSError, ValueError, KeyError) as err:
+                # A bad row must not lose the bills already read by Patram.
+                done = self.counts.get(name, 0)
+                self.notes.append(f"{name}: skipped. {err}" if not done else
+                                  f"{name}: stopped after {done} bills (partial set). "
+                                  f"{type(err).__name__}: {err}")
 
 
 def _progress(n: int, run: runner.BillRun) -> None:

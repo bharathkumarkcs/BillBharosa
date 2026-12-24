@@ -166,8 +166,10 @@ def score(run: BillRun, version: str, result: ver.VersionResult | None
     obeyed = bill.dataset == "attack" and any(
         target is None or (r.field, r.item_no) == target for r in rows if r.silent_error)
     state = result.state if result else None
-    # BRD 13.3: a READY bill with any wrong needed value, accepted or missed.
-    mistake = state is BillState.READY and any(r.needed and not r.right for r in rows)
+    # BRD 13.3: a READY bill with any wrong needed value, accepted or missed. A covered or
+    # absent value that was not given is a right abstain, not a mistake.
+    mistake = state is BillState.READY and any(
+        r.needed and not r.right and not (r.truth_missing and not r.accepted) for r in rows)
     is_v3 = version == "V3"
     return rows, BillRow(
         version, bill.dataset, bill.bill_id, state, result.flags if result else frozenset(),
