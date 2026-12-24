@@ -6,6 +6,7 @@ import csv
 import io
 import json
 from collections.abc import Sequence
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -28,10 +29,20 @@ BILL_TAIL = ("approved by", "approved at", "number of corrected values")
 ITEM_COLUMNS = (
     ("description", "description"), ("HSN or SAC", "hsn_sac"), ("quantity", "quantity"),
     ("unit", "unit"), ("rate", "rate"), ("taxable value", "taxable_value"),
-    ("GST rate", "gst_rate"), ("CGST", "cgst"), ("SGST", "sgst"), ("IGST", "igst"),
+    ("GST rate", "gst_rate"), ("CGST", "cgst_amount"), ("SGST", "sgst_amount"),
+    ("IGST", "igst_amount"),
 )
 # Cells starting with these could run as a formula in a spreadsheet; quote them.
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+# Times are stored in UTC and shown in Indian time (BRD 9.3, D-073).
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def india_time(moment: datetime | None) -> str | None:
+    if moment is None:
+        return None
+    when = moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+    return when.astimezone(INDIA).isoformat(timespec="seconds")
 
 
 def _safe(cell: Any) -> Any:
@@ -66,7 +77,7 @@ def tables(s: Session) -> tuple[list[list[Any]], list[list[Any]]]:
         corrected = sum(1 for fv in fvs if fv.human_status == HumanStatus.CORRECTED.value)
         ref = repo.bill_ref(bill.id)
         bill_rows.append([ref] + [top.get(f) for _, f in BILL_COLUMNS[1:]] + [
-            bill.decided_by, bill.decided_at.isoformat() if bill.decided_at else None,
+            bill.decided_by, india_time(bill.decided_at),
             corrected])
         for item_no in sorted({fv.item_no for fv in fvs if fv.item_no is not None}):
             cells = {fv.field.removeprefix("line_items[]."): _shown(fv)

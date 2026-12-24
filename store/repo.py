@@ -135,6 +135,7 @@ def save_reading(s: Session, bill: Bill, version: BillVersion, result: PipelineR
     add_event(s, EventType.BILL_LABELLED, SYSTEM, bill=bill, new=decision.state.value)
 
 
+
 # --------------------------------------------------------------------------
 # Reading back
 # --------------------------------------------------------------------------
@@ -202,9 +203,13 @@ def lock_of(bill: Bill, fvs: Sequence[FieldValue]) -> Lock:
     needed = [fv for fv in fvs if fv.needed]
     left = sum(1 for fv in needed if not is_settled(fv))
     unreadable = sum(1 for fv in needed if fv.human_status == HumanStatus.UNREADABLE.value)
-    flags_left = sum(1 for f in flags_of(bill) if not f["settled"])
+    flags = flags_of(bill)
+    flags_left = sum(1 for f in flags if not f["settled"])
+    not_a_bill = any(f["flag"] == Flag.NOT_A_BILL.value and not f["settled"] for f in flags)
     if not fvs:
         message = "This bill has not been read yet"
+    elif not_a_bill:
+        message = "This page is not a bill. Reject it."
     elif unreadable:
         message = "A needed value cannot be read. Reject the bill or send it back."
     elif left:

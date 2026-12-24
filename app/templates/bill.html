@@ -26,6 +26,7 @@
   <section class="values-side">
     <p class="top-line"><span class="state {{ bill.state | lower }}">{{ bill.state | replace("_", " ") | title }}</span>
       {{ top_line }}</p>
+    {% if bill.photo_quality %}<div class="banner grey" id="photo-quality">{{ bill.photo_quality }}</div>{% endif %}
 
     {% for f in bill.flags %}
     <div class="banner {% if f.settled %}grey{% else %}red{% endif %}">
@@ -105,15 +106,25 @@
 </div>
 
 <footer class="bottom-bar">
+  {# AT20: a page that is not a bill offers only Reject. Reject and Send back show only in
+     the states where they work (D-074). #}
+  {% set not_a_bill = bill.flags | selectattr("flag", "equalto", "NOT_A_BILL")
+                      | rejectattr("settled") | list %}
+  {% if not not_a_bill %}
   <button type="button" class="primary" id="approve" {% if bill.approve_locked %}disabled{% endif %}>
     {% if bill.approve_locked %}{{ bill.lock_message or "Approve" }}{% else %}Approve{% endif %}</button>
+  {% endif %}
+  {% if bill.state in ("NEEDS_REVIEW", "SENT_BACK", "FAILED") %}
   <form id="reject-form" class="inline">
     <select name="reason" required><option value="">Reject because…</option>
       {% for r in reject_reasons %}<option>{{ r }}</option>{% endfor %}</select>
     <input name="note" placeholder="Note">
     <button type="submit">Reject</button>
   </form>
+  {% endif %}
+  {% if bill.state == "NEEDS_REVIEW" and not not_a_bill %}
   <button type="button" id="send-back">Send back</button>
+  {% endif %}
   {% if bill.state == "SENT_BACK" %}<label class="link">Upload clear copy<input type="file" id="new-copy" hidden accept=".jpg,.jpeg,.png,.pdf"></label>{% endif %}
   {% if bill.state == "FAILED" %}<button type="button" id="retry">Try again</button>{% endif %}
   {% if next_bill %}<a href="/bills/{{ next_bill }}" id="next-bill">Next bill</a>{% endif %}

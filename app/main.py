@@ -77,7 +77,7 @@ UPLOAD_PATHS = ("/api/bills", "/api/extract")
 
 def _limit_body(app: FastAPI, settings: config.Settings) -> None:
     """Refuse an upload by its Content-Length before the body is read (20 files max)."""
-    most = (api.MAX_FILES * settings.limits.file_mb + 1) * 1024 * 1024
+    most = (settings.limits.files * settings.limits.file_mb + 1) * 1024 * 1024
 
     @app.middleware("http")
     async def _size(request: Request, call_next):  # noqa: ANN001, ANN202

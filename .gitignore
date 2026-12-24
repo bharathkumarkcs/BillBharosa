@@ -33,3 +33,6 @@ Thumbs.db
 
 # Kaggle run output (loaded into cache/ by scripts/load_kaggle_out.py)
 patram_out.zip
+
+# crash dumps from Git Bash / node on Windows
+*.stackdump

@@ -224,6 +224,38 @@ def clear_config_cache() -> None:
                    _load_state_codes, _load_safety_patterns):
         loader.cache_clear()
 
+ENV_FILE = ROOT / ".env"
+
+
+def read_env_file(path: Path) -> dict[str, str]:
+    """KEY=VALUE lines of a .env file; blank lines and # comments are skipped (D-072)."""
+    if not path.is_file():
+        return {}
+    pairs: dict[str, str] = {}
+    for line in path.read_text("utf-8-sig").splitlines():
+        text = line.strip()
+        if not text or text.startswith("#") or "=" not in text:
+            continue
+        key, _, value = text.removeprefix("export ").partition("=")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key.strip():
+            pairs[key.strip()] = value
+    return pairs
+
+
+def use_env_file(path: Path = ENV_FILE) -> tuple[str, ...]:
+    """Put .env values into the environment; a variable already set always wins.
+
+    Called only by the command-line entry points (run.py, check.py, evaluate.py), so
+    tests never see the owner's .env. Returns the names it set, never the values.
+    """
+    added = tuple((k, v) for k, v in read_env_file(path).items() if k not in os.environ)
+    for key, value in added:
+        os.environ[key] = value
+    return tuple(key for key, _ in added)
+
 
 def load_env() -> EnvSettings:
     """Environment settings (BRD 10.6). Tokens are never read here."""

@@ -14,6 +14,7 @@ import json
 import sys
 from pathlib import Path
 
+from core import config
 from core.intake import FileNotAllowed
 from core.pipeline import read_bill, to_bill_result
 from core.readers import ReaderError, ReaderUnavailable, make_reader
@@ -29,6 +30,8 @@ def _table(result: dict) -> str:
     widths = [min(max(len(r[i]) for r in rows), 40) for i in range(3)]
     lines = [f"Bill state: {result['state']}  values left: {result['values_left']}"]
     lines += [f"Flag: {f['flag']}" for f in result["flags"]]
+    if result.get("photo_quality"):
+        lines.append(result["photo_quality"])
     for r in rows:
         lines.append("  ".join(c[:40].ljust(w) for c, w in zip(r[:3], widths)) + "  " + r[3])
     return "\n".join(lines)
@@ -43,7 +46,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         data = args.path.read_bytes()
         reader = make_reader(args.backend)
-        result = to_bill_result(read_bill(data, reader).decision, bill_id="b_check").to_api()
+        read = read_bill(data, reader)
+        result = to_bill_result(read.decision, bill_id="b_check").to_api()
+        result["photo_quality"] = read.intake.photo_quality  # Q01: shown, label unchanged
     except OSError as exc:
         print(f"Cannot open {args.path}: {exc.strerror}", file=sys.stderr)
         return EXIT_FILE
@@ -62,4 +67,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    config.use_env_file()
     sys.exit(main())

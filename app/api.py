@@ -32,7 +32,6 @@ from store.models import Bill, BillVersion
 router = APIRouter(prefix="/api")
 Ctx = Annotated[AppContext, Depends(ctx)]
 Person = Annotated[tuple[str, str], Depends(person)]
-MAX_FILES = 20
 PAGE_SIZE = 50
 PARTS = {"header": 0, "items": 1, "totals": 2}
 REVIEW_FIRST = (BillState.NEEDS_REVIEW.value, BillState.FAILED.value,
@@ -49,10 +48,12 @@ async def _read_upload(upload: UploadFile, max_bytes: int) -> bytes:
 def _bill_out(s: Session, c: AppContext, bill: Bill) -> dict[str, Any]:
     """BRD 11.2 result plus what the pages need (DECISIONS D-047)."""
     out = repo.bill_result(s, bill, c.pass_mark).to_api()
-    fvs = repo.field_values(s, repo.current_version(s, bill))
+    version = repo.current_version(s, bill)
+    fvs = repo.field_values(s, version)
     out.update(lock_message=repo.lock_of(bill, fvs).message, progress=bill.progress,
                last_error=bill.last_error, file_name=bill.file_name,
-               version=bill.current_version)
+               version=bill.current_version,
+               photo_quality=version.photo_quality if version else None)  # Q01
     return out
 
 
@@ -61,8 +62,9 @@ def _bill_out(s: Session, c: AppContext, bill: Bill) -> dict[str, Any]:
 @router.post("/bills")
 async def upload_bills(c: Ctx, who: Person, files: list[UploadFile] = File(...)
                        ) -> dict[str, Any]:
-    if len(files) > MAX_FILES:
-        raise ActionError(ErrorCode.FILE_NOT_ALLOWED, f"Upload at most {MAX_FILES} files")
+    most = c.settings.limits.files  # BRD 10.6 limits.files (D-076)
+    if len(files) > most:
+        raise ActionError(ErrorCode.FILE_NOT_ALLOWED, f"Upload at most {most} files")
     bills, refused = [], []
     max_bytes = c.settings.limits.file_mb * 1024 * 1024
     for upload in files:

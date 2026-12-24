@@ -89,7 +89,9 @@ def run_info(run_id: str, args: Mapping[str, Any], pass_mark: float, today: date
         "app_version": APP_VERSION, "rules_version": RULES_VERSION,
         "prompt_version": PROMPTS_VERSION,
         "model": {"answered_by": sorted(set(models)), "cache_name": CACHE_MODEL,
-                  "server_name": config.load_env().patram_model, "backend": backend},
+                  "server_name": config.load_env().patram_model, "backend": backend,
+                  # The Hugging Face commit of Patram on the GPU server (D-076).
+                  "revision": os.environ.get("PATRAM_REVISION") or "not given"},
         "dataset_versions": json.loads(versions_file.read_text(encoding="utf-8"))
         if versions_file.exists() else "not downloaded with scripts/get_data.py",
         "pass_mark": pass_mark, "today": today.isoformat(), "gpu": gpu_name(backend),

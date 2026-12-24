@@ -243,7 +243,9 @@ function setUpValues(billId) {
 }
 
 function setUpBottomBar(billId) {
-  $("#approve").addEventListener("click", async () => {
+  // Each button shows only in the states where it works, so any of them can be missing.
+  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  on("#approve", "click", async () => {
     try {
       const out = await api("POST", `/api/bills/${billId}/approve`);
       // The message stays on the next page; the server names the next bill to review.
@@ -251,11 +253,11 @@ function setUpBottomBar(billId) {
       location.href = out.next_bill ? `/bills/${out.next_bill}` : "/";
     } catch (_) { /* shown */ }
   });
-  $("#reject-form").addEventListener("submit", (e) => {
+  on("#reject-form", "submit", (e) => {
     e.preventDefault();
     quiet(api("POST", `/api/bills/${billId}/reject`, formData(e.target)).then(() => location.reload()));
   });
-  $("#send-back").addEventListener("click", async () => {
+  on("#send-back", "click", async () => {
     const reason = prompt("Why is the bill sent back?", "cannot be read");
     if (!reason) return;
     try {

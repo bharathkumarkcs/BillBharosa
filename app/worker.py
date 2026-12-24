@@ -22,7 +22,7 @@ from core.intake import FileNotAllowed
 from core.pipeline import read_bill
 from core.readers.base import ReaderBackend, ReaderError, ReaderUnavailable
 from core.schema import BillState, EventType
-from store import repo
+from store import actions, repo
 from store.db import session
 from store.models import Bill, BillVersion
 
@@ -31,7 +31,6 @@ log = logging.getLogger("billbharosa.worker")
 PATRAM_DOWN = "Patram is not reachable. Check the server and the tunnel."
 NO_ANSWER = "Patram did not answer after 3 tries. Try again."
 COULD_NOT_READ = "The bill could not be read. Try again."
-THREADS = 2
 
 
 class Worker:
@@ -44,7 +43,8 @@ class Worker:
         self.pass_mark, self.today, self.manual = pass_mark, today, manual
         self._queue: list[int] = []
         self._lock = threading.Lock()
-        self._pool = None if manual else ThreadPoolExecutor(THREADS, "reader")
+        self._pool = None if manual else ThreadPoolExecutor(
+            max(1, settings.patram.bills_at_once), "reader")
 
     # ---------------------------------------------------------------- queue
 
@@ -147,6 +147,7 @@ class Worker:
             if bill is None or bill.state != BillState.READING.value:
                 return
             repo.save_reading(s, bill, fresh, result)
+            actions.mark_late_duplicates(s, bill, fresh)
 
     def _fail(self, bill_id: int, message: str) -> None:
         with session(self.engine) as s:

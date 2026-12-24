@@ -17,4 +17,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    config.use_env_file()
     main()

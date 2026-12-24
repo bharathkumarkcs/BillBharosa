@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from sqlmodel import Session, select
+from sqlmodel import Session, or_, select
 
 from core import config
 from core.intake import FileNotAllowed, check_file
@@ -285,3 +285,48 @@ def reopen(s: Session, bill: Bill, person: tuple[str, str], note: str | None) ->
 __all__ = ["FileNotAllowed", "REJECT_REASONS", "approve", "approve_ready", "get_bill",
            "get_value", "new_copy", "reject", "reopen", "retry", "send_back",
            "settle_flag", "upload"]
+
+
+# --------------------------------------------------------------------------
+# Duplicate re-check at save time (rule D02)
+# --------------------------------------------------------------------------
+
+def _same_bill(version: BillVersion):  # noqa: ANN202
+    """Same file, or same supplier GST number + bill number + date (rule D02)."""
+    if version.duplicate_key:
+        return or_(BillVersion.sha256 == version.sha256,
+                   BillVersion.duplicate_key == version.duplicate_key)
+    return BillVersion.sha256 == version.sha256
+
+
+def _add_duplicate_flag(s: Session, bill: Bill) -> bool:
+    flags = repo.flags_of(bill)
+    if bill.state not in repo.OPEN_FOR_WORK or any(
+            f["flag"] == Flag.DUPLICATE_BILL.value for f in flags):
+        return False
+    flags.append({"flag": Flag.DUPLICATE_BILL.value, "settled": False,
+                  "detail": "found when a copy read at the same time was saved",
+                  "settled_by": None, "note": None})
+    old = bill.state
+    bill.flags, bill.state = repo.dumps(flags), BillState.NEEDS_REVIEW.value
+    s.add(bill)
+    repo.add_event(s, EventType.BILL_LABELLED, repo.SYSTEM, bill=bill, old=old, new=bill.state,
+              reason="DUPLICATE_BILL")
+    return True
+
+
+def mark_late_duplicates(s: Session, bill: Bill, version: BillVersion) -> int:
+    """Re-check D02 at save time, inside the save transaction (D-075).
+
+    Two copies read at the same time each check D02 before the other is saved, so both
+    could pass. Of two copies the later bill is the duplicate: flag this bill if an
+    earlier one is saved, and flag later bills already saved with the same key.
+    """
+    same = _same_bill(version)
+    current = (BillVersion.bill_id == Bill.id) & (BillVersion.version == Bill.current_version)
+    earlier = s.exec(select(BillVersion.id).where(BillVersion.bill_id < bill.id, same)).first()
+    marked = int(earlier is not None and _add_duplicate_flag(s, bill))
+    later = s.exec(select(Bill).join(BillVersion, current).where(
+        Bill.id > bill.id, same, BillVersion.duplicate_key.is_not(None))).all()
+    return marked + sum(_add_duplicate_flag(s, other) for other in later)
+
