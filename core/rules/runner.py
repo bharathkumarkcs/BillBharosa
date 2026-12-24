@@ -122,11 +122,12 @@ def _supply_type(nums: Mapping[FieldRef, Decimal], supplier: str | None,
     return gst.INTRA if supplier == place else gst.INTER
 
 
-def _maths(nums: Mapping[FieldRef, Decimal], ctx: RuleContext, supply_type: str | None
+def _maths(nums: Mapping[FieldRef, Decimal], ctx: RuleContext, supply_type: str | None,
+           unreadable: frozenset[FieldRef]
            ) -> tuple[list[RuleCheck], list[tuple[RuleCheck, Equation]]]:
     checks: list[RuleCheck] = []
     equations: list[tuple[RuleCheck, Equation]] = []
-    for built in maths.build_equations(nums, ctx.item_count, supply_type):
+    for built in maths.build_equations(nums, ctx.item_count, supply_type, unreadable):
         if isinstance(built, Equation):
             check = maths.evaluate(built, nums, ctx.settings.money_tolerance)
             equations.append((check, built))
@@ -170,7 +171,8 @@ def run_rules(values: Values, ctx: RuleContext) -> RuleRun:
     supplier = _supplier_code(values, ctx)
     place = gst.place_state_code(_text(values, "place_of_supply"), ctx.state_codes)
     supply_type = _supply_type(nums, supplier, place)
-    maths_checks, equations = _maths(nums, ctx, supply_type)
+    unreadable = frozenset(ref for ref, text in values.items() if text == UNREADABLE)
+    maths_checks, equations = _maths(nums, ctx, supply_type, unreadable)
     checks = [
         *maths_checks,
         *_gst(values, nums, ctx, supplier, place),

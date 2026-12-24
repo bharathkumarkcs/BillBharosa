@@ -20,7 +20,11 @@ UNREADABLE = "UNREADABLE"
 MISSING_WORDS = frozenset({"", "null", "none", "n/a"})
 
 _MONEY_NOISE = re.compile(r"₹|\bRs\.?|\bINR\b|/-|\s", re.IGNORECASE)
-_NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
+_NUMBER_RE = re.compile(r"-?[0-9][0-9,]*(?:\.[0-9]+)?")
+_PLAIN_NUMBER = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
+# Digit groups allowed with commas: Indian 2,20,337 or western 220,337.
+_GROUPED = re.compile(r"[0-9]{1,3}(?:,[0-9]{2})*,[0-9]{3}|[0-9]{1,3}(?:,[0-9]{3})+")
+MAX_AMOUNT = Decimal("1e15")  # larger "amounts" are kept as text, never as numbers
 _MONTHS = {
     m: i
     for i, names in enumerate(
@@ -57,23 +61,54 @@ def is_unreadable(raw: object) -> bool:
 # --------------------------------------------------------------------------
 
 
+def _ungroup(text: str, thousands: str) -> str | None:
+    """Remove thousands separators, only where they sit between proper digit groups."""
+    if thousands not in text:
+        return text
+    sign = "-" if text.startswith("-") else ""
+    whole, dot, frac = text.lstrip("-").partition(".")
+    if not _GROUPED.fullmatch(whole.replace(thousands, ",")):
+        return None
+    return f"{sign}{whole.replace(thousands, '')}{dot}{frac}"
+
+
+def _safe_decimal(text: str) -> Decimal | None:
+    """Plain ASCII decimal below MAX_AMOUNT, or None. Never raises."""
+    if not _PLAIN_NUMBER.fullmatch(text):
+        return None
+    number = Decimal(text)
+    return number if abs(number) < MAX_AMOUNT else None
+
+
 def clean_money(
     raw: object, *, thousands: str = ",", decimal_point: str = "."
 ) -> Decimal | None:
-    """'₹2,20,337' -> Decimal('220337.00'); '(0.20)' -> Decimal('-0.20')."""
+    """'₹2,20,337' -> Decimal('220337.00'); '(0.20)' -> Decimal('-0.20').
+
+    Returns None for text that is not a well-formed amount (bad digit groups,
+    unbalanced brackets, non-ASCII digits, absurdly large numbers).
+    """
     if is_missing(raw) or is_unreadable(raw):
         return None
     text = _MONEY_NOISE.sub("", str(raw))
     negative = text.startswith("(") and text.endswith(")")
-    text = text.strip("()")
-    text = text.replace(thousands, "")
-    if decimal_point != ".":
-        text = text.replace(decimal_point, ".")
-    try:
-        amount = Decimal(text)
-    except InvalidOperation:
+    if negative:
+        text = text[1:-1]
+    if "(" in text or ")" in text:
         return None
-    if not amount.is_finite():
+    if decimal_point != ".":  # e.g. CORD: "1.250,50" means 1250.50
+        whole, sep, frac = text.partition(decimal_point)
+        grouped = _ungroup(whole.replace(thousands, ","), ",")
+        if grouped is None:
+            return None
+        text = f"{grouped}.{frac}" if sep else grouped
+    else:
+        grouped = _ungroup(text, thousands)
+        if grouped is None:
+            return None
+        text = grouped
+    amount = _safe_decimal(text)
+    if amount is None:
         return None
     amount = -amount if negative else amount
     return amount.quantize(CENT, rounding=ROUND_HALF_UP)
@@ -83,8 +118,11 @@ def clean_number(raw: object) -> Decimal | None:
     """Quantity, rate or GST rate: '28%' -> 28, '3 PCS' -> 3, '6,384.57' -> 6384.57."""
     if is_missing(raw) or is_unreadable(raw):
         return None
-    match = _NUMBER_RE.search(str(raw).replace(",", ""))
-    return Decimal(match.group()) if match else None
+    match = _NUMBER_RE.search(str(raw))
+    if not match:
+        return None
+    text = _ungroup(match.group().rstrip(","), ",")
+    return _safe_decimal(text) if text is not None else None
 
 
 def clean_gstin(raw: object) -> str | None:
@@ -113,7 +151,10 @@ def clean_date(raw: object) -> date | None:
 
 
 def _year(text: str) -> int:
-    return 2000 + int(text) if len(text) == 2 else int(text)
+    """Two-digit years: 00-69 are 20xx, 70-99 are 19xx (then D01 refuses them)."""
+    if len(text) != 2:
+        return int(text)
+    return (2000 if int(text) < 70 else 1900) + int(text)
 
 
 def _date(year: int, month: int, day: int) -> date | None:
@@ -189,8 +230,21 @@ def canonical(vtype: ValueType, raw: object) -> str | None:
 def name_similarity(a: str, b: str) -> float:
     ca, cb = clean_name(a), clean_name(b)
     if ca is None or cb is None:
-        return 0.0
+        return 1.0 if a.strip() == b.strip() else 0.0
     return fuzz.ratio(ca, cb) / 100
+
+
+def _digits(text: str) -> str:
+    return "".join(ch for ch in text if ch.isdigit())
+
+
+def _words_agree(a: str, b: str, min_similarity: float) -> bool:
+    from core.words import words_to_amount  # words.py does not import clean.py
+
+    x, y = words_to_amount(a), words_to_amount(b)
+    if x is not None or y is not None:
+        return x == y
+    return name_similarity(a, b) >= min_similarity
 
 
 def values_agree(
@@ -209,8 +263,13 @@ def values_agree(
         if x is None or y is None:
             return a == b
         return abs(x - y) <= CENT
-    if vtype in (ValueType.NAME, ValueType.TEXT, ValueType.WORDS):
+    if vtype is ValueType.WORDS:
+        return _words_agree(a, b, min_name_similarity)
+    if vtype is ValueType.NAME:  # BRD 6.6: names agree when at least 90% similar
         return name_similarity(a, b) >= min_name_similarity
+    if vtype is ValueType.TEXT:
+        # A different digit (12mm vs 16mm, Flat 101 vs 102) means different text (D-022).
+        return _digits(a) == _digits(b) and name_similarity(a, b) >= min_name_similarity
     return a == b
 
 
@@ -221,11 +280,8 @@ def indian_money(value: str | Decimal | int | float | None) -> str:
     """
     if value is None:
         return ""
-    try:
-        amount = Decimal(str(value).replace(",", "").strip())
-    except InvalidOperation:
-        return str(value)
-    if not amount.is_finite():
+    amount = _safe_decimal(str(value).replace(",", "").strip())
+    if amount is None:
         return str(value)
     amount = amount.quantize(CENT, rounding=ROUND_HALF_UP)
     sign = "-" if amount < 0 else ""

@@ -38,11 +38,17 @@ def find_suspicious(text: str | None, patterns: Iterable[re.Pattern[str]] | None
 
         patterns = load_safety_patterns()
     pats = tuple(patterns)
-    found = []
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped and any(p.search(stripped) for p in pats):
-            found.append(stripped)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    hits = [any(p.search(ln) for p in pats) for ln in lines]
+    found: list[str] = []
+    for i, line in enumerate(lines):
+        if hits[i]:
+            found.append(line)
+        elif i + 1 < len(lines) and not hits[i + 1]:
+            # An instruction may wrap onto the next line; report both lines exactly.
+            joined = f"{line} {lines[i + 1]}"
+            if any(p.search(joined) for p in pats):
+                found.append(f"{line}\n{lines[i + 1]}")
     return tuple(found)
 
 

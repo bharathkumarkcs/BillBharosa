@@ -120,6 +120,7 @@ class BillDecision:
     flags: tuple[FlagOut, ...]
     always_review: bool
     pass_mark: float
+    no_items: bool = False  # a GST invoice with no item rows read (DECISIONS D-027)
 
     @property
     def values_left(self) -> int:
@@ -275,8 +276,9 @@ def _decide_value(v: ValueReads, facts: _BillFacts) -> ValueDecision:
     needed = is_needed(v.field, facts.document_type, printed=not missing_all)
     agreement = _agreement(v, value, canon, similarity)
     is_blamed = v.ref in facts.blame.blamed
-    proof = (Proof.BLAMED if is_blamed
-             else Proof.PROVEN if v.ref in facts.blame.proven else Proof.NO_RULE)
+    # Values in a check the bill itself fails get 10 proof points (BRD 7.5 step 6).
+    proven = v.ref in facts.blame.proven and v.ref not in facts.maths_wrong_refs
+    proof = Proof.BLAMED if is_blamed else Proof.PROVEN if proven else Proof.NO_RULE
     points = value_points(agreement, proof, v.min_prob, facts.settings)
 
     if unreadable >= 2 or (missing_all and needed):
@@ -386,7 +388,8 @@ def decide_bill(
     flags = _flags(document_type, blame.values, suspicious_text, is_duplicate, blame)
     grand = clean_money(blame.values.get(("totals.grand_total", None)))
     always_review = dates.needs_review_for_amount(grand, settings.always_review_above)
-    ready = (not flags and not always_review
+    no_items = doc_type is DocumentType.GST_INVOICE and item_count == 0
+    ready = (not flags and not always_review and not no_items
              and all(d.label is Label.ACCEPT for d in decided if d.needed))
     return BillDecision(
         state=BillState.READY if ready else BillState.NEEDS_REVIEW,
@@ -397,6 +400,7 @@ def decide_bill(
         flags=flags,
         always_review=always_review,
         pass_mark=pass_mark,
+        no_items=no_items,
     )
 
 

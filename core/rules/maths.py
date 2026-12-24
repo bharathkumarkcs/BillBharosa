@@ -106,11 +106,11 @@ def _m01(nums: Nums, i: int) -> Equation | RuleCheck:
     return Equation(RuleId.M01, (q, r, t), lambda n: n[q] * n[r] - n[t])
 
 
-def _m02(nums: Nums, i: int) -> Equation | RuleCheck:
+def _m02(nums: Nums, i: int, unreadable: frozenset[FieldRef]) -> Equation | RuleCheck:
     t, g = item("taxable_value", i), item("gst_rate", i)
-    taxes = tuple(r for r in (item("cgst_amount", i), item("sgst_amount", i),
-                              item("igst_amount", i)) if r in nums)
-    if not {t, g} <= nums.keys() or not taxes:
+    all_taxes = (item("cgst_amount", i), item("sgst_amount", i), item("igst_amount", i))
+    taxes = tuple(r for r in all_taxes if r in nums)
+    if not {t, g} <= nums.keys() or not taxes or unreadable & set(all_taxes):
         return _na(RuleId.M02, (t, g, *taxes))
     return Equation(RuleId.M02, (t, g, *taxes),
                     lambda n: n[t] * n[g] / HUNDRED - _sum(n, taxes))
@@ -131,23 +131,34 @@ def _tax_refs(nums: Nums) -> tuple[FieldRef, ...]:
     return (TAX_TOTAL,) if TAX_TOTAL in nums else ()
 
 
-def _m04(nums: Nums, count: int) -> Equation | RuleCheck:
+TAX_INPUTS = frozenset({CGST, SGST, IGST, TAX_TOTAL})
+M05_INPUTS = TAX_INPUTS | {OTHER, DISCOUNT, ROUND_OFF}
+
+
+def _m04(nums: Nums, count: int, unreadable: frozenset[FieldRef]) -> Equation | RuleCheck:
     pairs = tuple((item("taxable_value", i), item("gst_rate", i)) for i in range(1, count + 1))
     taxes = _tax_refs(nums)
     refs = (*(r for pair in pairs for r in pair), *taxes)
-    if count == 0 or not taxes or not set(refs) <= nums.keys():
+    if count == 0 or not taxes or not set(refs) <= nums.keys() or unreadable & TAX_INPUTS:
         return _na(RuleId.M04, refs or (CGST, SGST, IGST))
     return Equation(RuleId.M04, refs,
                     lambda n: sum((n[t] * n[g] / HUNDRED for t, g in pairs), ZERO)
                     - _sum(n, taxes))
 
 
-def _m05(nums: Nums) -> Equation | RuleCheck:
+def _bill_has_tax(nums: Nums, count: int) -> bool:
+    keys = ("gst_rate", "cgst_amount", "sgst_amount", "igst_amount")
+    return any(nums.get(item(k, i), ZERO) > ZERO for i in range(1, count + 1) for k in keys)
+
+
+def _m05(nums: Nums, count: int, unreadable: frozenset[FieldRef]) -> Equation | RuleCheck:
+    """Unreadable inputs, or no tax printed on a bill whose items carry tax: not applicable."""
     taxes = _tax_refs(nums)
     extras = tuple(r for r in (OTHER, ROUND_OFF) if r in nums)
     has_discount = DISCOUNT in nums
     refs = (TAXABLE, *taxes, *extras, *((DISCOUNT,) if has_discount else ()), GRAND)
-    if not {TAXABLE, GRAND} <= nums.keys():
+    if (not {TAXABLE, GRAND} <= nums.keys() or unreadable & M05_INPUTS
+            or (not taxes and _bill_has_tax(nums, count))):
         return _na(RuleId.M05, refs)
 
     def residual(n: Nums) -> Decimal:
@@ -172,12 +183,16 @@ def _m07(nums: Nums) -> Equation | RuleCheck:
 
 
 def build_equations(
-    nums: Nums, item_count: int, supply_type: str | None
+    nums: Nums, item_count: int, supply_type: str | None,
+    unreadable: frozenset[FieldRef] = frozenset(),
 ) -> list[Equation | RuleCheck]:
-    """In rule order: an Equation for each check that can run, else a not_applicable check."""
+    """In rule order: an Equation for each check that can run, else a not_applicable check.
+
+    `unreadable` values are printed but not clear; a check that needs one cannot run.
+    """
     built: list[Equation | RuleCheck] = []
     built += [_m01(nums, i) for i in range(1, item_count + 1)]
-    built += [_m02(nums, i) for i in range(1, item_count + 1)]
-    built += [_m03(nums, item_count), _m04(nums, item_count), _m05(nums),
-              _m06(nums, supply_type), _m07(nums)]
+    built += [_m02(nums, i, unreadable) for i in range(1, item_count + 1)]
+    built += [_m03(nums, item_count), _m04(nums, item_count, unreadable),
+              _m05(nums, item_count, unreadable), _m06(nums, supply_type), _m07(nums)]
     return built

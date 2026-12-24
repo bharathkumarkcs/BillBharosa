@@ -13,14 +13,18 @@
   scripts/make_samples.py), tests/test_p0_*.py, pyproject.toml, LICENSE, DECISIONS.md (D-001..D-012).
   P0 reviewed by 2 review agents; 8 of 9 findings fixed, S03 key-recording helper moved to P1.
 
+- P1 Rules and labels: DONE. 249 tests pass. Every table in BRD 7 and 8 is a test
+  (tests/test_p1_*.py). Files: core/clean.py, words.py, decide.py, core/rules/{maths,gst,dates,
+  safety,runner,blame}.py. 2 review agents: 10 findings, all fixed with regression tests.
+  BRD table differences: DECISIONS D-014, D-015 (open question), D-016.
+
 ## 3. In progress
-- P1 Rules and labels: code + tests written, 216 tests pass, core coverage 97%.
-  Review agents running; fix findings, then commit P1.
+- P2 Reading: not started.
 
 ## 4. Next step
-- P1: tests first for every table in BRD sections 7 and 8, then core/clean.py (complete),
-  core/words.py, core/rules/{maths,gst,dates,safety,blame}.py, core/decide.py.
-  Add S03 helper split_known_keys(raw, read) in core/rules/safety.py (review finding).
+- P2: core/prompts/*_p1.txt + loader, core/bands.py, core/intake.py (S05, PDF, Q01),
+  core/readers/{cache,cache_only,vllm_http,transformers_local}.py, core/pipeline.py
+  (JSON repair, S03, min_prob per value, read-2 matching, zoom step), check.py. Mock only.
 
 ## 5. How to run
 - Tests: .venv\Scripts\python -m pytest
@@ -28,4 +32,4 @@
 - Redraw samples: .venv\Scripts\python scripts\make_samples.py
 
 ## 6. Problems
-- None open. Mock reader numbers only test code; never report them as results.
+- Question: BRD 7.5 row "item 2 quantity read as 7" shows rate 6384.57; maths gives 1824.16 (D-015). Mock reader numbers only test code; never report them as results.

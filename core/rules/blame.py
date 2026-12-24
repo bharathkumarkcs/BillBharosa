@@ -120,12 +120,10 @@ def _blame_maths(
         for ref in single:
             blamed[ref] = set(rules)
         return blamed, single
-    involved = {ref for c, _ in failed for ref in c.fields}
-    suspects = involved - has_pass or involved
-    for check, _ in failed:
-        for ref in check.fields:
-            if ref in suspects:
-                blamed.setdefault(ref, set()).add(check.rule_id)
+    for check, _ in failed:  # step 5, worked out for each failed check
+        fields = set(check.fields)
+        for ref in (fields - has_pass) or fields:
+            blamed.setdefault(ref, set()).add(check.rule_id)
     return blamed, {}
 
 
