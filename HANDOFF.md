@@ -24,18 +24,23 @@
   check.py. PENDING: real Patram test (P7, needs GPU server) for vllm_http and transformers_local.
   P2 review: 11 findings, all fixed (D-040..D-043, tests/test_p2_review_fixes.py). 307 tests pass.
 
+- P3 Storage and API: DONE. 348 tests pass, coverage 97%. AT01-AT17, AT21-AT26 pass through
+  the API (tests/test_p3_api.py, test_p3_more.py). Files: store/{models,db,repo,errors,actions,
+  value_actions}.py, app/{main,api,api_misc,deps,worker,export}.py, run.py. D-044..D-050.
+
 ## 3. In progress
-- P3 Storage and API: store/models.py and store/db.py written, not yet tested.
+- P3 review agents; then P4 Pages.
 
 ## 4. Next step
-- P3: tests for store/{db,models}, then store/actions.py (SQLite, events
-  triggers), app/{main,api,worker}.py, run.py; tests AT01-AT17, AT21-AT26 through the API.
+- Fix P3 review findings, commit. Then P4: four Jinja2 pages (BRD 5) on the same API;
+  the whole section 3 story works with mock.
 
 ## 5. How to run
 - Tests: .venv\Scripts\python -m pytest
 - Coverage: .venv\Scripts\python -m pytest --cov
 - Redraw samples: .venv\Scripts\python scripts\make_samples.py
 - One bill: .venv\Scripts\python check.py samples\bill_01.png [--json]  (mock by default)
+- App: .venv\Scripts\python run.py  -> http://127.0.0.1:8080/api/health (READER_BACKEND in .env)
 
 ## 6. Problems
 - Question: BRD 7.5 row "item 2 quantity read as 7" shows rate 6384.57; maths gives 1824.16 (D-015). Mock reader numbers only test code; never report them as results.
