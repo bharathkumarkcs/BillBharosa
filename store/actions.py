@@ -250,6 +250,9 @@ def send_back_message(fvs: Sequence[FieldValue]) -> str:
 def send_back(s: Session, bill: Bill, person: tuple[str, str], reason: str | None,
               note: str | None) -> str:
     _need_state(bill, BillState.NEEDS_REVIEW)
+    if any(f["flag"] == Flag.NOT_A_BILL.value for f in repo.flags_of(bill)):
+        raise ActionError(ErrorCode.WRONG_STATE, "A page that is not a bill can only be "
+                          "rejected")
     if not reason or not reason.strip():
         raise ActionError(ErrorCode.NOTE_NEEDED, "Write why the bill is sent back")
     message = send_back_message(_values(s, bill))

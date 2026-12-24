@@ -11,6 +11,7 @@ from sqlmodel import Session
 
 from core import config
 from core.clean import (
+    UNREADABLE,
     canonical,
     clean_date,
     clean_money,
@@ -35,7 +36,7 @@ from core.schema import (
     ValueType,
 )
 from store import repo
-from store.errors import ActionError, need_note
+from store.errors import MIN_NOTE, ActionError, need_note
 from store.models import Bill, FieldValue
 
 # Reasons for typing a value (BRD 4 "a reason from the list"; DECISIONS D-046).
@@ -79,6 +80,9 @@ def _after_change(s: Session, bill: Bill, settings: config.Settings) -> None:
 def confirm(s: Session, bill: Bill, fv: FieldValue, person: tuple[str, str],
             note: str | None, settings: config.Settings) -> ValueOutcome:
     _check_open(bill)
+    if fv.system_value is None or fv.system_value == UNREADABLE:
+        raise ActionError(ErrorCode.VALUE_NOT_VALID, "There is no value to confirm. Type the "
+                          "value, or mark it as Can't read")
     text = need_note(note)
     return _set_confirmed(s, bill, fv, person, text, settings)
 
@@ -178,6 +182,7 @@ def correct(s: Session, bill: Bill, fv: FieldValue, person: tuple[str, str], *,
     values = {**repo.values_now(fvs), ref: clean}
     run = rerun(s, bill, values, settings, today)
     failing = _failing(run, ref)
+    keep = keep or len((note or "").strip()) >= MIN_NOTE  # a note keeps the value (BRD 4)
     if failing and not keep:
         warning, expected = _warning(run, ref, failing)
         return ValueOutcome(False, fv.human_status, warning, expected)
@@ -185,6 +190,8 @@ def correct(s: Session, bill: Bill, fv: FieldValue, person: tuple[str, str], *,
     _save_correction(s, bill, fv, person, clean, why, kept_note)
     repo.save_checks(s, fv.bill_version_id, run.checks)
     _settle_maths_flag(s, bill, run, person, kept_note if failing else None)
+    if failing and bill.state == "READY":
+        bill.state = "NEEDS_REVIEW"  # BRD 4: an edit that breaks a check
     _after_change(s, bill, settings)
     return ValueOutcome(True, fv.human_status)
 

@@ -43,6 +43,13 @@ def make_engine(db_path: Path | str) -> Engine:
         cur.execute("PRAGMA foreign_keys=ON")
         cur.execute("PRAGMA journal_mode=WAL")
         cur.close()
+        dbapi_conn.isolation_level = None  # SQLAlchemy sends BEGIN itself, below
+
+    @sa_event.listens_for(engine, "begin")
+    def _begin(conn) -> None:  # noqa: ANN001
+        # Every transaction takes the write lock first, so a state check and its write
+        # cannot interleave with another request's (two approvals of one bill).
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
 
     SQLModel.metadata.create_all(engine)
     with engine.begin() as conn:

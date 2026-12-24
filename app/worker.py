@@ -29,6 +29,8 @@ from store.models import Bill, BillVersion
 log = logging.getLogger("billbharosa.worker")
 
 PATRAM_DOWN = "Patram is not reachable. Check the server and the tunnel."
+NO_ANSWER = "Patram did not answer after 3 tries. Try again."
+COULD_NOT_READ = "The bill could not be read. Try again."
 THREADS = 2
 
 
@@ -105,12 +107,21 @@ class Worker:
             with session(self.engine) as s:
                 same = or_(BillVersion.sha256 == sha, BillVersion.duplicate_key == joined) \
                     if joined else BillVersion.sha256 == sha
+                # Only an earlier bill counts: of two copies, the later one is the duplicate.
                 found = s.exec(select(BillVersion.id).where(
-                    BillVersion.bill_id != bill_id, same)).first()
+                    BillVersion.bill_id < bill_id, same)).first()
             return found is not None
         return check
 
     def process(self, bill_id: int) -> None:
+        """Never raises: anything that goes wrong makes the bill FAILED (BRD 10.5)."""
+        try:
+            self._process(bill_id)
+        except Exception:
+            log.exception("reading bill %s failed", bill_id)
+            self._fail(bill_id, COULD_NOT_READ)
+
+    def _process(self, bill_id: int) -> None:
         claimed = self._claim(bill_id)
         if claimed is None:
             return
@@ -123,12 +134,12 @@ class Worker:
         except ReaderUnavailable:
             self._fail(bill_id, PATRAM_DOWN)
             return
-        except (ReaderError, FileNotAllowed) as exc:
-            self._fail(bill_id, str(exc)[:300] or "Patram did not answer")
+        except ReaderError:
+            log.warning("Patram did not answer for bill %s", bill_id, exc_info=True)
+            self._fail(bill_id, NO_ANSWER)  # details stay in the log, not in the API
             return
-        except Exception:  # one bad bill must never stop the others (BRD 10.5)
-            log.exception("reading bill %s failed", bill_id)
-            self._fail(bill_id, "The bill could not be read")
+        except FileNotAllowed as exc:
+            self._fail(bill_id, f"The file cannot be read: {exc}")
             return
         with session(self.engine) as s:
             bill = s.get(Bill, bill_id)
@@ -140,7 +151,8 @@ class Worker:
     def _fail(self, bill_id: int, message: str) -> None:
         with session(self.engine) as s:
             bill = s.get(Bill, bill_id)
-            if bill is None:
+            if bill is None or bill.state not in (BillState.READING.value,
+                                                  BillState.UPLOADED.value):
                 return
             bill.state, bill.progress, bill.last_error = BillState.FAILED.value, None, message
             s.add(bill)

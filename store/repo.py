@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -51,7 +52,7 @@ def value_ref(value_id: int) -> str:
 
 def parse_ref(text: str, prefix: str) -> int | None:
     digits = text[len(prefix):] if text.startswith(prefix) else text
-    return int(digits) if digits.isdigit() and len(digits) < 12 else None
+    return int(digits) if re.fullmatch(r"[0-9]{1,11}", digits) else None
 
 
 def dumps(data: Any) -> str:
@@ -202,7 +203,9 @@ def lock_of(bill: Bill, fvs: Sequence[FieldValue]) -> Lock:
     left = sum(1 for fv in needed if not is_settled(fv))
     unreadable = sum(1 for fv in needed if fv.human_status == HumanStatus.UNREADABLE.value)
     flags_left = sum(1 for f in flags_of(bill) if not f["settled"])
-    if unreadable:
+    if not fvs:
+        message = "This bill has not been read yet"
+    elif unreadable:
         message = "A needed value cannot be read. Reject the bill or send it back."
     elif left:
         message = f"Settle {_plural(left, 'value')} to approve"

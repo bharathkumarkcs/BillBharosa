@@ -166,6 +166,7 @@ class ErrorCode(StrEnum):
     NOTE_NEEDED = "NOTE_NEEDED"
     VALUE_NOT_VALID = "VALUE_NOT_VALID"
     PATRAM_NOT_REACHABLE = "PATRAM_NOT_REACHABLE"
+    INTERNAL = "INTERNAL"  # HTTP 500, not in BRD 11.3 (DECISIONS D-051)
 
 
 # --------------------------------------------------------------------------

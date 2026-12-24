@@ -13,6 +13,7 @@ HTTP_CODE = {
     ErrorCode.NOTE_NEEDED: 422,
     ErrorCode.VALUE_NOT_VALID: 422,
     ErrorCode.PATRAM_NOT_REACHABLE: 502,
+    ErrorCode.INTERNAL: 500,
 }
 
 MIN_NOTE = 5  # BRD 4: "a short note, at least 5 characters"

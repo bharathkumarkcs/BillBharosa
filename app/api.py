@@ -134,7 +134,11 @@ def bill_image(c: Ctx, bill_id: str, version: int | None = None,
                                                BillVersion.version == number)).first()
     if row is None:
         raise ActionError(ErrorCode.NOT_FOUND, f"No version {number} of this bill")
-    pages = check_file(Path(row.file_path).read_bytes(), c.settings).pages
+    try:
+        pages = check_file(Path(row.file_path).read_bytes(), c.settings).pages
+    except OSError as exc:
+        raise ActionError(ErrorCode.NOT_FOUND, "The stored file of this bill is missing") \
+            from exc
     if page > len(pages):
         raise ActionError(ErrorCode.NOT_FOUND, f"The bill has {len(pages)} page(s)")
     png = pages[page - 1].png

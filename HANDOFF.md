@@ -27,12 +27,13 @@
 - P3 Storage and API: DONE. 348 tests pass, coverage 97%. AT01-AT17, AT21-AT26 pass through
   the API (tests/test_p3_api.py, test_p3_more.py). Files: store/{models,db,repo,errors,actions,
   value_actions}.py, app/{main,api,api_misc,deps,worker,export}.py, run.py. D-044..D-050.
+  P3 review: 15 findings, all fixed (D-051..D-054, tests/test_p3_review_fixes.py). 364 pass.
 
 ## 3. In progress
-- P3 review agents; then P4 Pages.
+- P4 Pages (next).
 
 ## 4. Next step
-- Fix P3 review findings, commit. Then P4: four Jinja2 pages (BRD 5) on the same API;
+- P4: four Jinja2 pages (BRD 5) on the same API;
   the whole section 3 story works with mock.
 
 ## 5. How to run

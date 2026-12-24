@@ -25,6 +25,7 @@ from store.models import Bill, Event, FieldValue
 router = APIRouter(prefix="/api")
 Ctx = Annotated[AppContext, Depends(ctx)]
 EVENTS_PAGE = 200
+DATE_ONLY = len("2026-12-24")
 INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -92,7 +93,10 @@ def history(c: Ctx, bill_id: str | None = None, person: str | None = None,
             page: Annotated[int, Query(ge=1, le=100_000)] = 1) -> dict[str, Any]:
     query = select(Event)
     if bill_id:
-        query = query.where(Event.bill_id == repo.parse_ref(bill_id, "b_"))
+        number = repo.parse_ref(bill_id, "b_")
+        if number is None:
+            raise ActionError(ErrorCode.NOT_FOUND, f"No bill {bill_id[:20]}")
+        query = query.where(Event.bill_id == number)
     if person:
         query = query.where(Event.person == person)
     if event_type:
@@ -103,7 +107,9 @@ def history(c: Ctx, bill_id: str | None = None, person: str | None = None,
     if (start := _since(since)) is not None:
         query = query.where(Event.created_at >= start)
     if (end := _since(until)) is not None:
-        query = query.where(Event.created_at <= end)
+        if len(until or "") <= DATE_ONLY:  # "until 2026-12-24" includes that whole day
+            end += timedelta(days=1)
+        query = query.where(Event.created_at < end)
     with session(c.engine) as s:
         rows = s.exec(query.order_by(Event.id.desc()).offset((page - 1) * EVENTS_PAGE)
                       .limit(EVENTS_PAGE)).all()
