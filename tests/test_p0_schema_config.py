@@ -96,8 +96,15 @@ def test_settings_match_brd_14_2():
     assert s.always_review_above is None and s.own_gstins == () and s.today is None
 
 
-def test_pass_mark_starts_at_75():
-    assert config.load_pass_mark() == 75
+def test_tests_use_pass_mark_75():
+    assert config.load_pass_mark() == 75  # tests/conftest.py TEST_PASS_MARK
+
+
+def test_real_pass_mark_was_chosen_on_the_tune_split():
+    import yaml
+    raw = yaml.safe_load((config.CONFIG_DIR / "thresholds.yaml").read_text(encoding="utf-8"))
+    assert 0 <= float(raw["pass_mark"]) <= 100
+    assert raw["chosen_on"] and raw["code_version"]  # BRD 8.4: date and code version
 
 
 @pytest.mark.parametrize(

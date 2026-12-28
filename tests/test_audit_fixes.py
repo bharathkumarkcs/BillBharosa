@@ -20,6 +20,7 @@ from core.readers.mock import MockReader
 from core.schema import ITEM_KEYS, BillState, ReadName
 from store.db import session
 from store.models import Bill
+from core import pipeline
 from tests.test_p3_api import (  # noqa: F401  (make is a fixture)
     EXEC,
     answer,
@@ -90,7 +91,8 @@ def test_missing_env_file_changes_nothing(tmp_path):
 def test_at20_letter_page_offers_only_reject(make):
     letter = answer()
     letter["document_type"] = "other"
-    app = make(MockReader(per_read={ReadName.READ1: letter}))
+    letter["totals"] = {**letter["totals"], "grand_total": None}  # a letter has no total (D-088)
+    app = make(MockReader(answer=letter))
     bill = app.one()
     assert bill["lock_message"] == "This page is not a bill. Reject it."
     page = app.client.get(f"/bills/{bill['bill_id']}").text
@@ -120,13 +122,25 @@ def _small_png() -> bytes:
     return buf.getvalue()
 
 
-def test_q01_photo_message_is_shown_and_label_is_unchanged(make):
+def test_q01_photo_message_is_shown_and_label_is_unchanged(make, monkeypatch):
+    # The message alone never changes a label (BRD Q01). The D-099 blur rule is switched off here.
+    monkeypatch.setattr(pipeline, "blur_pass_mark", lambda mark, _sharp, _settings: mark)
     app = make(MockReader(answer=answer()))
     clear = app.one()
     small = app.one(_small_png())
     assert clear["photo_quality"] is None and small["photo_quality"] == PHOTO_MESSAGE
     assert [v["status"] for v in small["values"]] == [v["status"] for v in clear["values"]]
     assert PHOTO_MESSAGE in app.client.get(f"/bills/{small['bill_id']}").text
+
+
+def test_q01_blur_rule_only_makes_labels_stricter(make):
+    # D-099 (a disclosed step past Q01): a blurred page needs 10 more points, never fewer.
+    app = make(MockReader(answer=answer()))
+    clear = app.one()
+    small = app.one(_small_png())
+    pairs = list(zip([v["status"] for v in clear["values"]], [v["status"] for v in small["values"]]))
+    assert all(after == before or before == "accept" for before, after in pairs)
+    assert all(after != "accept" or before == "accept" for before, after in pairs)
 
 
 def test_q01_check_command_prints_the_photo_message(tmp_path, capsys):

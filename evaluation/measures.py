@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from core.clean import UNREADABLE, canonical, clean_money, money_text
+from core.clean import UNREADABLE, canonical, clean_money, clean_name, loose_text, money_text
 from core.decide import BILL_LEVEL_FIELDS
 from core.rules.runner import vtype_of
 from core.schema import FIELD_BY_NAME, BillState, FieldRef, Flag, Label, ValueType
@@ -100,11 +100,39 @@ def foreign_amount(raw: object, number_format: str) -> str | None:
     return money_text(-amount if negative else amount)
 
 
+# Scoring rules fixed after the first test run (DECISIONS D-087). They apply to every
+# version alike and only change how a reading is compared with the answer key.
+TAX_AMOUNTS = frozenset({"totals.cgst", "totals.sgst", "totals.igst", "line_items[].cgst_amount",
+                         "line_items[].sgst_amount", "line_items[].igst_amount"})
+_TIME = re.compile(r"\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?[Mm]\.?)?\s*$")
+_NO_GSTIN = re.compile(r"^\s*(?:un-?\s*registered|not\s+registered|urp|n\.?\s*a\.?|nil|none|-+)\s*$",
+                       re.IGNORECASE)
+
+
+LOOSE_TYPES = frozenset({ValueType.NAME, ValueType.TEXT})
+
+
 def comparable(field_name: str, raw: object, number_format: str | None = None) -> str | None:
     vtype = vtype_of(field_name)
     if raw is not None and number_format in THOUSANDS_MARKS and vtype is ValueType.MONEY:
-        return foreign_amount(raw, number_format) or str(raw).strip()
-    return canonical(vtype, raw)
+        text = foreign_amount(raw, number_format) or str(raw).strip()
+    elif vtype in LOOSE_TYPES and raw is not None and canonical(vtype, raw) != UNREADABLE:
+        # Capitals, spaces and punctuation are ignored; Indian vowel marks are kept (D-091)
+        cleaned = clean_name(raw, keep_marks=True) if vtype is ValueType.NAME else raw
+        text = loose_text(cleaned)
+    elif vtype is ValueType.BILL_NUMBER and isinstance(raw, str) and canonical(vtype, raw) != UNREADABLE:
+        text = "".join(raw.upper().split()) or None  # "/" and "-" still count: 12/3 is not 123
+    elif vtype is ValueType.DATE and isinstance(raw, str):
+        text = canonical(vtype, _TIME.sub("", raw).strip() or raw)  # a date, not a time
+    elif vtype is ValueType.GSTIN and isinstance(raw, str) and _NO_GSTIN.match(raw):
+        text = None  # "Unregistered" means the bill has no GSTIN
+    else:
+        text = canonical(vtype, raw)
+    if field_name in TAX_AMOUNTS and text is not None and text != UNREADABLE:
+        amount = clean_money(text)
+        if amount is not None and amount == 0:
+            return None  # a tax of 0 and a tax that is not printed are the same tax
+    return text
 
 
 def is_right(field_name: str, truth: str | None, predicted: str | None,

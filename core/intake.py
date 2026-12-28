@@ -120,6 +120,12 @@ def _pdf_page(page: pdfium.PdfPage, limits: config.Limits) -> PageImage:
     return _to_png(page.render(scale=PDF_RENDER_SCALE).to_pil())
 
 
+def sharpness(png: bytes) -> float | None:
+    """Variance of the Laplacian of the page in grey: low on a blurred page (D-099)."""
+    gray = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_GRAYSCALE)
+    return None if gray is None else round(float(cv2.Laplacian(gray, cv2.CV_64F).var()), 2)
+
+
 def photo_quality(png: bytes, min_side_px: int) -> str | None:
     """Q01: too blurred, too dark, or shorter than `min_side_px` on one side."""
     gray = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_GRAYSCALE)

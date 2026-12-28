@@ -41,11 +41,14 @@ def duplicate_key(
 
 
 def is_not_a_bill(
-    document_type: str | None, supplier_name: str | None, grand_total: str | None
+    document_type: str | None, supplier_name: str | None, grand_total: str | None,
+    other_with_total_is_bill: bool = False,
 ) -> bool:
-    """D03: the page is not a bill or a receipt."""
+    """D03: the page is not a bill or a receipt. With `other_with_total_is_bill` (V4,
+    DECISIONS D-088) a page Patram calls "other" still counts as a bill when a grand total
+    was read: foreign invoices are often called "other"."""
     if document_type == "other":
-        return True
+        return not (other_with_total_is_bill and not is_missing(grand_total))
     return is_missing(supplier_name) and is_missing(grand_total)
 
 

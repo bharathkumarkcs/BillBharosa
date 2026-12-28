@@ -138,8 +138,9 @@ def write_run(folder: Path, info: Mapping[str, Any], summary: dict[str, Any],
               runs: Sequence[BillRun]) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     failures = summary["failures"]
-    pictures = save_pictures(folder, runs, failures)
-    for f in failures:
+    failures_v4 = summary.get("failures_v4", [])
+    pictures = save_pictures(folder, runs, [*failures, *failures_v4])
+    for f in [*failures, *failures_v4]:
         f["image"] = pictures.get((f["dataset"], f["bill"]))
     (folder / "run_info.json").write_text(json.dumps(info, indent=2, default=str) + "\n",
                                           encoding="utf-8")
@@ -148,6 +149,9 @@ def write_run(folder: Path, info: Mapping[str, Any], summary: dict[str, Any],
     write_csv(folder / "per_value.csv", VALUE_COLUMNS, value_dicts(values))
     write_csv(folder / "failures.csv", ("bill", "dataset", "field", "predicted", "truth", "image"),
               failures)
+    if failures_v4:
+        write_csv(folder / "failures_v4.csv",
+                  ("bill", "dataset", "field", "predicted", "truth", "image"), failures_v4)
     notes = "".join(f"> {n}\n" for n in summary["notes"])
     body = "\n".join(markdown(name, rows) for name, rows in tables.items())
     (folder / "tables.md").write_text(f"# Results {info['run_id']}\n\n{notes}\n{body}",

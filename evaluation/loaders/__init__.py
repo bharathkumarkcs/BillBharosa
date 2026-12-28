@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from collections.abc import Callable, Iterator
 from functools import partial
 
@@ -30,6 +33,18 @@ TEST_SPLIT: dict[str, str | None] = {
 }
 BRD_SETS = ("gst", "attack", "regional", "invoicebench", "sroie", "cord", "stress", "wrongdocs")
 TUNE_SPLIT: dict[str, str | None] = {"gst": "val", "sroie": "train", "cord": "validation"}
+# Prospective split (DECISIONS D-098): bills no Patram call and no rule choice ever used,
+# picked by scripts/make_fresh_split.py into config/fresh_split.json before any read.
+FRESH_SPLIT: dict[str, str | None] = {"gst": "train", "sroie": "train", "cord": "validation"}
+FRESH_FILE = Path(__file__).resolve().parents[2] / "config" / "fresh_split.json"
+
+
+def fresh_ids(path: Path = FRESH_FILE) -> dict[str, frozenset[str]]:
+    """Set name -> the bill ids of the prospective split (empty if the file is missing)."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {name: frozenset(ids) for name, ids in data["bills"].items()}
 
 
 def load(name: str, **kwargs) -> Iterator[EvalBill]:
@@ -38,5 +53,5 @@ def load(name: str, **kwargs) -> Iterator[EvalBill]:
     return LOADERS[name](**kwargs)
 
 
-__all__ = ["BRD_SETS", "LOADERS", "TEST_SPLIT", "TUNE_SPLIT", "DatasetMissing", "EvalBill", "describe",
+__all__ = ["BRD_SETS", "FRESH_SPLIT", "LOADERS", "TEST_SPLIT", "TUNE_SPLIT", "DatasetMissing", "fresh_ids", "EvalBill", "describe",
            "load"]

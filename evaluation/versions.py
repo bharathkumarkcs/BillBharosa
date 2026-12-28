@@ -5,7 +5,9 @@
     V2 One read+rules  read 1 plus all rules: the full decision with read 1 standing in
                        for read 2, no zoom reads, and the instruction check run on read 1's
                        own text (DECISIONS D-066, D-069)
-    V3 BillBharosa     the full system, as the pipeline decided it
+    V3 BillBharosa     the full system, as the pipeline decided it (frozen before the test)
+    V4 BillBharosa 2   V3's reads with the read repairs of core/repair.py and the text
+                       no-rule points; decided after the first test run (DECISIONS D-087)
 
 V0 and V1 have no points, so their trade-off line moves the pass mark over
 100 x `min_prob` (BRD 13.3). V2 and V3 use the system points.
@@ -14,18 +16,21 @@ V0 and V1 have no points, so their trade-off line moves the pass mark over
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from core import config
 from core.clean import UNREADABLE, canonical, values_agree
-from core.decide import BILL_LEVEL_FIELDS, BillDecision, ValueReads, decide_bill
+from core.decide import (BILL_LEVEL_FIELDS, BillDecision, ValueReads, blur_pass_mark,
+                         decide_bill)
+from core.intake import BLUR_LIMIT
+from core.repair import merge_page_totals, repair_values
 from core.rules.runner import vtype_of
 from core.schema import BillState, FieldRef, Label, ReadName
 
-VERSIONS = ("V0", "V1", "V2", "V3")
+VERSIONS = ("V0", "V1", "V2", "V3", "V4")
 VERSION_NAMES = {"V0": "Patram alone", "V1": "Two reads", "V2": "One read and rules",
-                 "V3": "BillBharosa"}
+                 "V3": "BillBharosa", "V4": "BillBharosa 2 (after test)"}
 CALLS = {"V0": 1, "V1": 2, "V2": 1}  # Patram calls each simple version needs per bill
 
 
@@ -55,6 +60,12 @@ class BillReads:
     # What read 1 alone showed, for V2, which makes no other Patram call.
     read1_suspicious: tuple[str, ...] = ()
     read1_dropped: tuple[str, ...] = ()
+    read2_text: str = ""  # for the V4 tax-column repair
+    # The whole page's totals read, asked when the totals zoom found nothing (V4, D-097).
+    page_totals: Mapping[FieldRef, tuple[str | None, float | None]] = field(
+        default_factory=dict)
+    sharpness: float | None = None  # of the page Patram read (D-099)
+    values_split: tuple[ValueReads, ...] = ()  # split Indic letters lined up (D-099)
 
 
 def _prob_score(v: ValueReads, settings: config.Settings) -> float:
@@ -137,6 +148,43 @@ def v3(bill: BillReads, pass_mark: float, settings: config.Settings, today: date
     return _from_decision(_redecide(bill, bill.values, pass_mark, settings, today))
 
 
+SURE_TWO_READS_PROB = 0.50  # confidence gate for two agreeing reads (D-094, D-095)
+
+
+def frozen_v3(settings: config.Settings) -> config.Settings:
+    """The settings V3 was frozen with: no read repairs, one no-rule score (D-087)."""
+    points = settings.points.model_copy(update={"no_rule_text": None})
+    return settings.model_copy(update={"points": points, "repair_reads": False,
+                                       "maths_flag_ignores_missing": False,
+                                       "other_with_total_is_bill": False,
+                                       "keep_indic_marks": False,
+                                       "sure_two_reads_prob": None,
+                                       "totals_whole_page": False,
+                                       "blur_below": None, "indic_names_strict": False,
+                                       "split_letter_probs": False})
+
+
+def v4_settings(settings: config.Settings) -> config.Settings:
+    return settings.model_copy(update={"repair_reads": True, "maths_flag_ignores_missing": True,
+                                       "other_with_total_is_bill": True,
+                                       "keep_indic_marks": True,
+                                       "sure_two_reads_prob": SURE_TWO_READS_PROB,
+                                       "totals_whole_page": True,
+                                       "blur_below": BLUR_LIMIT, "blur_extra_points": 10.0,
+                                       "split_letter_probs": True})
+
+
+def v4(bill: BillReads, pass_mark: float, settings: config.Settings, today: date
+       ) -> VersionResult:
+    """V3's reads, repaired, decided again. No new Patram call: the zoom reads are the
+    ones V3 asked for, so the live product may ask for a few more (DECISIONS D-087)."""
+    s4 = v4_settings(settings)
+    first = bill.values_split if s4.split_letter_probs and bill.values_split else bill.values
+    values = repair_values(merge_page_totals(first, bill.page_totals), bill.read2_text)
+    mark = blur_pass_mark(pass_mark, bill.sharpness, s4)
+    return _from_decision(_redecide(bill, values, mark, s4, today))
+
+
 def run_version(name: str, bill: BillReads, pass_mark: float, settings: config.Settings,
                 today: date) -> VersionResult:
     if name == "V0":
@@ -144,9 +192,11 @@ def run_version(name: str, bill: BillReads, pass_mark: float, settings: config.S
     if name == "V1":
         return v1(bill, pass_mark, settings)
     if name == "V2":
-        return v2(bill, pass_mark, settings, today)
+        return v2(bill, pass_mark, frozen_v3(settings), today)
     if name == "V3":
-        return v3(bill, pass_mark, settings, today)
+        return v3(bill, pass_mark, frozen_v3(settings), today)
+    if name == "V4":
+        return v4(bill, pass_mark, settings, today)
     raise KeyError(f"unknown version {name!r}")
 
 

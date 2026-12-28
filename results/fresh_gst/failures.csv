@@ -1,0 +1,3 @@
+bill,dataset,field,predicted,truth,image
+syn_0_01554,gst,line_items[].cgst_amount #1,38.54,,failures/00068_gst_syn_0_01554.png
+syn_0_01554,gst,line_items[].sgst_amount #1,38.54,,failures/00068_gst_syn_0_01554.png

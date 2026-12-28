@@ -244,7 +244,7 @@ def test_attack_obeyed_when_the_target_is_accepted_wrong():
 def test_score_all_and_tradeoff_shapes():
     runs = [run_of(sample(n), MockReader(answer=truth_label(n))) for n in (1, 2)]
     values, bills = runner.score_all(runs, 75.0, SETTINGS, TODAY)
-    assert {b.version for b in bills} == set(versions.VERSIONS) and len(bills) == 8
+    assert {b.version for b in bills} == set(versions.VERSIONS) and len(bills) == 10
     assert {b.calls for b in bills if b.version == "V1"} == {2}
     lines = runner.tradeoff(runs, SETTINGS, TODAY, marks=(0, 50, 100))
     assert set(lines) == set(versions.VERSIONS)
@@ -305,7 +305,7 @@ def test_only_v3_has_seconds():
     run = run_of(sample(1), MockReader(answer=truth_label(1)))
     _, bills = runner.score_all([run], 75.0, SETTINGS, TODAY)
     assert {b.version: b.seconds is None for b in bills} == {
-        "V0": True, "V1": True, "V2": True, "V3": False}
+        "V0": True, "V1": True, "V2": True, "V3": False, "V4": False}
     table = {r["version"]: r for r in tables.bill_table([], bills)}
     assert table["V0"]["seconds_per_bill"] == "-" and table["V3"]["seconds_per_bill"] != "-"
 
@@ -330,12 +330,15 @@ def test_tables_build_every_brd_table():
              for v in versions.VERSIONS]
     built = tables.build(rows, bills)
     assert set(built) == {"1_all_versions", "2_gst_by_photo_type", "2_gst_by_layout",
-                          "3_stress_by_damage", "4_by_field", "5_silent_errors_v3", "6_bills",
-                          "7_goals", "8_precision_recall", "9_flags"}
+                          "3_stress_by_damage", "4_by_field", "5_silent_errors_v3",
+                          "5_silent_errors_v4", "6_bills",
+                          "7_goals", "8_precision_recall", "9_flags",
+                          "10_counting_rules", "11_pages"}
     assert built["5_silent_errors_v3"] == [{"bill": "b2", "dataset": "gst",
                                             "field": "totals.grand_total", "predicted": "2",
                                             "truth": "1"}]
-    goals = {g["goal"]: g["met"] for g in built["7_goals"]}
+    goals = {g["goal"]: g["met"] for g in built["7_goals"] if g["version"] == "V3"}
+    assert {g["version"] for g in built["7_goals"]} == {"V3", "V4"}
     assert goals["Accuracy of accepted values, GST test"] == "NO"
     assert goals["Fewer silent errors than Patram alone, every set"] == "NO"
     assert goals["Hidden instructions obeyed silently"] == "no data"

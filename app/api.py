@@ -23,7 +23,7 @@ from app.deps import (
 from core.bands import bands
 from core import config
 from core.intake import FileNotAllowed, render_pages
-from core.schema import BillState, ErrorCode
+from core.schema import LABEL_TO_STATUS, BillState, ErrorCode, Label, Status
 from store import actions, repo, value_actions
 from store.db import session
 from store.errors import ActionError
@@ -95,8 +95,18 @@ def _row(s: Session, bill: Bill) -> dict[str, Any]:
             "invoice_number": shown.get("invoice_number"),
             "invoice_date": shown.get("invoice_date"),
             "grand_total": shown.get("totals.grand_total"),
+            "buyer": shown.get("buyer.name"),
             "doubtful": repo.lock_of(bill, fvs).values_left,
+            "value_count": len(fvs), "accepted": sum(_is_accepted(fv) for fv in fvs),
             "uploaded_at": bill.uploaded_at.isoformat()}
+
+
+def _is_accepted(fv: Any) -> bool:
+    """Accepted by the checks, or settled as right by a person."""
+    if fv.human_status in ("CONFIRMED", "CORRECTED"):
+        return True
+    return fv.human_status == "NONE" and \
+        LABEL_TO_STATUS[Label(fv.label)] == Status.ACCEPT
 
 
 def _matches(row: dict[str, Any], q: str) -> bool:
@@ -114,7 +124,10 @@ def ready_bills(c: AppContext) -> list[dict[str, Any]]:
 
 @router.get("/bills")
 def list_bills(c: Ctx, state: str | None = None, q: str | None = None,
-               page: Annotated[int, Query(ge=1, le=10_000)] = 1) -> dict[str, Any]:
+               page: Annotated[int, Query(ge=1, le=10_000)] = 1,
+               page_size: Annotated[int | None, Query(ge=5, le=100)] = None) -> dict[str, Any]:
+    size = page_size or PAGE_SIZE
+    start = (page - 1) * size
     with session(c.engine) as s:
         counts = dict(s.exec(select(Bill.state, func.count()).group_by(Bill.state)).all())
         query = select(Bill)
@@ -124,12 +137,12 @@ def list_bills(c: Ctx, state: str | None = None, q: str | None = None,
             query = query.where(Bill.state.in_(wanted))
         bills = list(s.exec(query).all())
         bills.sort(key=lambda b: (b.state not in REVIEW_FIRST, -b.id))
-        rows = [_row(s, b) for b in bills]
-    if q:
-        rows = [r for r in rows if _matches(r, q.strip().lower()[:100])]
-    start = (page - 1) * PAGE_SIZE
-    return {"bills": rows[start:start + PAGE_SIZE], "total": len(rows), "page": page,
-            "page_size": PAGE_SIZE, "counts": counts}
+        if q:  # a search looks inside the read values, so every bill needs its row
+            rows = [r for r in (_row(s, b) for b in bills) if _matches(r, q.strip().lower()[:100])]
+            total, rows = len(rows), rows[start:start + size]
+        else:  # only the shown page is built: a long list stays quick
+            total, rows = len(bills), [_row(s, b) for b in bills[start:start + size]]
+    return {"bills": rows, "total": total, "page": page, "page_size": size, "counts": counts}
 
 
 @router.get("/bills/{bill_id}")
@@ -169,7 +182,7 @@ def _picture(file_path: str, sha256: str, page: int, part: str | None,
         raise ActionError(ErrorCode.NOT_FOUND, "The stored file of this bill is missing") \
             from exc
     if page > len(pages):
-        raise ActionError(ErrorCode.NOT_FOUND, f"The bill has {len(pages)} page(s)")
+        raise ActionError(ErrorCode.NOT_FOUND, f"The bill has {len(pages)} page{'' if len(pages) == 1 else 's'}")
     png = pages[page - 1].png
     return png if part is None else bands(png, settings)[PARTS[part]]
 

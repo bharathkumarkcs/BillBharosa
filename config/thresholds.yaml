@@ -1,4 +1,6 @@
-# BRD section 8.4. Keep 75 until the validation split gives the final number (P7).
-pass_mark: 75
-chosen_on: null
-code_version: null
+# BRD section 8.4. Chosen on the tune split only by scripts/choose_pass_mark.py;
+# do not change it after looking at a test split.
+pass_mark: 80
+chosen_on: 2026-12-25
+code_version: 0.1.0+ad37dd4
+# tune split {'cord': 50, 'gst': 190, 'sroie': 50}: V3 accepted 0.378, right 0.9980 (replayed at this mark)

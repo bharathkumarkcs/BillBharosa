@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BillBharosa · GST bills you can trust</title>
+  <meta name="description" content="BillBharosa reads GST bills with Patram 1.5, checks every value with code, and stops a doubtful value before anyone approves the bill.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/landing.css?v=3">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="/" aria-label="BillBharosa home"><img src="/static/brand/logo-full.svg" alt="BillBharosa" width="170" height="38"></a>
+    <nav aria-label="Front page">
+      <a href="#how">How it works</a>
+      <a href="#proof">Results</a>
+      <a href="#labels">Labels</a>
+      <a href="#tested">Tested on</a>
+    </nav>
+    <a class="btn small" href="/app?demo=1">Try it free</a>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="glow g1"></div><div class="glow g2"></div>
+      <div class="hero-text">
+        <p class="pill"><span class="dot"></span>Patram Innovision · Track 3 · Zero silent errors</p>
+        <h1>Every GST bill value,<br><span class="grad">checked before you trust it.</span></h1>
+        <p class="lead">An AI model can misread one digit of a bill and say nothing. BillBharosa reads each bill with
+          <b>Patram 1.5</b> more than once, checks the maths, GSTIN and dates with code, and stops any doubtful value
+          before it reaches Tally.</p>
+        <div class="cta">
+          <a class="btn" href="/app?demo=1">Try BillBharosa <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="/results">See the test results</a>
+        </div>
+        <p class="note">No login. Five sample bills load for you.</p>
+      </div>
+
+      <div class="hero-art">
+        <div class="frame shot">
+          <img src="/static/brand/hero.webp" width="1600" height="1200" alt="BillBharosa checking a GST invoice: every field verified, wrong values held for review" fetchpriority="high">
+        </div>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="stats" aria-label="Headline numbers">
+      <div><b>{{ numbers.fresh_wrong }}</b><span>wrong values accepted on {{ numbers.fresh_bills }} fresh GST bills</span></div>
+      <div><b>{{ numbers.test_precision }}</b><span>of accepted values are right ({{ numbers.value_count }} values)</span></div>
+      <div><b>{{ numbers.test_catch }}</b><span>of Patram’s misreads caught before approval</span></div>
+      <div><b>{{ numbers.fresh_accepted }}</b><span>of values need no person at all</span></div>
+    </section>
+
+    <!-- How it works -->
+    <section class="block" id="how">
+      <p class="kicker">How it works</p>
+      <h2>Four steps between a photo and a payment</h2>
+      <div class="step-rows">
+        <article class="step-row">
+          <img src="/static/brand/step-read.webp" width="1000" height="750" loading="lazy" alt="Two Patram reads of the same bill compared field by field">
+          <div><span class="num">1</span><h3>Read twice</h3><p>Patram reads the bill as JSON and again as a text copy of the page. The two reads must agree, value by value.</p></div>
+        </article>
+        <article class="step-row">
+          <img src="/static/brand/step-zoom.webp" width="1000" height="750" loading="lazy" alt="A zoomed re-read of the bill total finding a difference">
+          <div><span class="num">2</span><h3>Zoom on doubt</h3><p>Weak values get a third read on a zoomed crop of the header, the items or the totals. A mismatch goes to a person.</p></div>
+        </article>
+        <article class="step-row">
+          <img src="/static/brand/step-prove.webp" width="1000" height="750" loading="lazy" alt="Rule checks: total, GSTIN checksum, tax logic, dates and item sums">
+          <div><span class="num">3</span><h3>Prove with code</h3><p>Totals must add up, the GSTIN checksum must pass, the tax must match the state, and the dates must be real.</p></div>
+        </article>
+        <article class="step-row">
+          <img src="/static/brand/step-label.webp" width="1000" height="750" loading="lazy" alt="A table where every value has a status label">
+          <div><span class="num">4</span><h3>Label every value</h3><p>Accept, Review, Not on bill or Can’t read. Only proven values go through on their own.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Proof chart -->
+    <section class="block split" id="proof">
+      <div>
+        <p class="kicker">The journey</p>
+        <h2>From 2,704 silent errors to 41</h2>
+        <p class="sub">Silent errors are wrong values that would have been accepted without anyone noticing.
+          We built five versions and measured each one on the same {{ numbers.bills }} test bills, all read by the real Patram 1.5 model.</p>
+        <p class="sub">On {{ numbers.fresh_bills }} fresh GST bills, never seen while building and scored once with frozen rules,
+          the final version accepted <b>{{ numbers.fresh_wrong }}</b> values wrongly.</p>
+        <a class="btn ghost" href="/results">Open the full tables</a>
+      </div>
+      <div class="chart" role="img" aria-label="Silent errors per version: {% for b in bars %}{{ b.key }} {{ b.n }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for b in bars %}
+        <div class="bar-row{% if loop.last %} final{% endif %}">
+          <span class="bar-key">{{ b.key }}<small>{{ b.name }}</small></span>
+          <span class="bar-track"><span class="bar" style="--w: {{ '%.3f' | format(b.share) }}"></span></span>
+          <span class="bar-n">{{ '{:,}'.format(b.n) }}</span>
+        </div>
+        {% endfor %}
+        <p class="chart-note">Silent errors on 39,443 test values · fewer is better</p>
+      </div>
+    </section>
+
+    <!-- Labels -->
+    <section class="block" id="labels">
+      <p class="kicker">Clear answers</p>
+      <h2>Every value gets one of four labels</h2>
+      <div class="labels">
+        <div class="lab green"><span>✓</span><h3>Accept</h3><p>Two reads agree and code proves it. Goes straight to the export.</p></div>
+        <div class="lab amber"><span>◉</span><h3>Review</h3><p>Something doesn’t add up. A person sees the reason and the readings that disagree.</p></div>
+        <div class="lab purple"><span>∅</span><h3>Not on bill</h3><p>The value is truly missing from the page, so nothing is made up.</p></div>
+        <div class="lab grey"><span>?</span><h3>Can’t read</h3><p>The page is too damaged. BillBharosa says so instead of guessing.</p></div>
+      </div>
+    </section>
+
+    <!-- Tested on -->
+    <section class="block" id="tested">
+      <p class="kicker">Tested hard</p>
+      <h2>Bad photos, other scripts, and bills that lie</h2>
+      <div class="chips">
+        <span>GST invoices · 197 bills</span><span>Indian-language bills</span><span>Blur</span><span>Tilt</span>
+        <span>Folds</span><span>Low light</span><span>Photocopies</span><span>Thermal receipts</span><span>Handwritten bills</span>
+        <span>SROIE receipts</span><span>CORD receipts</span><span>InvoiceBenchmark</span><span>Hidden instructions in the bill</span>
+        <span>Wrong totals</span><span>Not-a-bill pages</span>
+      </div>
+      <div class="facts">
+        <div><b>0 of 24</b><span>hidden instructions obeyed</span></div>
+        <div><b>22 of 27</b><span>wrong bill totals caught</span></div>
+        <div><b>9 of 10</b><span>pages that are not bills flagged</span></div>
+      </div>
+    </section>
+
+    <!-- Final call -->
+    <section class="final-cta">
+      <h2>See it check a bill</h2>
+      <p>Open the workspace, load the sample bills, and look at every value with its label and reason.</p>
+      <a class="btn" href="/app?demo=1">Try BillBharosa <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer>
+    <img class="foot-logo" src="/static/brand/logo-full.svg" alt="BillBharosa" width="130" height="29">
+    <span>BillBharosa · built on Patram 1.5 7B by BharatGen · by Bharath Kumar KCS</span>
+    <span>Sample bills are made up. Numbers come from real Patram answers.</span>
+  </footer>
+</body>
+</html>

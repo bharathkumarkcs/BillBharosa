@@ -1,0 +1,42 @@
+bill,dataset,field,predicted,truth,image
+syn_0_00492,gst,buyer.state_code,32,,failures/00041_gst_syn_0_00492.png
+syn_0_01032,gst,buyer.state_code,32,,failures/00095_gst_syn_0_01032.png
+syn_0_01406,gst,line_items[].description #3,Laptop 14 inch 15,Laptop 14 inch i5,failures/00133_gst_syn_0_01406.png
+syn_0_01805,gst,line_items[].description #1,Laptop 14 inch 15,Laptop 14 inch i5,failures/00173_gst_syn_0_01805.png
+reg_008,regional,line_items[].cgst_amount #7,402.40,,failures/00229_regional_reg_008.png
+reg_008,regional,line_items[].cgst_amount #8,505.40,,failures/00229_regional_reg_008.png
+reg_026,regional,line_items[].description #3,ऑफिस मेज,ऑफिस मेज़,failures/00247_regional_reg_026.png
+INV-2026-0034,invoicebench,totals.taxable_value,434010.12,361675.10,failures/00272_invoicebench_INV_2026_0034.png
+INV-2026-0083,invoicebench,totals.taxable_value,179169.84,149308.20,failures/00290_invoicebench_INV_2026_0083.png
+X51005268408,sroie,totals.grand_total,169.78,169.80,failures/00335_sroie_X51005268408.png
+X51005361906,sroie,supplier.name,TEO HENG STATIONERY & BOOKS,TED HENG STATIONERY & BOOKS,failures/00340_sroie_X51005361906.png
+X51005806696,sroie,totals.grand_total,7.65,7.20,failures/00459_sroie_X51005806696.png
+X51006332641,sroie,supplier.name,YONG GEN ENTERPRISE,YONG CEN ENTERPRISE,failures/00481_sroie_X51006332641.png
+X51006387660,sroie,supplier.name,TANJONGHAS BOOKCENTRE (PJ) SDN BHD,TANJONGMAS BOOKCENTRE (PJ) SDN BHD,failures/00493_sroie_X51006387660.png
+X51006388089,sroie,supplier.name,YONG GEN ENTERPRISE,YONG CEN ENTERPRISE,failures/00500_sroie_X51006388089.png
+X51006414532,sroie,supplier.name,The GeoVenture (Freedom Optimum Sdn Bhd),FREEDOM OPTIMUM SDN BHD,failures/00512_sroie_X51006414532.png
+X51006414600,sroie,supplier.name,AEON CO. (M) BHD,AEON CO. (M) SDN BHD,failures/00515_sroie_X51006414600.png
+X51006620182,sroie,supplier.name,Win Soon Cafe,PACIFIC ASIAN FOOD DELIGHTS S/B,failures/00588_sroie_X51006620182.png
+X51006647984,sroie,supplier.name,Kechara Oasis,KECHARA VEGETARIAN RESTAURANT S/B,failures/00592_sroie_X51006647984.png
+X51007846358,sroie,supplier.name,OLD TOWN WHITE COFFE,EXQUISITE GARDEN SDN BHD,failures/00657_sroie_X51007846358.png
+X51007846397,sroie,supplier.name,UNIHAKKA INTERNATIONAL SDN BHD,UNIHAKKA INTERANTIONAL SDN BHD,failures/00666_sroie_X51007846397.png
+X51007846400,sroie,supplier.name,NAM SAN SEOUL KOREAN BBQ,KOREAN DINE SDN BHD,failures/00667_sroie_X51007846400.png
+X51008042787,sroie,supplier.name,FISH FARM THAI RESTAURANT,VEG FISH FARM THAI RESTAURANT S/B,failures/00675_sroie_X51008042787.png
+X51008099100,sroie,totals.grand_total,46.89,46.90,failures/00680_sroie_X51008099100.png
+syn_0_00040_tilt,stress,totals.igst,0.04,0,failures/00793_stress_syn_0_00040_tilt.png
+syn_0_00102_blur,stress,line_items[].taxable_value #2,1239.00,1833,failures/00798_stress_syn_0_00102_blur.png
+syn_0_00465_tilt,stress,totals.igst,0.18,0,failures/00835_stress_syn_0_00465_tilt.png
+syn_0_00782_blur,stress,totals.sgst,3920.86,3928.86,failures/00882_stress_syn_0_00782_blur.png
+syn_0_00812_blur,stress,line_items[].taxable_value #3,48796.82,48795.82,failures/00894_stress_syn_0_00812_blur.png
+syn_0_01016_tilt,stress,buyer.address,"217, Ring Road, Jaipur - 302024","217, Ring Road, Jaipur - 325024",failures/00967_stress_syn_0_01016_tilt.png
+syn_0_01046_blur,stress,line_items[].taxable_value #1,30400.00,30469,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01207_tilt,stress,buyer.state_code,24,,failures/01015_stress_syn_0_01207_tilt.png
+syn_0_01207_photocopy,stress,buyer.state_code,24,,failures/01017_stress_syn_0_01207_photocopy.png
+syn_0_01230_tilt,stress,buyer.state_code,09,,failures/01033_stress_syn_0_01230_tilt.png
+syn_0_01230_low_res,stress,buyer.state_code,09,,failures/01037_stress_syn_0_01230_low_res.png
+syn_0_01531_blur,stress,line_items[].quantity #5,4,6,failures/01074_stress_syn_0_01531_blur.png
+syn_0_01801_blur,stress,line_items[].quantity #6,4,6,failures/01104_stress_syn_0_01801_blur.png
+syn_0_01801_blur,stress,line_items[].taxable_value #6,5796.00,8694,failures/01104_stress_syn_0_01801_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #4,332.64,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #6,23.40,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01985_blur,stress,line_items[].taxable_value #3,16290.00,18250,

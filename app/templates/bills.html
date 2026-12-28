@@ -1,70 +1,122 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, state_badge, steps, STATE_LOOK %}
 {% set nav = "bills" %}
 {% block title %}My bills{% endblock %}
+{# Where each state sits on the bill's journey (received, read, checked, settled, approved). #}
+{% set JOURNEY = {"UPLOADED": (0, "Waiting to be read"), "READING": (1, "Reading"), "FAILED": (1, "Could not read"),
+                  "NEEDS_REVIEW": (2, "Needs you"), "SENT_BACK": (2, "Sent back"), "READY": (3, "Ready to approve"),
+                  "APPROVED": (4, "Approved"), "REJECTED": (4, "Rejected")} %}
+{% macro initials(name) -%}{{ ((name or "?").split() | map("first") | join("") | upper)[:2] }}{%- endmacro %}
 {% block main %}
-<section class="upload" id="upload-box">
-  <p><strong>Upload bills</strong>: drag them here or
-    <label class="link">choose files<input type="file" id="upload-input" multiple
-      accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden></label>.
-    Up to 20 files, JPG, PNG or PDF, 10 MB each, 5 pages per PDF.</p>
-  <ul id="upload-refused" class="refused"></ul>
-</section>
+<div class="page-head compact">
+  <div>
+    <h1>My bills</h1>
+    <p class="muted">{{ counts.values() | sum }} bill{{ "" if counts.values() | sum == 1 else "s" }} ·
+      {{ counts.get("NEEDS_REVIEW", 0) }} need you · {{ ready | length }} ready to approve</p>
+  </div>
+  <div class="row">
+    <label class="button">{{ icon("upload") }}Upload bills<input type="file" id="upload-input" class="sr" multiple
+      accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>
+    <button type="button" class="go" id="approve-ready"
+            data-ids="{{ ready | map(attribute='bill_id') | join(',') }}"
+            data-total="{{ ready | map(attribute='grand_total') | reject('none') | join(',') }}"
+            {% if not ready %}disabled{% endif %}>{{ icon("double") }}Approve all ready bills ({{ ready | length }})</button>
+  </div>
+</div>
 
-<section class="counters">
-  {% for key, title in counters %}
-  <a class="counter {% if state == key %}active{% endif %}"
-     href="{% if state == key %}/{% else %}/?state={{ key }}{% endif %}">
-    <span class="count">{{ counts.get(key, 0) + (counts.get("UPLOADED", 0) if key == "READING" else 0) }}</span>
-    <span>{{ title }}</span>
-  </a>
-  {% endfor %}
-</section>
+<section class="card list-card" id="upload-box" aria-label="Bills. Drop files here to upload.">
+  <div class="upload-busy" id="upload-busy" hidden><span id="upload-words" role="status"></span><div class="busy-bar"></div></div>
+  <ul id="upload-refused" class="refused" aria-live="polite" aria-label="Files that were refused"></ul>
 
-<section class="toolbar">
-  <form method="get" action="/" class="search">
-    {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
-    <input type="search" name="q" value="{{ q }}" placeholder="Search file, supplier or bill number">
-  </form>
-  <button type="button" class="primary" id="approve-ready"
-          data-ids="{{ ready | map(attribute='bill_id') | join(',') }}"
-          data-total="{{ ready | map(attribute='grand_total') | reject('none') | join(',') }}"
-          {% if not ready %}disabled{% endif %}>Approve all ready bills ({{ ready | length }})</button>
-</section>
+  <div class="filter-bar">
+    <form method="get" action="/app" class="list-search" role="search">
+      {{ icon("search") }}<input type="search" name="q" value="{{ q }}" placeholder="Search file, supplier or bill number" aria-label="Search bills">
+      {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+    </form>
+    <nav class="segments" aria-label="Bills by state">
+      <a href="/app{{ '?q=' ~ (q | urlencode) if q }}" {% if not state %}aria-current="true"{% endif %}>All <b>{{ counts.values() | sum }}</b></a>
+      {% for key, title in counters %}
+      {% set n = counts.get(key, 0) + (counts.get("UPLOADED", 0) if key == "READING" else 0) %}
+      <a href="/app?state={{ key }}" class="tone-{{ STATE_LOOK[key][1] }}" {% if state == key %}aria-current="true"{% endif %}>{{ title }} <b>{{ n }}</b></a>
+      {% endfor %}
+      {% if counts.get("FAILED") or state == "FAILED" %}<a href="/app?state=FAILED" class="tone-red" {% if state == "FAILED" %}aria-current="true"{% endif %}>Failed <b>{{ counts.get("FAILED", 0) }}</b></a>{% endif %}
+    </nav>
+    <button type="button" data-download="csv">{{ icon("download") }}Export CSV</button>
+  </div>
 
-{% if empty %}
-<section class="empty">
-  <p>No bills yet. Upload bills or try our sample bills.</p>
-  <button type="button" id="load-samples">Try the sample bills</button>
+  {% if empty %}
+  <div class="empty">
+    <span class="empty-tile">{{ icon("bill") }}</span>
+    <p><strong>No bills yet</strong></p>
+    <p class="muted">No bills yet. Upload bills or try our sample bills.</p>
+    <button type="button" class="go" id="load-samples">Try the sample bills</button>
+  </div>
+  {% elif bills %}
+  <table class="bills" id="bill-list" data-reading="{{ bills | selectattr('state', 'in', ['UPLOADED', 'READING']) | list | length }}">
+    <thead><tr><th class="peek-cell"><span class="sr">Details</span></th><th>Bill</th><th>Supplier</th><th>Journey</th>
+      <th>Bill date</th><th class="num">Total</th><th>Status</th><th>Accepted</th><th><span class="sr">Picture</span></th></tr></thead>
+    {% for b in bills %}
+    {% set j = JOURNEY.get(b.state, (0, b.state)) %}
+    {% set share = ((b.accepted / b.value_count * 100) | round | int) if b.value_count else 0 %}
+    <tbody class="bill-group" data-bill="{{ b.bill_id }}">
+    <tr class="bill-row">
+      <td class="peek-cell"><button type="button" class="peek-toggle ghost" aria-expanded="false" aria-controls="peek-{{ b.bill_id }}"
+          aria-label="Show the details of {{ b.file_name }}">{{ icon("right") }}</button></td>
+      <td><div class="bill-cell"><span class="tile-icon">{{ icon("bill") }}</span>
+        <span><a href="/bills/{{ b.bill_id }}"><b>{{ b.invoice_number or b.bill_id }}</b></a><small>{{ b.file_name }}</small></span></div></td>
+      <td class="supplier"><span class="avatar-chip" aria-hidden="true">{{ initials(b.supplier) }}</span><span>{{ b.supplier or "—" }}</span></td>
+      <td class="journey-cell">
+        <span class="track s{{ j[0] }} {{ b.state | lower }}" aria-hidden="true"><i></i><span class="knob">{{ icon(STATE_LOOK.get(b.state, ("clock",))[0]) }}</span></span>
+        <small>{{ j[1] }}</small>
+        {% if b.state in ["UPLOADED", "READING"] %}<div class="reading-now" data-reading-bill="{{ b.bill_id }}">{{ steps(b.progress) }}<small>{{ b.progress or "waiting" }}</small></div>{% endif %}</td>
+      <td class="when nowrap">{{ b.invoice_date or "—" }}<small>uploaded {{ b.uploaded_at | ist }}</small></td>
+      <td class="num total">{{ shown("totals.grand_total", b.grand_total) }}</td>
+      <td class="status">{{ state_badge(b.state) }}</td>
+      <td class="share-cell">{% if b.state in ["READY", "NEEDS_REVIEW", "APPROVED", "REJECTED", "SENT_BACK"] %}
+        <span class="share"><span class="share-bar" aria-hidden="true"><i style="width: {{ share }}%"></i></span><b>{{ share }}%</b></span>
+        <small class="doubt-cell">{% if b.doubtful %}<span class="doubts">{{ b.doubtful }}</span> to settle{% else %}All settled{% endif %}</small>
+        {% endif %}</td>
+      <td class="view-cell"><button type="button" class="ghost icon-button" data-view-bill="{{ b.bill_id }}" data-name="{{ b.file_name }}"
+          aria-label="View the picture of {{ b.file_name }}" title="View bill">{{ icon("eye") }}</button></td>
+    </tr>
+    <tr class="peek-row" id="peek-{{ b.bill_id }}" hidden><td colspan="9"><div class="peek" aria-live="polite"></div></td></tr>
+    </tbody>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty"><span class="empty-tile">{{ icon("search") }}</span><p>No bills match.</p><a class="button" href="/app">Show all bills</a></div>
+  {% endif %}
+
+  {% if total and not empty %}
+  {% set base = "?" ~ ({"state": state, "q": q, "size": size or ""} | dictsort | selectattr(1) | list | urlencode) ~ ("&" if state or q or size else "") %}
+  <nav class="pager" aria-label="Pages of the list">
+    <span class="pager-info">Showing <b>{{ first }}–{{ last }}</b> of <b>{{ total }}</b> bills · Page {{ page }} of {{ pages }}</span>
+    <div class="pages">
+      {% if page > 1 %}<a class="button" href="{{ base }}page={{ page - 1 }}" aria-label="Previous page">{{ icon("left") }}</a>{% endif %}
+      {% for n in page_links %}
+        {% if n is none %}<span class="gap" aria-hidden="true">…</span>
+        {% elif n == page %}<span class="button current" aria-current="page">{{ n }}</span>
+        {% else %}<a class="button" href="{{ base }}page={{ n }}">{{ n }}</a>{% endif %}
+      {% endfor %}
+      {% if page < pages %}<a class="button" href="{{ base }}page={{ page + 1 }}" aria-label="Next page">{{ icon("right") }}</a>{% endif %}
+    </div>
+    <form method="get" action="/app" class="page-size">
+      {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label>Rows <select name="size" id="page-size">{% for n in sizes %}<option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+      <noscript><button type="submit">Show</button></noscript>
+    </form>
+  </nav>
+  {% endif %}
 </section>
-{% else %}
-<table class="bills" id="bill-list" data-reading="{{ bills | selectattr('state', 'in', ['UPLOADED', 'READING']) | list | length }}">
-  <thead><tr><th></th><th>File</th><th>Supplier</th><th>Bill number</th><th>Date</th>
-    <th class="num">Total</th><th>State</th><th class="num">Doubtful</th><th>Uploaded</th></tr></thead>
-  <tbody>
-  {% for b in bills %}
-  <tr>
-    <td><img class="thumb" src="/api/bills/{{ b.bill_id }}/image" alt="" loading="lazy"></td>
-    <td><a href="/bills/{{ b.bill_id }}">{{ b.file_name }}</a></td>
-    <td>{{ b.supplier or "" }}</td>
-    <td>{{ b.invoice_number or "" }}</td>
-    <td>{{ b.invoice_date or "" }}</td>
-    <td class="num">{{ shown("totals.grand_total", b.grand_total) }}</td>
-    <td><span class="state {{ b.state | lower }}">{{ b.state | replace("_", " ") | title }}</span>
-      {% if b.state in ["UPLOADED", "READING"] %}<small>{{ b.progress or "waiting" }}</small>{% endif %}</td>
-    <td class="num">{{ b.doubtful if b.state in ["READY", "NEEDS_REVIEW"] else "" }}</td>
-    <td>{{ b.uploaded_at | ist }}</td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% if not bills %}<p class="muted">No bills match.</p>{% endif %}
-{% if pages > 1 %}
-<nav class="pager">
-  {% set base = "?" ~ ({"state": state, "q": q} | dictsort | selectattr(1) | list | urlencode) ~ ("&" if state or q else "") %}
-  {% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}">Previous</a>{% endif %}
-  <span>Page {{ page }} of {{ pages }} · {{ total }} bills</span>
-  {% if page < pages %}<a href="{{ base }}page={{ page + 1 }}">Next</a>{% endif %}
-</nav>
-{% endif %}
-{% endif %}
+<p class="sr" role="status" id="reading-news"></p>
+
+<dialog id="approve-dialog" aria-labelledby="approve-title">
+  <div class="stack">
+    <h2 id="approve-title">Approve all ready bills?</h2>
+    <p id="approve-words"></p>
+    <div class="dialog-actions"><button type="button" data-close>Cancel</button>
+      <button type="button" class="primary" id="approve-yes">Approve</button></div>
+  </div>
+</dialog>
 {% endblock %}

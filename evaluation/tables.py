@@ -6,12 +6,14 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
+from core.schema import Label
 from evaluation.measures import (
     BillRow,
     ValueRow,
     accepted_range,
     accuracy_range,
     bill_measures,
+    comparable,
     flag_measures,
     value_measures,
 )
@@ -95,7 +97,8 @@ def by_group(rows: Sequence[ValueRow], dataset: str, key: str) -> list[Row]:
     return out
 
 
-def by_field(rows: Sequence[ValueRow], versions: Sequence[str] = ("V0", "V3")) -> list[Row]:
+def by_field(rows: Sequence[ValueRow], versions: Sequence[str] = ("V0", "V3", "V4")
+             ) -> list[Row]:
     """Table 4: all sets by field, so weak fields are visible."""
     part = [r for r in rows if r.version in versions]
     return [{"field": f, "version": v, **_short(g)}
@@ -163,13 +166,20 @@ def _of(share: float | None, total: int) -> str:
     return "-" if share is None else f"{round(share * total)} of {total}"
 
 
-def goals(rows: Sequence[ValueRow], bills: Sequence[BillRow]) -> list[Row]:
-    """BRD 13.5. These are goals, not results; a missed goal is shown as missed."""
-    v3 = [r for r in rows if r.version == "V3"]
+def goals(rows: Sequence[ValueRow], bills: Sequence[BillRow],
+          versions: Sequence[str] = ("V3", "V4")) -> list[Row]:
+    """BRD 13.5 for each system version. Goals, not results; a miss is shown as missed."""
+    present = {r.version for r in rows}
+    return [{"version": v, **g} for v in versions if v in present
+            for g in _goals_of(rows, bills, v)]
+
+
+def _goals_of(rows: Sequence[ValueRow], bills: Sequence[BillRow], version: str) -> list[Row]:
+    v3 = [r for r in rows if r.version == version]
     gst = [r for r in v3 if r.dataset == "gst"]
     clean = [r for r in gst if r.group.get("level") in ("clean", "scan")]
     photo = [r for r in gst if r.group.get("level") == "photo"]
-    b3 = bill_measures([b for b in bills if b.version == "V3"])
+    b3 = bill_measures([b for b in bills if b.version == version])
     out = [
         _goal("Accuracy of accepted values, GST test", value_measures(gst, 0)["accuracy_accepted"],
               0.995, gst),
@@ -186,7 +196,7 @@ def goals(rows: Sequence[ValueRow], bills: Sequence[BillRow]) -> list[Row]:
     out.append({"goal": "InvoiceBenchmark wrong totals flagged", "target": "90.0%",
                 "value": pct(caught),
                 "met": "no data" if caught is None else ("yes" if caught >= 0.90 else "NO")})
-    out.append(_fewer_silent(rows))
+    out.append(_fewer_silent(rows, version))
     return out
 
 
@@ -195,18 +205,89 @@ def _goal(name: str, value: float | None, target: float, part: Sequence[ValueRow
     return {"goal": name, "target": pct(target), "value": pct(value), "met": met}
 
 
-def _fewer_silent(rows: Sequence[ValueRow]) -> Row:
-    """Met only when V3 has strictly fewer silent errors than V0 on every set (BRD 13.5)."""
+def _fewer_silent(rows: Sequence[ValueRow], version: str = "V3") -> Row:
+    """Met only when the version has strictly fewer silent errors than V0 on every set."""
     silent = _by([r for r in rows if r.silent_error], lambda r: (r.dataset, r.version))
-    datasets = sorted({r.dataset for r in rows if r.version in ("V0", "V3")})
+    datasets = sorted({r.dataset for r in rows if r.version in ("V0", version)})
     count = lambda d, v: len(silent.get((d, v), []))  # noqa: E731
-    worse = [d for d in datasets if count(d, "V3") > count(d, "V0")]
-    equal = [f"{d} ({count(d, 'V3')})" for d in datasets if count(d, "V3") == count(d, "V0")]
+    worse = [d for d in datasets if count(d, version) > count(d, "V0")]
+    equal = [f"{d} ({count(d, version)})" for d in datasets
+             if count(d, version) == count(d, "V0")]
     parts = ([f"worse on: {', '.join(worse)}"] if worse else []) + \
         ([f"equal on: {', '.join(equal)}"] if equal else [])
     met = "no data" if not datasets else ("NO" if parts else "yes")
     return {"goal": "Fewer silent errors than Patram alone, every set", "target": "every set",
             "value": "; ".join(parts) or "fewer on all sets", "met": met}
+
+
+CORE_FIELDS = frozenset({
+    "invoice_number", "invoice_date", "supplier.gstin", "buyer.gstin", "place_of_supply",
+    "totals.taxable_value", "totals.cgst", "totals.sgst", "totals.igst", "totals.grand_total"})
+COUNTING_RULES = {
+    # ours (BRD 13): NOT_ON_BILL is not an accepted answer
+    "ours": (lambda r: True, lambda r: r.label is Label.ACCEPT),
+    # a "not printed" answer that is right counts as accepted (null accepted)
+    "null_counts": (lambda r: True, lambda r: r.label in (Label.ACCEPT, Label.NOT_ON_BILL)),
+    # only values printed on the bill are scored
+    "printed_only": (lambda r: comparable(r.field, r.truth) is not None,
+                     lambda r: r.label is Label.ACCEPT),
+}
+
+
+def counting_rules(rows: Sequence[ValueRow], versions: Sequence[str] = ("V0", "V3", "V4")
+                   ) -> list[Row]:
+    """Extra view, not a BRD table: the same answers counted three common ways."""
+    out = []
+    for scope, keep in (("all fields", lambda r: True),
+                        ("10 core fields", lambda r: r.field in CORE_FIELDS)):
+        for dataset in ("gst", "all"):
+            for version in versions:
+                part = [r for r in rows if r.version == version and keep(r)
+                        and (dataset == "all" or r.dataset == dataset)]
+                if not part:
+                    continue
+                row: Row = {"scope": scope, "dataset": dataset, "version": version}
+                for name, (scored, counted) in COUNTING_RULES.items():
+                    pool = [r for r in part if scored(r)]
+                    acc = [r for r in pool if counted(r)]
+                    wrong = sum(not r.right for r in acc)
+                    row[f"{name}_accepted"] = pct(len(acc) / len(pool) if pool else None)
+                    row[f"{name}_right"] = pct(1 - wrong / len(acc) if acc else None)
+                out.append(row)
+    return out
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
+    """95% Wilson range of a share k / n."""
+    if n == 0:
+        return None
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def page_table(rows: Sequence[ValueRow]) -> list[Row]:
+    """Pages with at least one wrong accepted value, with a 95% range (a page-level view),
+    next to wrong values of all accepted ones."""
+    out = []
+    groups = _by(rows, lambda r: (r.dataset, r.version))
+    for dataset in [*sorted({r.dataset for r in rows}), "all"]:
+        for version in VERSIONS:
+            part = [r for r in rows if r.version == version] if dataset == "all" \
+                else groups.get((dataset, version), [])
+            if not part:
+                continue
+            pages = {(r.dataset, r.bill_id) for r in part}
+            bad = {(r.dataset, r.bill_id) for r in part if r.silent_error}
+            acc = sum(r.accepted for r in part)
+            wrong = sum(r.silent_error for r in part)
+            out.append({"dataset": dataset, "version": version,
+                        "wrong_of_accepted": f"{wrong} of {acc}",
+                        "pages_with_wrong_accept": f"{len(bad)} of {len(pages)}",
+                        "share": pct(len(bad) / len(pages)),
+                        "range_95": span(wilson(len(bad), len(pages)))})
+    return out
 
 
 def build(rows: Sequence[ValueRow], bills: Sequence[BillRow], ranges: bool = True
@@ -218,10 +299,13 @@ def build(rows: Sequence[ValueRow], bills: Sequence[BillRow], ranges: bool = Tru
         "3_stress_by_damage": by_group(rows, "stress", "damage"),
         "4_by_field": by_field(rows),
         "5_silent_errors_v3": silent_errors(rows),
+        "5_silent_errors_v4": silent_errors(rows, "V4"),
         "6_bills": bill_table(rows, bills),
         "7_goals": goals(rows, bills),
         "8_precision_recall": precision_recall_table(rows),
         "9_flags": flag_table(bills),
+        "10_counting_rules": counting_rules(rows),
+        "11_pages": page_table(rows),
     }
 
 

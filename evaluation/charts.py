@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from evaluation.versions import VERSION_NAMES  # noqa: E402
 
-COLOURS = {"V0": "#8c8c8c", "V1": "#4c78a8", "V2": "#f58518", "V3": "#2a9d4b"}
+COLOURS = {"V0": "#8c8c8c", "V1": "#4c78a8", "V2": "#f58518", "V3": "#2a9d4b", "V4": "#7b3fa0"}
 
 
 def tradeoff_chart(lines: Mapping[str, Sequence[Mapping]], path: Path, title: str,

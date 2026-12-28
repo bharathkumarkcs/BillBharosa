@@ -22,6 +22,8 @@ exports/
 datasets/
 results/*
 !results/final/
+!results/final_v4b/
+!results/fresh_gst/
 *.sqlite
 *.db
 
@@ -32,8 +34,12 @@ Thumbs.db
 .DS_Store
 
 # Kaggle run output (loaded into cache/ by scripts/load_kaggle_out.py)
-patram_out.zip
+patram_out*.zip
 
 # crash dumps from Git Bash / node on Windows
 *.stackdump
 kaggle/dataset/
+kaggle/eval/
+kaggle/missing_*.json
+release/
+kaggle/eval_*/

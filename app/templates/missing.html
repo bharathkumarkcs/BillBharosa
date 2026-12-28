@@ -1,5 +1,11 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon %}
 {% block title %}Not found{% endblock %}
 {% block main %}
-<section class="empty"><p>There is no bill {{ what }}.</p><p><a href="/">Back to My bills</a></p></section>
+<section class="empty card">
+  {{ icon("search") }}
+  <h1>{{ heading or "Bill not found" }}</h1>
+  <p class="muted">{% if text %}{{ text }}{% else %}There is no bill {{ what }}.{% endif %}</p>
+  <a class="button primary" href="/app">Back to My bills</a>
+</section>
 {% endblock %}

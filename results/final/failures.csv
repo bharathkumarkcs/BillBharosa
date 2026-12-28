@@ -1,0 +1,100 @@
+bill,dataset,field,predicted,truth,image
+syn_0_00147,gst,line_items[].cgst_amount #3,0.00,,failures/00015_gst_syn_0_00147.png
+syn_0_00333,gst,supplier.name,SHREE SOLUTIONS,Shree Solutions,failures/00027_gst_syn_0_00333.png
+syn_0_00524,gst,line_items[].cgst_amount #2,0.00,,failures/00042_gst_syn_0_00524.png
+syn_0_00630,gst,line_items[].cgst_amount #4,0.00,,failures/00055_gst_syn_0_00630.png
+syn_0_01046,gst,line_items[].cgst_amount #7,0.00,,failures/00096_gst_syn_0_01046.png
+syn_0_01961,gst,line_items[].cgst_amount #2,0.00,,failures/00194_gst_syn_0_01961.png
+syn_0_01963,gst,line_items[].sgst_amount #1,2763.00,,failures/00195_gst_syn_0_01963.png
+reg_002,regional,line_items[].cgst_amount #3,0.00,,failures/00223_regional_reg_002.png
+reg_007,regional,line_items[].cgst_amount #5,0.00,,failures/00228_regional_reg_007.png
+reg_008,regional,line_items[].cgst_amount #1,0.00,,failures/00229_regional_reg_008.png
+reg_008,regional,line_items[].sgst_amount #1,0.00,,failures/00229_regional_reg_008.png
+reg_008,regional,line_items[].cgst_amount #5,108.72,,failures/00229_regional_reg_008.png
+reg_008,regional,line_items[].cgst_amount #7,402.40,,failures/00229_regional_reg_008.png
+reg_008,regional,line_items[].cgst_amount #8,505.40,,failures/00229_regional_reg_008.png
+reg_039,regional,line_items[].cgst_amount #5,0.00,,failures/00260_regional_reg_039.png
+INV-2026-0015,invoicebench,totals.taxable_value,"159.928,60",133275.50,failures/00263_invoicebench_INV_2026_0015.png
+INV-2026-0034,invoicebench,totals.taxable_value,434'010.12,361675.10,failures/00272_invoicebench_INV_2026_0034.png
+INV-2026-0054,invoicebench,totals.taxable_value,216'093.04,180069.20,failures/00282_invoicebench_INV_2026_0054.png
+INV-2026-0083,invoicebench,totals.taxable_value,179'169.84,149308.20,failures/00290_invoicebench_INV_2026_0083.png
+X51005268408,sroie,totals.grand_total,169.78,169.80,failures/00335_sroie_X51005268408.png
+X51005806696,sroie,totals.grand_total,7.65,7.20,failures/00459_sroie_X51005806696.png
+X51008099100,sroie,totals.grand_total,46.89,46.90,failures/00680_sroie_X51008099100.png
+test_26,cord,totals.taxable_value,138.00,Rp 138.000,failures/00712_cord_test_26.png
+test_26,cord,totals.grand_total,138.00,Rp 138.000,failures/00712_cord_test_26.png
+test_32,cord,totals.taxable_value,24.00,24.000,failures/00718_cord_test_32.png
+test_34,cord,totals.taxable_value,85.00,85.000,failures/00720_cord_test_34.png
+test_42,cord,totals.taxable_value,15.00,"15,000",failures/00728_cord_test_42.png
+test_52,cord,totals.taxable_value,40.00,40.000,failures/00738_cord_test_52.png
+test_60,cord,totals.taxable_value,26.25,26.250,failures/00746_cord_test_60.png
+test_60,cord,totals.grand_total,26.25,26.250,failures/00746_cord_test_60.png
+test_80,cord,totals.taxable_value,25.00,25.000,failures/00766_cord_test_80.png
+test_83,cord,totals.taxable_value,20.91,"20,909",failures/00769_cord_test_83.png
+test_83,cord,totals.grand_total,23.00,"23,000",failures/00769_cord_test_83.png
+test_84,cord,totals.taxable_value,36.00,Rp 36.000,failures/00770_cord_test_84.png
+syn_0_00040_tilt,stress,totals.igst,0.04,0,failures/00793_stress_syn_0_00040_tilt.png
+syn_0_00102_blur,stress,line_items[].rate #2,413,611,failures/00798_stress_syn_0_00102_blur.png
+syn_0_00102_blur,stress,line_items[].taxable_value #2,1239.00,1833,failures/00798_stress_syn_0_00102_blur.png
+syn_0_00160_blur,stress,line_items[].cgst_amount #2,52.38,,failures/00804_stress_syn_0_00160_blur.png
+syn_0_00160_blur,stress,line_items[].cgst_amount #4,52.00,,failures/00804_stress_syn_0_00160_blur.png
+syn_0_00160_blur,stress,line_items[].cgst_amount #5,2422.50,,failures/00804_stress_syn_0_00160_blur.png
+syn_0_00160_blur,stress,line_items[].cgst_amount #6,7.25,,failures/00804_stress_syn_0_00160_blur.png
+syn_0_00465_tilt,stress,totals.igst,0.18,0,failures/00835_stress_syn_0_00465_tilt.png
+syn_0_00782_blur,stress,totals.sgst,3920.86,3928.86,failures/00882_stress_syn_0_00782_blur.png
+syn_0_00812_blur,stress,line_items[].rate #3,48796.82,48795.82,failures/00894_stress_syn_0_00812_blur.png
+syn_0_00812_blur,stress,line_items[].taxable_value #3,48796.82,48795.82,failures/00894_stress_syn_0_00812_blur.png
+syn_0_00824_blur,stress,line_items[].rate #1,600,660,failures/00900_stress_syn_0_00824_blur.png
+syn_0_00824_blur,stress,line_items[].cgst_amount #4,46.96,46.98,failures/00900_stress_syn_0_00824_blur.png
+syn_0_00824_blur,stress,line_items[].sgst_amount #4,46.96,46.98,failures/00900_stress_syn_0_00824_blur.png
+syn_0_00920_blur,stress,line_items[].taxable_value #2,48040.55,48190.55,failures/00930_stress_syn_0_00920_blur.png
+syn_0_00941_blur,stress,line_items[].quantity #2,4,6,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].taxable_value #2,1032.00,1554,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].taxable_value #3,9600.00,14600,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].taxable_value #5,2782.00,2783,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].taxable_value #6,35556.00,30556,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].rate #7,298,399,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00941_blur,stress,line_items[].taxable_value #7,1490.00,1995,failures/00948_stress_syn_0_00941_blur.png
+syn_0_00955_blur,stress,line_items[].cgst_amount #3,893.14,893.16,failures/00954_stress_syn_0_00955_blur.png
+syn_0_00955_blur,stress,line_items[].sgst_amount #3,893.14,893.16,failures/00954_stress_syn_0_00955_blur.png
+syn_0_01016_blur,stress,line_items[].taxable_value #1,3758.00,3786,failures/00966_stress_syn_0_01016_blur.png
+syn_0_01016_blur,stress,line_items[].taxable_value #2,1750.00,17800,failures/00966_stress_syn_0_01016_blur.png
+syn_0_01046_blur,stress,line_items[].rate #1,30400,30469,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].taxable_value #1,30400.00,30469,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].taxable_value #5,56.20,56.26,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].taxable_value #6,10400.00,10450,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].cgst_amount #7,0.00,,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].sgst_amount #7,0.00,,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_blur,stress,line_items[].total #8,517.86,,failures/00972_stress_syn_0_01046_blur.png
+syn_0_01046_tilt,stress,line_items[].cgst_amount #7,0.00,,failures/00973_stress_syn_0_01046_tilt.png
+syn_0_01046_dark,stress,line_items[].cgst_amount #7,0.00,,failures/00974_stress_syn_0_01046_dark.png
+syn_0_01046_photocopy,stress,line_items[].cgst_amount #7,0.00,,failures/00975_stress_syn_0_01046_photocopy.png
+syn_0_01046_fold,stress,line_items[].cgst_amount #7,0.00,,failures/00976_stress_syn_0_01046_fold.png
+syn_0_01046_low_res,stress,line_items[].cgst_amount #7,0.00,,failures/00977_stress_syn_0_01046_low_res.png
+syn_0_01204_blur,stress,line_items[].rate #1,477.82,477.52,failures/01008_stress_syn_0_01204_blur.png
+syn_0_01204_blur,stress,line_items[].taxable_value #1,477.82,477.52,failures/01008_stress_syn_0_01204_blur.png
+syn_0_01526_blur,stress,line_items[].rate #2,4485,6485,failures/01068_stress_syn_0_01526_blur.png
+syn_0_01526_blur,stress,line_items[].taxable_value #2,13455.00,19455,failures/01068_stress_syn_0_01526_blur.png
+syn_0_01526_blur,stress,line_items[].rate #3,30324,33324,failures/01068_stress_syn_0_01526_blur.png
+syn_0_01526_blur,stress,line_items[].taxable_value #3,30324.00,33324,failures/01068_stress_syn_0_01526_blur.png
+syn_0_01531_blur,stress,line_items[].taxable_value #2,1401.02,1597.02,failures/01074_stress_syn_0_01531_blur.png
+syn_0_01531_blur,stress,line_items[].quantity #5,4,6,failures/01074_stress_syn_0_01531_blur.png
+syn_0_01531_blur,stress,line_items[].taxable_value #5,537.64,806.46,failures/01074_stress_syn_0_01531_blur.png
+syn_0_01531_low_res,stress,line_items[].cgst_amount #1,0.00,,failures/01079_stress_syn_0_01531_low_res.png
+syn_0_01531_low_res,stress,line_items[].sgst_amount #1,0.00,,failures/01079_stress_syn_0_01531_low_res.png
+syn_0_01673_blur,stress,line_items[].taxable_value #1,4314.00,4514,failures/01086_stress_syn_0_01673_blur.png
+syn_0_01766_blur,stress,totals.round_off,-0.04,-0.06,failures/01098_stress_syn_0_01766_blur.png
+syn_0_01801_blur,stress,line_items[].quantity #6,4,6,failures/01104_stress_syn_0_01801_blur.png
+syn_0_01801_blur,stress,line_items[].taxable_value #6,5796.00,8694,failures/01104_stress_syn_0_01801_blur.png
+syn_0_01801_blur,stress,line_items[].total #7,119.84,,failures/01104_stress_syn_0_01801_blur.png
+syn_0_01893_blur,stress,line_items[].rate #3,2146.91,2146.51,failures/01110_stress_syn_0_01893_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #1,3822.89,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #2,1508.40,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #3,175.68,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #4,332.64,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #5,746.40,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].cgst_amount #6,23.40,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01953_blur,stress,line_items[].total #6,23.40,,failures/01116_stress_syn_0_01953_blur.png
+syn_0_01985_blur,stress,totals.grand_total,47873.00,67873,failures/01122_stress_syn_0_01985_blur.png
+syn_0_01985_blur,stress,line_items[].rate #3,1629,1825,failures/01122_stress_syn_0_01985_blur.png
+syn_0_01985_blur,stress,line_items[].taxable_value #3,16290.00,18250,failures/01122_stress_syn_0_01985_blur.png

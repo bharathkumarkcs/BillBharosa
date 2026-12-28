@@ -1,0 +1,12 @@
+{# Small parts used on more than one page. All text goes through autoescape. #}
+{% set READ_STEPS = ["waiting", "read 1", "read 2", "zoom read", "checking"] %}
+{% set STATE_LOOK = {"READING": ("spin", "blue"), "READY": ("check", "green"), "NEEDS_REVIEW": ("eye", "amber"),
+                     "APPROVED": ("double", "green"), "REJECTED": ("cross", "red"), "SENT_BACK": ("back", "purple"),
+                     "FAILED": ("warn", "red")} %}
+{% macro icon(name) -%}<span class="i i-{{ name }}" aria-hidden="true"></span>{%- endmacro %}
+{% macro state_badge(state) -%}<span class="state {{ state | lower }}">{{ state | replace("_", " ") | title }}</span>{%- endmacro %}
+{% macro steps(progress, wide=false) -%}
+{%- set now = progress if progress in READ_STEPS else "waiting" -%}
+<ol class="steps{% if wide %} wide{% endif %}" data-step="{{ READ_STEPS.index(now) }}"{% if not wide %} aria-hidden="true"{% endif %}>
+  {%- for s in READ_STEPS %}<li>{{ s | capitalize }}</li>{% endfor -%}</ol>
+{%- endmacro %}

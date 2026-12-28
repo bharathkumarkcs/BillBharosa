@@ -10,7 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.engine import Engine
 
@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import api, api_misc, pages
 from app.deps import AppContext
+from app.sample_only import SampleOnlyReader
 from app.worker import NO_ANSWER, PATRAM_DOWN, Worker
 from core import config
 from core.intake import FileNotAllowed
@@ -33,6 +34,18 @@ DB_NAME = "billbharosa.db"
 
 def _error(status: int, code: ErrorCode, message: str) -> JSONResponse:
     return JSONResponse({"error": {"code": code.value, "message": message}}, status_code=status)
+
+
+def _wants_page(request: Request) -> bool:
+    """A person typed or followed a page link (not the API): answer with a page, not JSON."""
+    return (request.method == "GET" and not request.url.path.startswith("/api/")
+            and "text/html" in request.headers.get("accept", ""))
+
+
+def _error_page(request: Request, status: int, heading: str, text: str) -> HTMLResponse:
+    return pages.TEMPLATES.TemplateResponse(request, "missing.html",
+                                            {"heading": heading, "text": text},
+                                            status_code=status)
 
 
 def _add_error_handlers(app: FastAPI) -> None:
@@ -54,7 +67,10 @@ def _add_error_handlers(app: FastAPI) -> None:
         return _error(502, ErrorCode.PATRAM_NOT_REACHABLE, NO_ANSWER)
 
     @app.exception_handler(StarletteHTTPException)
-    async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def _http(request: Request, exc: StarletteHTTPException) -> Response:
+        if _wants_page(request) and exc.status_code in (404, 405):
+            return _error_page(request, 404, "Page not found",
+                               "This page does not exist. Go back to My bills.")
         code = ErrorCode.NOT_FOUND if exc.status_code in (404, 405) else \
             ErrorCode.VALUE_NOT_VALID
         return _error(exc.status_code, code, str(exc.detail)[:200])
@@ -65,7 +81,10 @@ def _add_error_handlers(app: FastAPI) -> None:
         return _error(500, ErrorCode.INTERNAL, "Something went wrong. Please try again.")
 
     @app.exception_handler(RequestValidationError)
-    async def _invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def _invalid(request: Request, exc: RequestValidationError) -> Response:
+        if _wants_page(request):
+            return _error_page(request, 400, "That link is not right",
+                               "A number in the address is not valid. Go back to My bills.")
         first = exc.errors()[0] if exc.errors() else {}
         where = ".".join(str(p) for p in first.get("loc", ()) if p != "body")
         return _error(422, ErrorCode.VALUE_NOT_VALID,
@@ -98,7 +117,9 @@ def create_app(*, engine: Engine | None = None, reader: ReaderBackend | None = N
     data_dir.mkdir(parents=True, exist_ok=True)
     engine = engine or make_engine(data_dir / DB_NAME)
     backend = backend or env.reader_backend
-    reader = reader or make_reader(backend)
+    if reader is None:
+        # On its own the app never shows a mock answer for a bill that is not a sample.
+        reader = SampleOnlyReader() if backend == "mock" else make_reader(backend)
     pass_mark = config.load_pass_mark()
     worker = Worker(engine, reader, settings=settings, pass_mark=pass_mark, today=today,
                     manual=manual_worker)

@@ -8,10 +8,12 @@
 
 from __future__ import annotations
 
+import difflib
+
 import json
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from core.rules.safety import split_known_keys
@@ -41,6 +43,9 @@ class ParsedJson:
     data: dict[str, Any]  # only the listed keys (S03)
     dropped: tuple[str, ...]  # key paths that were dropped
     value_probs: Mapping[str, float]  # "totals.grand_total" -> lowest token probability
+    # The same with split Indian-script letters lined up; filled only when value_probs is
+    # empty because of them. Used by V4 only, so V0-V3 stay as frozen (DECISIONS D-099).
+    split_probs: Mapping[str, float] = field(default_factory=dict)
 
     @property
     def min_prob(self) -> float | None:
@@ -115,15 +120,53 @@ def value_spans(text: str, start: int) -> dict[str, tuple[int, int]]:
     return spans
 
 
-def value_probs(text: str, start: int, tokens: Sequence[TokenProb] | None
-                ) -> dict[str, float]:
-    """Lowest token probability inside each value. Empty if the tokens do not spell the text."""
-    if not tokens or "".join(t.token for t in tokens) != text:
-        return {}
-    ends, pos = [], 0
+def _token_spans(text: str, tokens: Sequence[TokenProb]) -> list[tuple[int, int]] | None:
+    """Where each token starts and ends in `text`. A letter of an Indian script is often
+    split over several tokens that each decode to U+FFFD alone; those pieces are lined up
+    with the letters they stand for (DECISIONS D-099), each piece reaching at least the
+    letter it is part of. None if the tokens cannot be lined up."""
+    joined = "".join(t.token for t in tokens)
+    spans, pos = [], 0
+    if joined == text:
+        for t in tokens:
+            spans.append((pos, pos + len(t.token)))
+            pos += len(t.token)
+        return spans
+    if "\ufffd" not in joined:
+        return None
+    matcher = difflib.SequenceMatcher(None, joined, text, autojunk=False)
+    blocks = matcher.get_opcodes()
+    if any(tag != "equal" and "\ufffd" not in joined[i1:i2] for tag, i1, i2, _, _ in blocks):
+        return None  # a real difference, not only split letters
+
+    def to_text(i: int, up: bool) -> int:
+        for _, i1, i2, j1, j2 in blocks:
+            if i1 <= i <= i2:
+                if i2 == i1:
+                    return j1
+                scaled = (i - i1) * (j2 - j1)
+                return j1 + (-(-scaled // (i2 - i1)) if up else scaled // (i2 - i1))
+        return len(text)
+
     for t in tokens:
-        pos += len(t.token)
-        ends.append(pos)
+        end = pos + len(t.token)
+        spans.append((to_text(pos, up=False), to_text(end, up=True)))
+        pos = end
+    return spans
+
+
+def value_probs(text: str, start: int, tokens: Sequence[TokenProb] | None,
+                split_letters: bool = False) -> dict[str, float]:
+    """Lowest token probability inside each value. Empty if the tokens do not spell the text
+    (with `split_letters`, letters split over U+FFFD tokens are lined up first)."""
+    if not tokens:
+        return {}
+    if split_letters or "".join(t.token for t in tokens) == text:
+        token_spans = _token_spans(text, tokens)
+    else:
+        token_spans = None
+    if token_spans is None:
+        return {}
     try:
         spans = value_spans(text, start)
     except (ValueError, RecursionError, IndexError):
@@ -132,11 +175,8 @@ def value_probs(text: str, start: int, tokens: Sequence[TokenProb] | None
     for path, (lo, hi) in spans.items():
         if hi <= lo:
             continue
-        inside, begin = [], 0
-        for token, end in zip(tokens, ends):
-            if end > lo and begin < hi:
-                inside.append(token.prob)
-            begin = end
+        inside = [token.prob for token, (begin, end) in zip(tokens, token_spans)
+                  if end > lo and begin < hi]
         if inside:
             probs[path] = min(inside)
     return probs
@@ -152,7 +192,10 @@ def parse_json_answer(text: str, tokens: Sequence[TokenProb] | None, read: ReadN
     data, dropped = split_known_keys(obj, read)
     probs = value_probs(text, start, tokens)
     kept = {path: p for path, p in probs.items() if _kept(path, data)}
-    return ParsedJson(data=data, dropped=dropped, value_probs=kept)
+    split = {} if kept else {path: p for path, p in
+                             value_probs(text, start, tokens, split_letters=True).items()
+                             if _kept(path, data)}
+    return ParsedJson(data=data, dropped=dropped, value_probs=kept, split_probs=split)
 
 
 def _kept(path: str, data: Mapping[str, Any]) -> bool:
@@ -188,9 +231,11 @@ def path_to_ref(path: str, read: ReadName) -> FieldRef | None:
     return (path, None)
 
 
-def refs_and_probs(parsed: ParsedJson, read: ReadName) -> dict[FieldRef, float]:
+def refs_and_probs(parsed: ParsedJson, read: ReadName, split_letters: bool = False
+                   ) -> dict[FieldRef, float]:
     out: dict[FieldRef, float] = {}
-    for path, prob in parsed.value_probs.items():
+    probs = parsed.value_probs or (parsed.split_probs if split_letters else {})
+    for path, prob in probs.items():
         ref = path_to_ref(path, read)
         if ref is not None:
             out[ref] = prob

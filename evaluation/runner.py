@@ -63,7 +63,10 @@ def _bill_reads(result: PipelineResult) -> ver.BillReads:
     return ver.BillReads(
         result.values, result.decision, result.document_type, result.suspicious_text,
         result.dropped_keys, read1_suspicious=find_suspicious(seen),
-        read1_dropped=tuple(k for r in first for k in r.dropped_keys))
+        read1_dropped=tuple(k for r in first for k in r.dropped_keys),
+        read2_text="\n".join(r.raw_text for r in result.reads if r.read_name is ReadName.READ2),
+        page_totals=result.page_totals, sharpness=result.sharpness,
+        values_split=result.values_split)
 
 
 def read_one(bill: EvalBill, reader: ReaderBackend, settings: config.Settings,
@@ -71,7 +74,10 @@ def read_one(bill: EvalBill, reader: ReaderBackend, settings: config.Settings,
     """One bill through the full pipeline. A bill that cannot be read is kept as failed."""
     started = time.perf_counter()
     try:
-        result = read_bill(bill.image(), reader, settings=settings, pass_mark=pass_mark,
+        # The pipeline runs as V3 was frozen, so its zoom reads match the saved answers;
+        # V4 is decided again from the same reads (DECISIONS D-087).
+        result = read_bill(bill.image(), reader, settings=ver.frozen_v3(settings),
+                           pass_mark=pass_mark,
                            today=today, zoom_parts=zoom_parts)
     except ReaderUnavailable:
         raise  # Patram is down: stop the run instead of failing every bill
@@ -98,8 +104,11 @@ def has_silent_error(run: BillRun, pass_mark: float, settings: config.Settings,
                      today: date) -> bool:
     if run.reads is None:
         return False
-    result = ver.run_version("V3", run.reads, pass_mark, settings, today)
-    return any(r.silent_error for r in score(run, "V3", result)[0])
+    for name in ("V3", "V4"):  # failure pictures for both system versions
+        result = ver.run_version(name, run.reads, pass_mark, settings, today)
+        if any(r.silent_error for r in score(run, name, result)[0]):
+            return True
+    return False
 
 
 def read_all(bills: Iterable[EvalBill], reader: ReaderBackend, settings: config.Settings,
@@ -171,7 +180,7 @@ def score(run: BillRun, version: str, result: ver.VersionResult | None
     # absent value that was not given is a right abstain, not a mistake.
     mistake = state is BillState.READY and any(
         r.needed and not r.right and not (r.truth_missing and not r.accepted) for r in rows)
-    is_v3 = version == "V3"
+    is_v3 = version in ("V3", "V4")  # V4 reuses the reads and calls of V3
     return rows, BillRow(
         version, bill.dataset, bill.bill_id, state, result.flags if result else frozenset(),
         mistake, bill.meta,

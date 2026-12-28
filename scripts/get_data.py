@@ -69,11 +69,15 @@ def show(name: str, sha: str, files: list[tuple[str, int]]) -> int:
     return total
 
 
-def download(name: str, sha: str, out: Path) -> None:
+def download(name: str, sha: str, out: Path, max_workers: int = 8,
+             patterns: list[str] | None = None) -> None:
+    """Download one set at a commit; `patterns` narrows it (the Kaggle notebook asks only for
+    the files of the bills it reads)."""
     from huggingface_hub import snapshot_download
 
     snapshot_download(repo_id=SOURCES[name].repo, repo_type="dataset", revision=sha,
-                      allow_patterns=list(SOURCES[name].patterns), local_dir=out / name)
+                      allow_patterns=list(patterns or SOURCES[name].patterns),
+                      local_dir=out / name, max_workers=max_workers)
 
 
 def record(versions: dict[str, dict], path: Path | None = None) -> None:

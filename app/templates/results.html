@@ -1,40 +1,78 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon %}
 {% set nav = "results" %}
 {% block title %}Test results{% endblock %}
 {% macro pic(path) -%}/results/files/{{ (latest.folder ~ "/" if latest.folder else "") ~ path }}{%- endmacro %}
+{# "3_stress_by_damage" is shown as "Stress by damage". #}
+{% macro table_name(name) -%}{{ name.lstrip("0123456789_") | replace("_", " ") | capitalize | replace("Gst ", "GST ") }}{%- endmacro %}
+{% macro is_num(value) -%}{% if value is number or (value is string and value and value[0] in "0123456789-" and value[-1] in "0123456789%-") %}num{% endif %}{%- endmacro %}
 {% block main %}
 {% if not latest %}
-<section class="empty"><p>No test has been run yet</p></section>
+<section class="empty card">{{ icon("chart") }}<h1>Test results</h1><p>No test has been run yet</p></section>
 {% else %}
 {% set r = latest.results %}
-<p class="muted">From {{ latest.file }}{% if r.get("created_at") %}, {{ r.created_at | ist }}{% endif %}
-  {% if r.get("mode") %} · mode {{ r.mode }}{% endif %}{% if r.get("backend") %} · reader {{ r.backend }}{% endif %}</p>
+{% set tables = r.get("tables", {}) %}
+<div class="page-head"><div><h1>Test results</h1>
+  <p class="muted">{{ "Mock reader (code test only)" if r.get("backend") == "mock" else "Real Patram 1.5 answers" }}{% if r.get("created_at") %} · run on {{ r.created_at | ist }}{% endif %} · file {{ latest.file }}</p></div></div>
+{% if r.get("backend") == "mock" %}<p class="banner amber" role="alert">{{ icon("warn") }}<strong>These numbers come from the mock reader. They only test the code and are not results.</strong></p>{% endif %}
 {% for note in r.get("notes", []) %}<p class="banner grey">{{ note }}</p>{% endfor %}
 
+{% set VNAMES = {"V0": "Patram alone", "V1": "Two reads", "V2": "Rules", "V3": "Zoom reads", "V4": "Final"} %}
+{% set first = tables.values() | first if tables else [] %}
+{% set vrows = first | selectattr("dataset", "equalto", "all") | list if first and first[0] is mapping and "dataset" in first[0] else [] %}
+{% if not vrows and first and first[0] is mapping and "version" in first[0] %}{% set vrows = first %}{% endif %}
+{% if vrows %}
+<section class="card vsum" aria-label="Each version in short">
+  <div class="card-head"><h2>Each version in short</h2><small>{{ vrows[0].get("bills", "") }} bills · {{ vrows[0].get("values", "") }} values</small></div>
+  <div class="vsum-grid">
+    {% for v in vrows %}
+    <article class="{{ 'final' if loop.last }}">
+      <p class="vsum-key">{{ v.version }}<span>{{ VNAMES.get(v.version, "") }}</span></p>
+      <dl>
+        <div><dt>Right when accepted</dt><dd>{{ v.accuracy_accepted }}</dd></div>
+        <div><dt>Accepted on its own</dt><dd>{{ v.accepted_share }}</dd></div>
+        <div><dt>Silent errors</dt><dd class="{{ 'good' if loop.last }}">{{ v.silent_errors }}</dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="muted vsum-note">A silent error is a wrong value that was accepted without anyone being told. Fewer is better.</p>
+</section>
+{% endif %}
+
 {% for picture in latest.pictures %}
-<figure class="chart"><img src="/results/files/{{ picture }}" alt="{{ picture }}">
-  <figcaption>{{ picture.rsplit("/", 1)[-1] | replace(".png", "") | replace("_", " ") | capitalize }}</figcaption></figure>
+<figure class="chart card">
+  <figcaption>Accepted share against accuracy, for each version</figcaption>
+  <img src="/results/files/{{ picture }}" alt="Chart: accepted share against accuracy of accepted values, one line per version"></figure>
 {% endfor %}
 
-{% for name, table in r.get("tables", {}).items() %}
-<h2>{{ name | replace("_", " ") | capitalize }}</h2>
+<h2 class="more-title">All tables <small>Open any table to see its rows.</small></h2>
+{% for name, table in tables.items() %}
+<details class="result card" id="table-{{ loop.index }}">
+<summary class="card-head"><h3>{{ table_name(name) }}</h3><small>{% if table %}{{ table | length }} row{{ "" if table | length == 1 else "s" }}{% else %}No rows{% endif %}</small></summary>
 {% if table and table[0] is mapping %}
-<div class="scroll"><table class="items">
-  <thead><tr>{% for col in table[0].keys() %}<th>{{ col | replace("_", " ") }}</th>{% endfor %}</tr></thead>
-  <tbody>{% for row in table %}<tr>{% for col in table[0].keys() %}<td>{{ row.get(col, "") }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+<div class="scroll" tabindex="0" role="region" aria-label="{{ table_name(name) }}"><table>
+  <thead><tr>{% for col, first in table[0].items() %}<th scope="col" class="{{ is_num(first) }}">{{ col | replace("_", " ") | capitalize }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in table %}<tr>{% for col, first in table[0].items() %}{% set cell = row.get(col, "") %}<td class="{{ is_num(first) }}">
+    {%- if col == "met" and cell in ("yes", "no") %}<span class="label {{ 'green' if cell == 'yes' else 'amber' }}">{{ cell | capitalize }}</span>
+    {%- else %}{{ "—" if cell is none else cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table></div>
-{% else %}<p class="muted">No rows.</p>{% endif %}
+{% else %}<div class="empty muted">No rows.</div>{% endif %}
+</details>
 {% endfor %}
 
 {% if r.get("failures") %}
-<h2>Failure examples</h2>
+<details class="result card" id="failures">
+<summary class="card-head"><h3>Failure examples</h3><small>Pictures of wrong values</small></summary>
 <div class="failures">{% for f in r.failures[:20] %}
   <article>
     {% if f.get("image") %}<img src="{{ pic(f.image) }}" alt="Part of {{ f.get('bill', '') }}" loading="lazy">{% endif %}
     <p><strong>{{ f.get("field", "") }}</strong> in {{ f.get("bill", "") }} <small>{{ f.get("dataset", "") }}</small></p>
-    <p>Wrong value: {{ f.get("predicted", "") }}<br>True value: {{ f.get("truth", "") }}</p>
+    <dl><dt>Wrong value</dt><dd class="wrong">{{ f.get("predicted", "") if f.get("predicted") is not none else "—" }}</dd>
+      <dt>True value</dt><dd class="right">{{ f.get("truth", "") if f.get("truth") is not none else "not on the bill" }}</dd></dl>
   </article>
 {% endfor %}</div>
+</details>
 {% endif %}
 {% endif %}
 {% endblock %}

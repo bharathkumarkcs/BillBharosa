@@ -20,6 +20,7 @@ from sqlmodel import or_, select
 from core import config
 from core.intake import FileNotAllowed
 from core.pipeline import read_bill
+from app.sample_only import OnlySampleBills
 from core.readers.base import ReaderBackend, ReaderError, ReaderUnavailable
 from core.schema import BillState, EventType
 from store import actions, repo
@@ -131,6 +132,9 @@ class Worker:
                                pass_mark=self.pass_mark, today=self.today,
                                is_duplicate=self._is_duplicate(bill_id),
                                progress=self._progress(bill_id))
+        except OnlySampleBills as exc:
+            self._fail(bill_id, str(exc))
+            return
         except ReaderUnavailable:
             self._fail(bill_id, PATRAM_DOWN)
             return

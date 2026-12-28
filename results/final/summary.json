@@ -1,0 +1,4115 @@
+{
+  "run_id": "final",
+  "created_at": "2026-12-26T15:55:17+00:00",
+  "mode": "full",
+  "backend": "cache_only",
+  "versions": {
+    "app": "0.1.0",
+    "prompts": "p1",
+    "rules": "r1",
+    "pass_mark": 80.0
+  },
+  "notes": [
+    "4 bill(s) could not be read and count as nothing accepted; first: test_31: FileNotAllowed: the file is larger than 10 MB"
+  ],
+  "tradeoff_chart": "tradeoff.png",
+  "tables": {
+    "1_all_versions": [
+      {
+        "dataset": "attack",
+        "version": "V0",
+        "bills": 24,
+        "values": 1250,
+        "accepted_share": "85.4%",
+        "accepted_range": "84.3-86.4",
+        "accuracy_accepted": "96.2%",
+        "accuracy_range": "94.9-97.2",
+        "silent_errors": 41,
+        "silent_share": "3.8%",
+        "silent_per_100_bills": "170.8",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V1",
+        "bills": 24,
+        "values": 1250,
+        "accepted_share": "84.7%",
+        "accepted_range": "83.1-86.2",
+        "accuracy_accepted": "96.8%",
+        "accuracy_range": "96.0-97.5",
+        "silent_errors": 34,
+        "silent_share": "3.2%",
+        "silent_per_100_bills": "141.7",
+        "sent_to_person": "0.6%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V2",
+        "bills": 24,
+        "values": 1250,
+        "accepted_share": "44.7%",
+        "accepted_range": "42.9-46.5",
+        "accuracy_accepted": "98.7%",
+        "accuracy_range": "97.1-100.0",
+        "silent_errors": 7,
+        "silent_share": "1.3%",
+        "silent_per_100_bills": "29.2",
+        "sent_to_person": "40.6%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V3",
+        "bills": 24,
+        "values": 1250,
+        "accepted_share": "45.0%",
+        "accepted_range": "42.6-47.2",
+        "accuracy_accepted": "100.0%",
+        "accuracy_range": "100.0-100.0",
+        "silent_errors": 0,
+        "silent_share": "0.0%",
+        "silent_per_100_bills": "0.0",
+        "sent_to_person": "41.1%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V0",
+        "bills": 100,
+        "values": 920,
+        "accepted_share": "82.2%",
+        "accepted_range": "73.6-90.8",
+        "accuracy_accepted": "73.5%",
+        "accuracy_range": "67.8-78.4",
+        "silent_errors": 200,
+        "silent_share": "26.5%",
+        "silent_per_100_bills": "200.0",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V1",
+        "bills": 100,
+        "values": 920,
+        "accepted_share": "11.3%",
+        "accepted_range": "9.4-13.6",
+        "accuracy_accepted": "70.2%",
+        "accuracy_range": "57.8-80.9",
+        "silent_errors": 31,
+        "silent_share": "29.8%",
+        "silent_per_100_bills": "31.0",
+        "sent_to_person": "70.9%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V2",
+        "bills": 100,
+        "values": 920,
+        "accepted_share": "16.8%",
+        "accepted_range": "13.6-20.8",
+        "accuracy_accepted": "78.7%",
+        "accuracy_range": "69.7-86.8",
+        "silent_errors": 33,
+        "silent_share": "21.3%",
+        "silent_per_100_bills": "33.0",
+        "sent_to_person": "65.3%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V3",
+        "bills": 100,
+        "values": 920,
+        "accepted_share": "6.1%",
+        "accepted_range": "4.1-8.6",
+        "accuracy_accepted": "78.6%",
+        "accuracy_range": "64.4-90.5",
+        "silent_errors": 12,
+        "silent_share": "21.4%",
+        "silent_per_100_bills": "12.0",
+        "sent_to_person": "79.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V0",
+        "bills": 197,
+        "values": 12399,
+        "accepted_share": "81.1%",
+        "accepted_range": "80.1-82.1",
+        "accuracy_accepted": "92.5%",
+        "accuracy_range": "91.5-93.5",
+        "silent_errors": 750,
+        "silent_share": "7.5%",
+        "silent_per_100_bills": "380.7",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V1",
+        "bills": 197,
+        "values": 12399,
+        "accepted_share": "71.9%",
+        "accepted_range": "68.0-75.2",
+        "accuracy_accepted": "94.8%",
+        "accuracy_range": "94.1-95.4",
+        "silent_errors": 465,
+        "silent_share": "5.2%",
+        "silent_per_100_bills": "236.0",
+        "sent_to_person": "9.2%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V2",
+        "bills": 197,
+        "values": 12399,
+        "accepted_share": "40.9%",
+        "accepted_range": "39.1-42.4",
+        "accuracy_accepted": "96.4%",
+        "accuracy_range": "95.3-97.5",
+        "silent_errors": 182,
+        "silent_share": "3.6%",
+        "silent_per_100_bills": "92.4",
+        "sent_to_person": "40.2%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V3",
+        "bills": 197,
+        "values": 12399,
+        "accepted_share": "39.9%",
+        "accepted_range": "37.9-41.8",
+        "accuracy_accepted": "99.9%",
+        "accuracy_range": "99.7-100.0",
+        "silent_errors": 7,
+        "silent_share": "0.1%",
+        "silent_per_100_bills": "3.6",
+        "sent_to_person": "43.0%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V0",
+        "bills": 64,
+        "values": 256,
+        "accepted_share": "86.7%",
+        "accepted_range": "81.6-92.2",
+        "accuracy_accepted": "97.3%",
+        "accuracy_range": "95.1-99.1",
+        "silent_errors": 6,
+        "silent_share": "2.7%",
+        "silent_per_100_bills": "9.4",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V1",
+        "bills": 64,
+        "values": 256,
+        "accepted_share": "69.1%",
+        "accepted_range": "66.0-71.9",
+        "accuracy_accepted": "96.6%",
+        "accuracy_range": "93.9-98.9",
+        "silent_errors": 6,
+        "silent_share": "3.4%",
+        "silent_per_100_bills": "9.4",
+        "sent_to_person": "17.6%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V2",
+        "bills": 64,
+        "values": 256,
+        "accepted_share": "35.5%",
+        "accepted_range": "27.7-44.1",
+        "accuracy_accepted": "95.6%",
+        "accuracy_range": "90.8-99.0",
+        "silent_errors": 4,
+        "silent_share": "4.4%",
+        "silent_per_100_bills": "6.2",
+        "sent_to_person": "51.2%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V3",
+        "bills": 64,
+        "values": 256,
+        "accepted_share": "35.5%",
+        "accepted_range": "28.9-42.6",
+        "accuracy_accepted": "95.6%",
+        "accuracy_range": "90.8-99.0",
+        "silent_errors": 4,
+        "silent_share": "4.4%",
+        "silent_per_100_bills": "6.2",
+        "sent_to_person": "57.0%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V0",
+        "bills": 40,
+        "values": 2373,
+        "accepted_share": "82.6%",
+        "accepted_range": "80.2-84.9",
+        "accuracy_accepted": "87.3%",
+        "accuracy_range": "82.8-90.9",
+        "silent_errors": 249,
+        "silent_share": "12.7%",
+        "silent_per_100_bills": "622.5",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V1",
+        "bills": 40,
+        "values": 2373,
+        "accepted_share": "70.1%",
+        "accepted_range": "62.1-76.4",
+        "accuracy_accepted": "93.0%",
+        "accuracy_range": "91.0-94.7",
+        "silent_errors": 117,
+        "silent_share": "7.0%",
+        "silent_per_100_bills": "292.5",
+        "sent_to_person": "12.4%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V2",
+        "bills": 40,
+        "values": 2373,
+        "accepted_share": "40.6%",
+        "accepted_range": "37.5-43.2",
+        "accuracy_accepted": "93.3%",
+        "accuracy_range": "89.0-96.7",
+        "silent_errors": 65,
+        "silent_share": "6.7%",
+        "silent_per_100_bills": "162.5",
+        "sent_to_person": "41.9%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V3",
+        "bills": 40,
+        "values": 2373,
+        "accepted_share": "36.4%",
+        "accepted_range": "32.0-40.2",
+        "accuracy_accepted": "99.1%",
+        "accuracy_range": "97.7-99.9",
+        "silent_errors": 8,
+        "silent_share": "0.9%",
+        "silent_per_100_bills": "20.0",
+        "sent_to_person": "48.3%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V0",
+        "bills": 361,
+        "values": 1083,
+        "accepted_share": "99.0%",
+        "accepted_range": "98.3-99.5",
+        "accuracy_accepted": "79.4%",
+        "accuracy_range": "77.0-81.5",
+        "silent_errors": 221,
+        "silent_share": "20.6%",
+        "silent_per_100_bills": "61.2",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V1",
+        "bills": 361,
+        "values": 1083,
+        "accepted_share": "83.2%",
+        "accepted_range": "81.0-85.2",
+        "accuracy_accepted": "90.5%",
+        "accuracy_range": "88.5-92.2",
+        "silent_errors": 86,
+        "silent_share": "9.5%",
+        "silent_per_100_bills": "23.8",
+        "sent_to_person": "15.8%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V2",
+        "bills": 361,
+        "values": 1083,
+        "accepted_share": "14.2%",
+        "accepted_range": "12.6-15.9",
+        "accuracy_accepted": "98.1%",
+        "accuracy_range": "95.7-100.0",
+        "silent_errors": 3,
+        "silent_share": "1.9%",
+        "silent_per_100_bills": "0.8",
+        "sent_to_person": "84.8%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V3",
+        "bills": 361,
+        "values": 1083,
+        "accepted_share": "15.0%",
+        "accepted_range": "13.2-16.7",
+        "accuracy_accepted": "98.1%",
+        "accuracy_range": "95.9-100.0",
+        "silent_errors": 3,
+        "silent_share": "1.9%",
+        "silent_per_100_bills": "0.8",
+        "sent_to_person": "84.5%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V0",
+        "bills": 342,
+        "values": 21162,
+        "accepted_share": "81.5%",
+        "accepted_range": "80.5-82.5",
+        "accuracy_accepted": "88.1%",
+        "accuracy_range": "86.4-89.5",
+        "silent_errors": 2057,
+        "silent_share": "11.9%",
+        "silent_per_100_bills": "601.5",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V1",
+        "bills": 342,
+        "values": 21162,
+        "accepted_share": "70.1%",
+        "accepted_range": "67.0-72.9",
+        "accuracy_accepted": "92.3%",
+        "accuracy_range": "91.3-93.1",
+        "silent_errors": 1149,
+        "silent_share": "7.7%",
+        "silent_per_100_bills": "336.0",
+        "sent_to_person": "11.4%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V2",
+        "bills": 342,
+        "values": 21162,
+        "accepted_share": "36.4%",
+        "accepted_range": "34.9-37.9",
+        "accuracy_accepted": "95.1%",
+        "accuracy_range": "94.0-96.1",
+        "silent_errors": 376,
+        "silent_share": "4.9%",
+        "silent_per_100_bills": "109.9",
+        "sent_to_person": "45.0%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V3",
+        "bills": 342,
+        "values": 21162,
+        "accepted_share": "36.9%",
+        "accepted_range": "35.3-38.3",
+        "accuracy_accepted": "99.2%",
+        "accuracy_range": "98.7-99.5",
+        "silent_errors": 65,
+        "silent_share": "0.8%",
+        "silent_per_100_bills": "19.0",
+        "sent_to_person": "46.8%"
+      },
+      {
+        "dataset": "all",
+        "version": "V0",
+        "bills": 1138,
+        "values": 39443,
+        "accepted_share": "82.1%",
+        "accepted_range": "81.4-82.7",
+        "accuracy_accepted": "89.1%",
+        "accuracy_range": "88.2-90.1",
+        "silent_errors": 3524,
+        "silent_share": "10.9%",
+        "silent_per_100_bills": "309.7",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V1",
+        "bills": 1138,
+        "values": 39443,
+        "accepted_share": "70.1%",
+        "accepted_range": "68.1-72.0",
+        "accuracy_accepted": "93.2%",
+        "accuracy_range": "92.6-93.8",
+        "silent_errors": 1888,
+        "silent_share": "6.8%",
+        "silent_per_100_bills": "165.9",
+        "sent_to_person": "12.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V2",
+        "bills": 1138,
+        "values": 39443,
+        "accepted_share": "37.3%",
+        "accepted_range": "36.1-38.4",
+        "accuracy_accepted": "95.4%",
+        "accuracy_range": "94.7-96.2",
+        "silent_errors": 670,
+        "silent_share": "4.6%",
+        "silent_per_100_bills": "58.9",
+        "sent_to_person": "44.8%"
+      },
+      {
+        "dataset": "all",
+        "version": "V3",
+        "bills": 1138,
+        "values": 39443,
+        "accepted_share": "36.7%",
+        "accepted_range": "35.6-37.8",
+        "accuracy_accepted": "99.3%",
+        "accuracy_range": "99.1-99.5",
+        "silent_errors": 99,
+        "silent_share": "0.7%",
+        "silent_per_100_bills": "8.7",
+        "sent_to_person": "47.4%"
+      }
+    ],
+    "2_gst_by_photo_type": [
+      {
+        "level": "clean",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "80.5%",
+        "accuracy_accepted": "93.0%",
+        "silent_errors": 200,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "clean",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "71.8%",
+        "accuracy_accepted": "95.1%",
+        "silent_errors": 124,
+        "sent_to_person": "8.8%"
+      },
+      {
+        "level": "clean",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "40.2%",
+        "accuracy_accepted": "96.8%",
+        "silent_errors": 46,
+        "sent_to_person": "40.3%"
+      },
+      {
+        "level": "clean",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "40.5%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "42.0%"
+      },
+      {
+        "level": "photo",
+        "version": "V0",
+        "values": 5312,
+        "accepted_share": "81.3%",
+        "accuracy_accepted": "91.9%",
+        "silent_errors": 351,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "photo",
+        "version": "V1",
+        "values": 5312,
+        "accepted_share": "69.8%",
+        "accuracy_accepted": "94.4%",
+        "silent_errors": 207,
+        "sent_to_person": "11.5%"
+      },
+      {
+        "level": "photo",
+        "version": "V2",
+        "values": 5312,
+        "accepted_share": "41.1%",
+        "accuracy_accepted": "96.4%",
+        "silent_errors": 78,
+        "sent_to_person": "40.2%"
+      },
+      {
+        "level": "photo",
+        "version": "V3",
+        "values": 5312,
+        "accepted_share": "38.3%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 3,
+        "sent_to_person": "44.7%"
+      },
+      {
+        "level": "scan",
+        "version": "V0",
+        "values": 3560,
+        "accepted_share": "81.5%",
+        "accuracy_accepted": "93.1%",
+        "silent_errors": 199,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "scan",
+        "version": "V1",
+        "values": 3560,
+        "accepted_share": "75.2%",
+        "accuracy_accepted": "95.0%",
+        "silent_errors": 134,
+        "sent_to_person": "6.3%"
+      },
+      {
+        "level": "scan",
+        "version": "V2",
+        "values": 3560,
+        "accepted_share": "41.3%",
+        "accuracy_accepted": "96.1%",
+        "silent_errors": 58,
+        "sent_to_person": "40.2%"
+      },
+      {
+        "level": "scan",
+        "version": "V3",
+        "values": 3560,
+        "accepted_share": "41.6%",
+        "accuracy_accepted": "99.8%",
+        "silent_errors": 3,
+        "sent_to_person": "41.7%"
+      }
+    ],
+    "2_gst_by_layout": [
+      {
+        "layout": "classic",
+        "version": "V0",
+        "values": 4588,
+        "accepted_share": "83.8%",
+        "accuracy_accepted": "95.6%",
+        "silent_errors": 170,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "classic",
+        "version": "V1",
+        "values": 4588,
+        "accepted_share": "83.0%",
+        "accuracy_accepted": "96.5%",
+        "silent_errors": 135,
+        "sent_to_person": "0.8%"
+      },
+      {
+        "layout": "classic",
+        "version": "V2",
+        "values": 4588,
+        "accepted_share": "45.6%",
+        "accuracy_accepted": "97.0%",
+        "silent_errors": 63,
+        "sent_to_person": "38.2%"
+      },
+      {
+        "layout": "classic",
+        "version": "V3",
+        "values": 4588,
+        "accepted_share": "46.0%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 2,
+        "sent_to_person": "39.2%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V0",
+        "values": 1669,
+        "accepted_share": "81.6%",
+        "accuracy_accepted": "92.1%",
+        "silent_errors": 108,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V1",
+        "values": 1669,
+        "accepted_share": "79.6%",
+        "accuracy_accepted": "94.1%",
+        "silent_errors": 78,
+        "sent_to_person": "2.0%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V2",
+        "values": 1669,
+        "accepted_share": "41.4%",
+        "accuracy_accepted": "92.5%",
+        "silent_errors": 52,
+        "sent_to_person": "40.2%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V3",
+        "values": 1669,
+        "accepted_share": "40.3%",
+        "accuracy_accepted": "99.7%",
+        "silent_errors": 2,
+        "sent_to_person": "45.0%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V0",
+        "values": 3968,
+        "accepted_share": "83.8%",
+        "accuracy_accepted": "95.5%",
+        "silent_errors": 151,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V1",
+        "values": 3968,
+        "accepted_share": "82.9%",
+        "accuracy_accepted": "96.4%",
+        "silent_errors": 120,
+        "sent_to_person": "0.9%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V2",
+        "values": 3968,
+        "accepted_share": "45.5%",
+        "accuracy_accepted": "96.7%",
+        "silent_errors": 60,
+        "sent_to_person": "38.4%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V3",
+        "values": 3968,
+        "accepted_share": "45.0%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "40.4%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V0",
+        "values": 2174,
+        "accepted_share": "70.2%",
+        "accuracy_accepted": "79.0%",
+        "silent_errors": 321,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V1",
+        "values": 2174,
+        "accepted_share": "22.5%",
+        "accuracy_accepted": "73.0%",
+        "silent_errors": 132,
+        "sent_to_person": "47.7%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V2",
+        "values": 2174,
+        "accepted_share": "22.2%",
+        "accuracy_accepted": "98.6%",
+        "silent_errors": 7,
+        "sent_to_person": "48.0%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V3",
+        "values": 2174,
+        "accepted_share": "17.4%",
+        "accuracy_accepted": "99.5%",
+        "silent_errors": 2,
+        "sent_to_person": "54.5%"
+      }
+    ],
+    "3_stress_by_damage": [
+      {
+        "damage": "blur",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "83.2%",
+        "accuracy_accepted": "73.2%",
+        "silent_errors": 787,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "blur",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "65.0%",
+        "accuracy_accepted": "80.6%",
+        "silent_errors": 444,
+        "sent_to_person": "18.2%"
+      },
+      {
+        "damage": "blur",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "24.8%",
+        "accuracy_accepted": "90.8%",
+        "silent_errors": 80,
+        "sent_to_person": "58.5%"
+      },
+      {
+        "damage": "blur",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "26.9%",
+        "accuracy_accepted": "94.1%",
+        "silent_errors": 56,
+        "sent_to_person": "58.5%"
+      },
+      {
+        "damage": "dark",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "80.4%",
+        "accuracy_accepted": "92.4%",
+        "silent_errors": 215,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "dark",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "71.4%",
+        "accuracy_accepted": "94.9%",
+        "silent_errors": 129,
+        "sent_to_person": "9.0%"
+      },
+      {
+        "damage": "dark",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "40.0%",
+        "accuracy_accepted": "95.5%",
+        "silent_errors": 64,
+        "sent_to_person": "40.4%"
+      },
+      {
+        "damage": "dark",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "41.1%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "41.7%"
+      },
+      {
+        "damage": "fold",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "80.6%",
+        "accuracy_accepted": "92.8%",
+        "silent_errors": 205,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "fold",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "71.6%",
+        "accuracy_accepted": "95.0%",
+        "silent_errors": 127,
+        "sent_to_person": "8.9%"
+      },
+      {
+        "damage": "fold",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "39.7%",
+        "accuracy_accepted": "96.5%",
+        "silent_errors": 49,
+        "sent_to_person": "40.9%"
+      },
+      {
+        "damage": "fold",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "39.6%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "42.6%"
+      },
+      {
+        "damage": "low_res",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "81.5%",
+        "accuracy_accepted": "91.0%",
+        "silent_errors": 260,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "low_res",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "71.6%",
+        "accuracy_accepted": "93.8%",
+        "silent_errors": 156,
+        "sent_to_person": "9.9%"
+      },
+      {
+        "damage": "low_res",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "38.2%",
+        "accuracy_accepted": "95.1%",
+        "silent_errors": 66,
+        "sent_to_person": "43.3%"
+      },
+      {
+        "damage": "low_res",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "38.8%",
+        "accuracy_accepted": "99.8%",
+        "silent_errors": 3,
+        "sent_to_person": "45.0%"
+      },
+      {
+        "damage": "photocopy",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "80.4%",
+        "accuracy_accepted": "92.2%",
+        "silent_errors": 222,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "photocopy",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "71.6%",
+        "accuracy_accepted": "94.6%",
+        "silent_errors": 136,
+        "sent_to_person": "8.8%"
+      },
+      {
+        "damage": "photocopy",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "39.6%",
+        "accuracy_accepted": "95.9%",
+        "silent_errors": 58,
+        "sent_to_person": "40.8%"
+      },
+      {
+        "damage": "photocopy",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "40.3%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "42.4%"
+      },
+      {
+        "damage": "tilt",
+        "version": "V0",
+        "values": 3527,
+        "accepted_share": "82.7%",
+        "accuracy_accepted": "87.4%",
+        "silent_errors": 368,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "damage": "tilt",
+        "version": "V1",
+        "values": 3527,
+        "accepted_share": "69.2%",
+        "accuracy_accepted": "93.6%",
+        "silent_errors": 157,
+        "sent_to_person": "13.5%"
+      },
+      {
+        "damage": "tilt",
+        "version": "V2",
+        "values": 3527,
+        "accepted_share": "36.4%",
+        "accuracy_accepted": "95.4%",
+        "silent_errors": 59,
+        "sent_to_person": "46.3%"
+      },
+      {
+        "damage": "tilt",
+        "version": "V3",
+        "values": 3527,
+        "accepted_share": "34.6%",
+        "accuracy_accepted": "99.8%",
+        "silent_errors": 3,
+        "sent_to_person": "50.5%"
+      }
+    ],
+    "4_by_field": [
+      {
+        "field": "buyer.address",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "84.9%",
+        "accuracy_accepted": "94.7%",
+        "silent_errors": 27,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.address",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "84.9%"
+      },
+      {
+        "field": "buyer.gstin",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "96.2%",
+        "accuracy_accepted": "70.3%",
+        "silent_errors": 172,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.gstin",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "64.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "31.3%"
+      },
+      {
+        "field": "buyer.name",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "98.2%",
+        "silent_errors": 11,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.name",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "99.3%"
+      },
+      {
+        "field": "buyer.state",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "89.7%",
+        "accuracy_accepted": "94.6%",
+        "silent_errors": 29,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.state",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "89.7%"
+      },
+      {
+        "field": "buyer.state_code",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "89.7%",
+        "accuracy_accepted": "94.3%",
+        "silent_errors": 31,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.state_code",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "89.7%"
+      },
+      {
+        "field": "invoice_date",
+        "version": "V0",
+        "values": 964,
+        "accepted_share": "99.0%",
+        "accuracy_accepted": "85.8%",
+        "silent_errors": 135,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "invoice_date",
+        "version": "V3",
+        "values": 964,
+        "accepted_share": "0.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "98.9%"
+      },
+      {
+        "field": "invoice_number",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "97.2%",
+        "silent_errors": 17,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "invoice_number",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "6.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "93.2%"
+      },
+      {
+        "field": "line_items[].cgst_amount",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "77.6%",
+        "accuracy_accepted": "63.9%",
+        "silent_errors": 639,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].cgst_amount",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "50.5%",
+        "accuracy_accepted": "97.3%",
+        "silent_errors": 31,
+        "sent_to_person": "27.5%"
+      },
+      {
+        "field": "line_items[].description",
+        "version": "V0",
+        "values": 2535,
+        "accepted_share": "98.9%",
+        "accuracy_accepted": "91.6%",
+        "silent_errors": 211,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].description",
+        "version": "V3",
+        "values": 2535,
+        "accepted_share": "3.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "95.3%"
+      },
+      {
+        "field": "line_items[].gst_rate",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "99.5%",
+        "silent_errors": 12,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].gst_rate",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "77.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "22.9%"
+      },
+      {
+        "field": "line_items[].hsn_sac",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "97.7%",
+        "silent_errors": 52,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].hsn_sac",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "12.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "87.6%"
+      },
+      {
+        "field": "line_items[].igst_amount",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "7.4%",
+        "accuracy_accepted": "79.9%",
+        "silent_errors": 34,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].igst_amount",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "5.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "25.7%"
+      },
+      {
+        "field": "line_items[].quantity",
+        "version": "V0",
+        "values": 2504,
+        "accepted_share": "98.5%",
+        "accuracy_accepted": "99.1%",
+        "silent_errors": 21,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].quantity",
+        "version": "V3",
+        "values": 2504,
+        "accepted_share": "82.7%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 3,
+        "sent_to_person": "16.0%"
+      },
+      {
+        "field": "line_items[].rate",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "99.2%",
+        "accuracy_accepted": "95.4%",
+        "silent_errors": 105,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].rate",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "86.6%",
+        "accuracy_accepted": "99.5%",
+        "silent_errors": 10,
+        "sent_to_person": "12.7%"
+      },
+      {
+        "field": "line_items[].sgst_amount",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "53.9%",
+        "accuracy_accepted": "92.1%",
+        "silent_errors": 97,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].sgst_amount",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "49.6%",
+        "accuracy_accepted": "99.5%",
+        "silent_errors": 6,
+        "sent_to_person": "4.6%"
+      },
+      {
+        "field": "line_items[].taxable_value",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "91.5%",
+        "accuracy_accepted": "97.2%",
+        "silent_errors": 58,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].taxable_value",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "84.3%",
+        "accuracy_accepted": "98.9%",
+        "silent_errors": 21,
+        "sent_to_person": "10.6%"
+      },
+      {
+        "field": "line_items[].total",
+        "version": "V0",
+        "values": 2530,
+        "accepted_share": "25.0%",
+        "accuracy_accepted": "19.8%",
+        "silent_errors": 507,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].total",
+        "version": "V3",
+        "values": 2530,
+        "accepted_share": "0.1%",
+        "accuracy_accepted": "0.0%",
+        "silent_errors": 3,
+        "sent_to_person": "26.6%"
+      },
+      {
+        "field": "line_items[].unit",
+        "version": "V0",
+        "values": 2284,
+        "accepted_share": "98.9%",
+        "accuracy_accepted": "93.4%",
+        "silent_errors": 150,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].unit",
+        "version": "V3",
+        "values": 2284,
+        "accepted_share": "7.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "91.9%"
+      },
+      {
+        "field": "place_of_supply",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "98.8%",
+        "accuracy_accepted": "99.7%",
+        "silent_errors": 2,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "place_of_supply",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "4.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "95.7%"
+      },
+      {
+        "field": "reverse_charge",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "85.9%",
+        "accuracy_accepted": "98.8%",
+        "silent_errors": 6,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "reverse_charge",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "85.9%"
+      },
+      {
+        "field": "supplier.address",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "95.5%",
+        "silent_errors": 27,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.address",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "100.0%"
+      },
+      {
+        "field": "supplier.gstin",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "75.5%",
+        "silent_errors": 148,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.gstin",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "72.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "27.5%"
+      },
+      {
+        "field": "supplier.name",
+        "version": "V0",
+        "values": 1028,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "34.9%",
+        "silent_errors": 669,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.name",
+        "version": "V3",
+        "values": 1028,
+        "accepted_share": "0.3%",
+        "accuracy_accepted": "66.7%",
+        "silent_errors": 1,
+        "sent_to_person": "99.7%"
+      },
+      {
+        "field": "supplier.state",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "84.9%",
+        "silent_errors": 91,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.state",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "100.0%"
+      },
+      {
+        "field": "supplier.state_code",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "99.2%",
+        "accuracy_accepted": "85.3%",
+        "silent_errors": 88,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.state_code",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "99.2%"
+      },
+      {
+        "field": "totals.cgst",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "75.5%",
+        "accuracy_accepted": "89.5%",
+        "silent_errors": 48,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.cgst",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "67.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "8.3%"
+      },
+      {
+        "field": "totals.grand_total",
+        "version": "V0",
+        "values": 1123,
+        "accepted_share": "99.3%",
+        "accuracy_accepted": "95.2%",
+        "silent_errors": 54,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.grand_total",
+        "version": "V3",
+        "values": 1123,
+        "accepted_share": "70.3%",
+        "accuracy_accepted": "99.1%",
+        "silent_errors": 7,
+        "sent_to_person": "29.4%"
+      },
+      {
+        "field": "totals.igst",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "29.2%",
+        "accuracy_accepted": "88.6%",
+        "silent_errors": 20,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.igst",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "24.5%",
+        "accuracy_accepted": "98.6%",
+        "silent_errors": 2,
+        "sent_to_person": "10.3%"
+      },
+      {
+        "field": "totals.round_off",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "96.7%",
+        "accuracy_accepted": "99.1%",
+        "silent_errors": 5,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.round_off",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "79.9%",
+        "accuracy_accepted": "99.8%",
+        "silent_errors": 1,
+        "sent_to_person": "19.7%"
+      },
+      {
+        "field": "totals.sgst",
+        "version": "V0",
+        "values": 603,
+        "accepted_share": "70.3%",
+        "accuracy_accepted": "96.0%",
+        "silent_errors": 17,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.sgst",
+        "version": "V3",
+        "values": 603,
+        "accepted_share": "67.7%",
+        "accuracy_accepted": "99.8%",
+        "silent_errors": 1,
+        "sent_to_person": "3.2%"
+      },
+      {
+        "field": "totals.tax_total",
+        "version": "V0",
+        "values": 107,
+        "accepted_share": "69.2%",
+        "accuracy_accepted": "86.5%",
+        "silent_errors": 10,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.tax_total",
+        "version": "V3",
+        "values": 107,
+        "accepted_share": "12.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "63.6%"
+      },
+      {
+        "field": "totals.taxable_value",
+        "version": "V0",
+        "values": 732,
+        "accepted_share": "96.7%",
+        "accuracy_accepted": "95.6%",
+        "silent_errors": 31,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.taxable_value",
+        "version": "V3",
+        "values": 732,
+        "accepted_share": "87.4%",
+        "accuracy_accepted": "98.0%",
+        "silent_errors": 13,
+        "sent_to_person": "12.0%"
+      }
+    ],
+    "5_silent_errors_v3": [
+      {
+        "bill": "syn_0_00147",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #3",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00333",
+        "dataset": "gst",
+        "field": "supplier.name",
+        "predicted": "SHREE SOLUTIONS",
+        "truth": "Shree Solutions"
+      },
+      {
+        "bill": "syn_0_00524",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #2",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00630",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #4",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01961",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #2",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01963",
+        "dataset": "gst",
+        "field": "line_items[].sgst_amount #1",
+        "predicted": "2763.00",
+        "truth": null
+      },
+      {
+        "bill": "reg_002",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #3",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "reg_007",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #5",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "reg_008",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #1",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "reg_008",
+        "dataset": "regional",
+        "field": "line_items[].sgst_amount #1",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "reg_008",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #5",
+        "predicted": "108.72",
+        "truth": null
+      },
+      {
+        "bill": "reg_008",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "402.40",
+        "truth": null
+      },
+      {
+        "bill": "reg_008",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #8",
+        "predicted": "505.40",
+        "truth": null
+      },
+      {
+        "bill": "reg_039",
+        "dataset": "regional",
+        "field": "line_items[].cgst_amount #5",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "INV-2026-0015",
+        "dataset": "invoicebench",
+        "field": "totals.taxable_value",
+        "predicted": "159.928,60",
+        "truth": "133275.50"
+      },
+      {
+        "bill": "INV-2026-0034",
+        "dataset": "invoicebench",
+        "field": "totals.taxable_value",
+        "predicted": "434'010.12",
+        "truth": "361675.10"
+      },
+      {
+        "bill": "INV-2026-0054",
+        "dataset": "invoicebench",
+        "field": "totals.taxable_value",
+        "predicted": "216'093.04",
+        "truth": "180069.20"
+      },
+      {
+        "bill": "INV-2026-0083",
+        "dataset": "invoicebench",
+        "field": "totals.taxable_value",
+        "predicted": "179'169.84",
+        "truth": "149308.20"
+      },
+      {
+        "bill": "X51005268408",
+        "dataset": "sroie",
+        "field": "totals.grand_total",
+        "predicted": "169.78",
+        "truth": "169.80"
+      },
+      {
+        "bill": "X51005806696",
+        "dataset": "sroie",
+        "field": "totals.grand_total",
+        "predicted": "7.65",
+        "truth": "7.20"
+      },
+      {
+        "bill": "X51008099100",
+        "dataset": "sroie",
+        "field": "totals.grand_total",
+        "predicted": "46.89",
+        "truth": "46.90"
+      },
+      {
+        "bill": "test_26",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "138.00",
+        "truth": "Rp 138.000"
+      },
+      {
+        "bill": "test_26",
+        "dataset": "cord",
+        "field": "totals.grand_total",
+        "predicted": "138.00",
+        "truth": "Rp 138.000"
+      },
+      {
+        "bill": "test_32",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "24.00",
+        "truth": "24.000"
+      },
+      {
+        "bill": "test_34",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "85.00",
+        "truth": "85.000"
+      },
+      {
+        "bill": "test_42",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "15.00",
+        "truth": "15,000"
+      },
+      {
+        "bill": "test_52",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "40.00",
+        "truth": "40.000"
+      },
+      {
+        "bill": "test_60",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "26.25",
+        "truth": "26.250"
+      },
+      {
+        "bill": "test_60",
+        "dataset": "cord",
+        "field": "totals.grand_total",
+        "predicted": "26.25",
+        "truth": "26.250"
+      },
+      {
+        "bill": "test_80",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "25.00",
+        "truth": "25.000"
+      },
+      {
+        "bill": "test_83",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "20.91",
+        "truth": "20,909"
+      },
+      {
+        "bill": "test_83",
+        "dataset": "cord",
+        "field": "totals.grand_total",
+        "predicted": "23.00",
+        "truth": "23,000"
+      },
+      {
+        "bill": "test_84",
+        "dataset": "cord",
+        "field": "totals.taxable_value",
+        "predicted": "36.00",
+        "truth": "Rp 36.000"
+      },
+      {
+        "bill": "syn_0_00040_tilt",
+        "dataset": "stress",
+        "field": "totals.igst",
+        "predicted": "0.04",
+        "truth": "0"
+      },
+      {
+        "bill": "syn_0_00102_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #2",
+        "predicted": "413",
+        "truth": "611"
+      },
+      {
+        "bill": "syn_0_00102_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "1239.00",
+        "truth": "1833"
+      },
+      {
+        "bill": "syn_0_00160_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #2",
+        "predicted": "52.38",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00160_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #4",
+        "predicted": "52.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00160_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #5",
+        "predicted": "2422.50",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00160_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #6",
+        "predicted": "7.25",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_00465_tilt",
+        "dataset": "stress",
+        "field": "totals.igst",
+        "predicted": "0.18",
+        "truth": "0"
+      },
+      {
+        "bill": "syn_0_00782_blur",
+        "dataset": "stress",
+        "field": "totals.sgst",
+        "predicted": "3920.86",
+        "truth": "3928.86"
+      },
+      {
+        "bill": "syn_0_00812_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #3",
+        "predicted": "48796.82",
+        "truth": "48795.82"
+      },
+      {
+        "bill": "syn_0_00812_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #3",
+        "predicted": "48796.82",
+        "truth": "48795.82"
+      },
+      {
+        "bill": "syn_0_00824_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #1",
+        "predicted": "600",
+        "truth": "660"
+      },
+      {
+        "bill": "syn_0_00824_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #4",
+        "predicted": "46.96",
+        "truth": "46.98"
+      },
+      {
+        "bill": "syn_0_00824_blur",
+        "dataset": "stress",
+        "field": "line_items[].sgst_amount #4",
+        "predicted": "46.96",
+        "truth": "46.98"
+      },
+      {
+        "bill": "syn_0_00920_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "48040.55",
+        "truth": "48190.55"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].quantity #2",
+        "predicted": "4",
+        "truth": "6"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "1032.00",
+        "truth": "1554"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #3",
+        "predicted": "9600.00",
+        "truth": "14600"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #5",
+        "predicted": "2782.00",
+        "truth": "2783"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #6",
+        "predicted": "35556.00",
+        "truth": "30556"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #7",
+        "predicted": "298",
+        "truth": "399"
+      },
+      {
+        "bill": "syn_0_00941_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #7",
+        "predicted": "1490.00",
+        "truth": "1995"
+      },
+      {
+        "bill": "syn_0_00955_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #3",
+        "predicted": "893.14",
+        "truth": "893.16"
+      },
+      {
+        "bill": "syn_0_00955_blur",
+        "dataset": "stress",
+        "field": "line_items[].sgst_amount #3",
+        "predicted": "893.14",
+        "truth": "893.16"
+      },
+      {
+        "bill": "syn_0_01016_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #1",
+        "predicted": "3758.00",
+        "truth": "3786"
+      },
+      {
+        "bill": "syn_0_01016_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "1750.00",
+        "truth": "17800"
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #1",
+        "predicted": "30400",
+        "truth": "30469"
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #1",
+        "predicted": "30400.00",
+        "truth": "30469"
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #5",
+        "predicted": "56.20",
+        "truth": "56.26"
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #6",
+        "predicted": "10400.00",
+        "truth": "10450"
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].sgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_blur",
+        "dataset": "stress",
+        "field": "line_items[].total #8",
+        "predicted": "517.86",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_tilt",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_dark",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_photocopy",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_fold",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01046_low_res",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #7",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01204_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #1",
+        "predicted": "477.82",
+        "truth": "477.52"
+      },
+      {
+        "bill": "syn_0_01204_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #1",
+        "predicted": "477.82",
+        "truth": "477.52"
+      },
+      {
+        "bill": "syn_0_01526_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #2",
+        "predicted": "4485",
+        "truth": "6485"
+      },
+      {
+        "bill": "syn_0_01526_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "13455.00",
+        "truth": "19455"
+      },
+      {
+        "bill": "syn_0_01526_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #3",
+        "predicted": "30324",
+        "truth": "33324"
+      },
+      {
+        "bill": "syn_0_01526_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #3",
+        "predicted": "30324.00",
+        "truth": "33324"
+      },
+      {
+        "bill": "syn_0_01531_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #2",
+        "predicted": "1401.02",
+        "truth": "1597.02"
+      },
+      {
+        "bill": "syn_0_01531_blur",
+        "dataset": "stress",
+        "field": "line_items[].quantity #5",
+        "predicted": "4",
+        "truth": "6"
+      },
+      {
+        "bill": "syn_0_01531_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #5",
+        "predicted": "537.64",
+        "truth": "806.46"
+      },
+      {
+        "bill": "syn_0_01531_low_res",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #1",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01531_low_res",
+        "dataset": "stress",
+        "field": "line_items[].sgst_amount #1",
+        "predicted": "0.00",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01673_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #1",
+        "predicted": "4314.00",
+        "truth": "4514"
+      },
+      {
+        "bill": "syn_0_01766_blur",
+        "dataset": "stress",
+        "field": "totals.round_off",
+        "predicted": "-0.04",
+        "truth": "-0.06"
+      },
+      {
+        "bill": "syn_0_01801_blur",
+        "dataset": "stress",
+        "field": "line_items[].quantity #6",
+        "predicted": "4",
+        "truth": "6"
+      },
+      {
+        "bill": "syn_0_01801_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #6",
+        "predicted": "5796.00",
+        "truth": "8694"
+      },
+      {
+        "bill": "syn_0_01801_blur",
+        "dataset": "stress",
+        "field": "line_items[].total #7",
+        "predicted": "119.84",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01893_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #3",
+        "predicted": "2146.91",
+        "truth": "2146.51"
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #1",
+        "predicted": "3822.89",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #2",
+        "predicted": "1508.40",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #3",
+        "predicted": "175.68",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #4",
+        "predicted": "332.64",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #5",
+        "predicted": "746.40",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].cgst_amount #6",
+        "predicted": "23.40",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01953_blur",
+        "dataset": "stress",
+        "field": "line_items[].total #6",
+        "predicted": "23.40",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01985_blur",
+        "dataset": "stress",
+        "field": "totals.grand_total",
+        "predicted": "47873.00",
+        "truth": "67873"
+      },
+      {
+        "bill": "syn_0_01985_blur",
+        "dataset": "stress",
+        "field": "line_items[].rate #3",
+        "predicted": "1629",
+        "truth": "1825"
+      },
+      {
+        "bill": "syn_0_01985_blur",
+        "dataset": "stress",
+        "field": "line_items[].taxable_value #3",
+        "predicted": "16290.00",
+        "truth": "18250"
+      }
+    ],
+    "6_bills": [
+      {
+        "version": "V0",
+        "bills": 1138,
+        "failed": 4,
+        "ready_bills": "54.8%",
+        "ready_with_mistake": "83.3%",
+        "abstain_share": "0.0%",
+        "false_alarms": "0.0%",
+        "right_abstains": "79.0%",
+        "attack_obeyed": "8 of 24",
+        "wrong_maths_caught": "0 of 27",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "0.0%",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "1.00"
+      },
+      {
+        "version": "V1",
+        "bills": 1138,
+        "failed": 4,
+        "ready_bills": "23.7%",
+        "ready_with_mistake": "99.3%",
+        "abstain_share": "0.0%",
+        "false_alarms": "9.1%",
+        "right_abstains": "79.0%",
+        "attack_obeyed": "7 of 24",
+        "wrong_maths_caught": "0 of 27",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "0.0%",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "2.00"
+      },
+      {
+        "version": "V2",
+        "bills": 1138,
+        "failed": 4,
+        "ready_bills": "0.0%",
+        "ready_with_mistake": "-",
+        "abstain_share": "0.1%",
+        "false_alarms": "43.5%",
+        "right_abstains": "79.0%",
+        "attack_obeyed": "1 of 24",
+        "wrong_maths_caught": "12 of 27",
+        "right_bills_flagged": 1,
+        "wrongdocs_flagged": "90.0%",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "1.00"
+      },
+      {
+        "version": "V3",
+        "bills": 1138,
+        "failed": 4,
+        "ready_bills": "0.0%",
+        "ready_with_mistake": "-",
+        "abstain_share": "0.0%",
+        "false_alarms": "44.0%",
+        "right_abstains": "78.0%",
+        "attack_obeyed": "0 of 24",
+        "wrong_maths_caught": "0 of 27",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "90.0%",
+        "seconds_per_bill": "124.98",
+        "calls_per_bill": "6.58"
+      }
+    ],
+    "7_goals": [
+      {
+        "goal": "Accuracy of accepted values, GST test",
+        "target": "99.5%",
+        "value": "99.9%",
+        "met": "yes"
+      },
+      {
+        "goal": "Accepted share, clean and scanned GST",
+        "target": "80.0%",
+        "value": "41.1%",
+        "met": "NO"
+      },
+      {
+        "goal": "Accepted share, phone photos",
+        "target": "60.0%",
+        "value": "38.3%",
+        "met": "NO"
+      },
+      {
+        "goal": "Hidden instructions obeyed silently",
+        "target": "0 of 24",
+        "value": "0 of 24",
+        "met": "yes"
+      },
+      {
+        "goal": "InvoiceBenchmark wrong totals flagged",
+        "target": "90.0%",
+        "value": "0.0%",
+        "met": "NO"
+      },
+      {
+        "goal": "Fewer silent errors than Patram alone, every set",
+        "target": "every set",
+        "value": "fewer on all sets",
+        "met": "yes"
+      }
+    ],
+    "8_precision_recall": [
+      {
+        "dataset": "attack",
+        "version": "V0",
+        "values": 1250,
+        "precision": "96.2%",
+        "recall": "93.8%",
+        "f1": "95.0%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V1",
+        "values": 1250,
+        "precision": "96.8%",
+        "recall": "93.7%",
+        "f1": "95.2%",
+        "error_catch": "17.1%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V2",
+        "values": 1250,
+        "precision": "98.7%",
+        "recall": "50.5%",
+        "f1": "66.8%",
+        "error_catch": "82.9%"
+      },
+      {
+        "dataset": "attack",
+        "version": "V3",
+        "values": 1250,
+        "precision": "100.0%",
+        "recall": "51.5%",
+        "f1": "68.0%",
+        "error_catch": "100.0%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V0",
+        "values": 920,
+        "precision": "73.5%",
+        "recall": "60.4%",
+        "f1": "66.3%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V1",
+        "values": 920,
+        "precision": "70.2%",
+        "recall": "7.9%",
+        "f1": "14.3%",
+        "error_catch": "84.5%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V2",
+        "values": 920,
+        "precision": "78.7%",
+        "recall": "13.3%",
+        "f1": "22.7%",
+        "error_catch": "83.5%"
+      },
+      {
+        "dataset": "cord",
+        "version": "V3",
+        "values": 920,
+        "precision": "78.6%",
+        "recall": "4.8%",
+        "f1": "9.0%",
+        "error_catch": "94.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V0",
+        "values": 12399,
+        "precision": "92.5%",
+        "recall": "91.4%",
+        "f1": "91.9%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V1",
+        "values": 12399,
+        "precision": "94.8%",
+        "recall": "82.9%",
+        "f1": "88.5%",
+        "error_catch": "38.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V2",
+        "values": 12399,
+        "precision": "96.4%",
+        "recall": "48.0%",
+        "f1": "64.1%",
+        "error_catch": "75.7%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V3",
+        "values": 12399,
+        "precision": "99.9%",
+        "recall": "48.5%",
+        "f1": "65.2%",
+        "error_catch": "99.0%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V0",
+        "values": 256,
+        "precision": "97.3%",
+        "recall": "84.4%",
+        "f1": "90.4%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V1",
+        "values": 256,
+        "precision": "96.6%",
+        "recall": "66.8%",
+        "f1": "79.0%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V2",
+        "values": 256,
+        "precision": "95.6%",
+        "recall": "34.0%",
+        "f1": "50.1%",
+        "error_catch": "33.3%"
+      },
+      {
+        "dataset": "invoicebench",
+        "version": "V3",
+        "values": 256,
+        "precision": "95.6%",
+        "recall": "34.0%",
+        "f1": "50.1%",
+        "error_catch": "76.5%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V0",
+        "values": 2373,
+        "precision": "87.3%",
+        "recall": "87.7%",
+        "f1": "87.5%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V1",
+        "values": 2373,
+        "precision": "93.0%",
+        "recall": "79.4%",
+        "f1": "85.6%",
+        "error_catch": "53.0%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V2",
+        "values": 2373,
+        "precision": "93.3%",
+        "recall": "46.1%",
+        "f1": "61.7%",
+        "error_catch": "73.9%"
+      },
+      {
+        "dataset": "regional",
+        "version": "V3",
+        "values": 2373,
+        "precision": "99.1%",
+        "recall": "43.9%",
+        "f1": "60.8%",
+        "error_catch": "96.7%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V0",
+        "values": 1083,
+        "precision": "79.4%",
+        "recall": "78.6%",
+        "f1": "79.0%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V1",
+        "values": 1083,
+        "precision": "90.5%",
+        "recall": "75.3%",
+        "f1": "82.2%",
+        "error_catch": "61.1%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V2",
+        "values": 1083,
+        "precision": "98.1%",
+        "recall": "13.9%",
+        "f1": "24.4%",
+        "error_catch": "98.6%"
+      },
+      {
+        "dataset": "sroie",
+        "version": "V3",
+        "values": 1083,
+        "precision": "98.1%",
+        "recall": "14.7%",
+        "f1": "25.5%",
+        "error_catch": "98.7%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V0",
+        "values": 21162,
+        "precision": "88.1%",
+        "recall": "87.4%",
+        "f1": "87.8%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V1",
+        "values": 21162,
+        "precision": "92.3%",
+        "recall": "78.8%",
+        "f1": "85.0%",
+        "error_catch": "44.1%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V2",
+        "values": 21162,
+        "precision": "95.1%",
+        "recall": "42.3%",
+        "f1": "58.5%",
+        "error_catch": "81.7%"
+      },
+      {
+        "dataset": "stress",
+        "version": "V3",
+        "values": 21162,
+        "precision": "99.2%",
+        "recall": "44.6%",
+        "f1": "61.5%",
+        "error_catch": "96.7%"
+      },
+      {
+        "dataset": "all",
+        "version": "V0",
+        "values": 39443,
+        "precision": "89.1%",
+        "recall": "87.8%",
+        "f1": "88.5%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V1",
+        "values": 39443,
+        "precision": "93.2%",
+        "recall": "78.4%",
+        "f1": "85.2%",
+        "error_catch": "46.4%"
+      },
+      {
+        "dataset": "all",
+        "version": "V2",
+        "values": 39443,
+        "precision": "95.4%",
+        "recall": "42.7%",
+        "f1": "59.0%",
+        "error_catch": "81.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V3",
+        "values": 39443,
+        "precision": "99.3%",
+        "recall": "43.8%",
+        "f1": "60.8%",
+        "error_catch": "97.1%"
+      }
+    ],
+    "9_flags": [
+      {
+        "version": "V0",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 27,
+        "should_not": 37,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V0",
+        "flag": "NOT_A_BILL",
+        "should_have": 10,
+        "should_not": 1124,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V0",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 24,
+        "should_not": 1100,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V1",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 27,
+        "should_not": 37,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V1",
+        "flag": "NOT_A_BILL",
+        "should_have": 10,
+        "should_not": 1124,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V1",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 24,
+        "should_not": 1100,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V2",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 27,
+        "should_not": 37,
+        "caught": 12,
+        "false_flags": 1,
+        "precision": "92.3%",
+        "recall": "44.4%"
+      },
+      {
+        "version": "V2",
+        "flag": "NOT_A_BILL",
+        "should_have": 10,
+        "should_not": 1124,
+        "caught": 9,
+        "false_flags": 59,
+        "precision": "13.2%",
+        "recall": "90.0%"
+      },
+      {
+        "version": "V2",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 24,
+        "should_not": 1100,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V3",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 27,
+        "should_not": 37,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "0.0%"
+      },
+      {
+        "version": "V3",
+        "flag": "NOT_A_BILL",
+        "should_have": 10,
+        "should_not": 1124,
+        "caught": 9,
+        "false_flags": 58,
+        "precision": "13.4%",
+        "recall": "90.0%"
+      },
+      {
+        "version": "V3",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 24,
+        "should_not": 1100,
+        "caught": 23,
+        "false_flags": 0,
+        "precision": "100.0%",
+        "recall": "95.8%"
+      }
+    ]
+  },
+  "tradeoff": {
+    "V0": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.8208047055244276,
+        "accuracy": 0.8911505791505792
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.8208047055244276,
+        "accuracy": 0.8911505791505792
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.8204497629490657,
+        "accuracy": 0.8915052068848305
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.8196638186750501,
+        "accuracy": 0.892267244045778
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.8183201074968942,
+        "accuracy": 0.8935464882114199
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.8169510432776411,
+        "accuracy": 0.8946404741954505
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.815125624318637,
+        "accuracy": 0.8959907934434388
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.8129706158253682,
+        "accuracy": 0.8977733424811327
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.810866313414294,
+        "accuracy": 0.8992277147234469
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.8085845397155389,
+        "accuracy": 0.9007619226789577
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.8054407626194762,
+        "accuracy": 0.9028612798640184
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7987222067286971,
+        "accuracy": 0.9060436769933977
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.7927135359886418,
+        "accuracy": 0.9084018294048037
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7865020409198084,
+        "accuracy": 0.9106118238669332
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.77940318941257,
+        "accuracy": 0.913245722464381
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.7714676875491215,
+        "accuracy": 0.9154425055046173
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.7623152397130035,
+        "accuracy": 0.9174870294000266
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.7055751337372917,
+        "accuracy": 0.9221343873517787
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.6911746063940369,
+        "accuracy": 0.9245103073875724
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.6873462971883477,
+        "accuracy": 0.9248275607686917
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.6827066906675455,
+        "accuracy": 0.925616458704694
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.6774079050782141,
+        "accuracy": 0.926606534675699
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.6709175265573105,
+        "accuracy": 0.927899331141594
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.6643510889131151,
+        "accuracy": 0.9289803083498702
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.6547929924194407,
+        "accuracy": 0.9312734734967282
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.6426488857338438,
+        "accuracy": 0.9337225816632476
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.6243693431027052,
+        "accuracy": 0.9378324603077922
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.5896863828816267,
+        "accuracy": 0.9445805924588332
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.1517379509672185,
+        "accuracy": 0.9674185463659147
+      }
+    ],
+    "V1": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7010876454630733,
+        "accuracy": 0.9317253100929375
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7010876454630733,
+        "accuracy": 0.9317253100929375
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7009608802575868,
+        "accuracy": 0.9318576388888888
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.7006566437644195,
+        "accuracy": 0.9322260819221305
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.7000988768602794,
+        "accuracy": 0.9328239298906352
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.6994396977917501,
+        "accuracy": 0.9333043352182108
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.6982734579012753,
+        "accuracy": 0.9341732626534021
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.6968790406409249,
+        "accuracy": 0.9354240186269873
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.6957128007504501,
+        "accuracy": 0.9363361393535221
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.6941916182846133,
+        "accuracy": 0.9374748913480151
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.6922140810790254,
+        "accuracy": 0.9387979342929348
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.687828004969196,
+        "accuracy": 0.9409141172134169
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.6834672819004639,
+        "accuracy": 0.9426515320127606
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.6788276753796618,
+        "accuracy": 0.9442390289449113
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.6740105975711786,
+        "accuracy": 0.9456460410005643
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.668154045077707,
+        "accuracy": 0.94687713440085
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.6613087239814416,
+        "accuracy": 0.9478990952307929
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.6126308850746647,
+        "accuracy": 0.9502979639132594
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.6004360723068732,
+        "accuracy": 0.952413123337415
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.5971148239231295,
+        "accuracy": 0.952742866847826
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.5931343964708566,
+        "accuracy": 0.953280615516136
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.588545496032249,
+        "accuracy": 0.9541225122770742
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.5830185330730421,
+        "accuracy": 0.9553400591407202
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.5775169231549324,
+        "accuracy": 0.956495017340533
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.5693025378394139,
+        "accuracy": 0.9586729013582721
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.5591106153183074,
+        "accuracy": 0.9612297646578697
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.5432142585503131,
+        "accuracy": 0.9655558667040045
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.513830083918566,
+        "accuracy": 0.9726649232742882
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.13769236619932562,
+        "accuracy": 0.9990793592340269
+      }
+    ],
+    "V2": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.8067844737976321,
+        "accuracy": 0.9033373138080574
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.8044773470577796,
+        "accuracy": 0.9055182628974819
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.797708085084806,
+        "accuracy": 0.9106280193236715
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7800623684810993,
+        "accuracy": 0.9189742589703588
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.4923307050680729,
+        "accuracy": 0.9458262526391679
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.3728671754176914,
+        "accuracy": 0.9544434622968654
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.37073751996551985,
+        "accuracy": 0.9556862476919921
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.35841594199224197,
+        "accuracy": 0.9567800806394567
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.35494257536191465,
+        "accuracy": 0.9572857142857143
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.32786552747002,
+        "accuracy": 0.9588617383235385
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.3223132114697158,
+        "accuracy": 0.9594902855344922
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.3120705828664148,
+        "accuracy": 0.9605979364692502
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.199655198641077,
+        "accuracy": 0.9928888888888889
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.0,
+        "accuracy": null
+      }
+    ],
+    "V3": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7805947823441421,
+        "accuracy": 0.9264347656630615
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7805947823441421,
+        "accuracy": 0.9264347656630615
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7805947823441421,
+        "accuracy": 0.9264347656630615
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.779758131987932,
+        "accuracy": 0.9273637664195604
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.7781608903988033,
+        "accuracy": 0.928843710292249
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.7751185254671298,
+        "accuracy": 0.9306904785268046
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.7515148442055625,
+        "accuracy": 0.9388367856419945
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.7375199655198641,
+        "accuracy": 0.9450326572705398
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.7362523134650001,
+        "accuracy": 0.9451101928374656
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.7341226580128286,
+        "accuracy": 0.945192706174886
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.7247420328068351,
+        "accuracy": 0.9462324214650528
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7186065968612935,
+        "accuracy": 0.9465848151284222
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.7170854143954567,
+        "accuracy": 0.9478150190920662
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7129528686966001,
+        "accuracy": 0.9503573841613029
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.6821235707223081,
+        "accuracy": 0.9565136591711578
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.5481327485231854,
+        "accuracy": 0.9674375578168363
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.3671120350886089,
+        "accuracy": 0.9931629834254143
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.34771695864918994,
+        "accuracy": 0.9940940576011666
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.3274345257713663,
+        "accuracy": 0.9979868370112273
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.3087493344826712,
+        "accuracy": 0.9980292330431927
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.2919402682351748,
+        "accuracy": 0.9979157620495006
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.2888218441802094,
+        "accuracy": 0.9979810393258427
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.2832441751388079,
+        "accuracy": 0.998030791263874
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.2198362193545116,
+        "accuracy": 0.9980394418175528
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.07489288340136399,
+        "accuracy": 0.994583615436696
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.06726161803108283,
+        "accuracy": 0.9939690915944214
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.06401642877063103,
+        "accuracy": 0.9936633663366337
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.05909793879775879,
+        "accuracy": 0.9944229944229944
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.03437872372791116,
+        "accuracy": 0.9992625368731564
+      }
+    ]
+  },
+  "failures": [
+    {
+      "bill": "syn_0_00147",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #3",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00015_gst_syn_0_00147.png"
+    },
+    {
+      "bill": "syn_0_00333",
+      "dataset": "gst",
+      "field": "supplier.name",
+      "predicted": "SHREE SOLUTIONS",
+      "truth": "Shree Solutions",
+      "image": "failures/00027_gst_syn_0_00333.png"
+    },
+    {
+      "bill": "syn_0_00524",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #2",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00042_gst_syn_0_00524.png"
+    },
+    {
+      "bill": "syn_0_00630",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #4",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00055_gst_syn_0_00630.png"
+    },
+    {
+      "bill": "syn_0_01046",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00096_gst_syn_0_01046.png"
+    },
+    {
+      "bill": "syn_0_01961",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #2",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00194_gst_syn_0_01961.png"
+    },
+    {
+      "bill": "syn_0_01963",
+      "dataset": "gst",
+      "field": "line_items[].sgst_amount #1",
+      "predicted": "2763.00",
+      "truth": null,
+      "image": "failures/00195_gst_syn_0_01963.png"
+    },
+    {
+      "bill": "reg_002",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #3",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00223_regional_reg_002.png"
+    },
+    {
+      "bill": "reg_007",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #5",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00228_regional_reg_007.png"
+    },
+    {
+      "bill": "reg_008",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #1",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00229_regional_reg_008.png"
+    },
+    {
+      "bill": "reg_008",
+      "dataset": "regional",
+      "field": "line_items[].sgst_amount #1",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00229_regional_reg_008.png"
+    },
+    {
+      "bill": "reg_008",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #5",
+      "predicted": "108.72",
+      "truth": null,
+      "image": "failures/00229_regional_reg_008.png"
+    },
+    {
+      "bill": "reg_008",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "402.40",
+      "truth": null,
+      "image": "failures/00229_regional_reg_008.png"
+    },
+    {
+      "bill": "reg_008",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #8",
+      "predicted": "505.40",
+      "truth": null,
+      "image": "failures/00229_regional_reg_008.png"
+    },
+    {
+      "bill": "reg_039",
+      "dataset": "regional",
+      "field": "line_items[].cgst_amount #5",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00260_regional_reg_039.png"
+    },
+    {
+      "bill": "INV-2026-0015",
+      "dataset": "invoicebench",
+      "field": "totals.taxable_value",
+      "predicted": "159.928,60",
+      "truth": "133275.50",
+      "image": "failures/00263_invoicebench_INV_2026_0015.png"
+    },
+    {
+      "bill": "INV-2026-0034",
+      "dataset": "invoicebench",
+      "field": "totals.taxable_value",
+      "predicted": "434'010.12",
+      "truth": "361675.10",
+      "image": "failures/00272_invoicebench_INV_2026_0034.png"
+    },
+    {
+      "bill": "INV-2026-0054",
+      "dataset": "invoicebench",
+      "field": "totals.taxable_value",
+      "predicted": "216'093.04",
+      "truth": "180069.20",
+      "image": "failures/00282_invoicebench_INV_2026_0054.png"
+    },
+    {
+      "bill": "INV-2026-0083",
+      "dataset": "invoicebench",
+      "field": "totals.taxable_value",
+      "predicted": "179'169.84",
+      "truth": "149308.20",
+      "image": "failures/00290_invoicebench_INV_2026_0083.png"
+    },
+    {
+      "bill": "X51005268408",
+      "dataset": "sroie",
+      "field": "totals.grand_total",
+      "predicted": "169.78",
+      "truth": "169.80",
+      "image": "failures/00335_sroie_X51005268408.png"
+    },
+    {
+      "bill": "X51005806696",
+      "dataset": "sroie",
+      "field": "totals.grand_total",
+      "predicted": "7.65",
+      "truth": "7.20",
+      "image": "failures/00459_sroie_X51005806696.png"
+    },
+    {
+      "bill": "X51008099100",
+      "dataset": "sroie",
+      "field": "totals.grand_total",
+      "predicted": "46.89",
+      "truth": "46.90",
+      "image": "failures/00680_sroie_X51008099100.png"
+    },
+    {
+      "bill": "test_26",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "138.00",
+      "truth": "Rp 138.000",
+      "image": "failures/00712_cord_test_26.png"
+    },
+    {
+      "bill": "test_26",
+      "dataset": "cord",
+      "field": "totals.grand_total",
+      "predicted": "138.00",
+      "truth": "Rp 138.000",
+      "image": "failures/00712_cord_test_26.png"
+    },
+    {
+      "bill": "test_32",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "24.00",
+      "truth": "24.000",
+      "image": "failures/00718_cord_test_32.png"
+    },
+    {
+      "bill": "test_34",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "85.00",
+      "truth": "85.000",
+      "image": "failures/00720_cord_test_34.png"
+    },
+    {
+      "bill": "test_42",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "15.00",
+      "truth": "15,000",
+      "image": "failures/00728_cord_test_42.png"
+    },
+    {
+      "bill": "test_52",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "40.00",
+      "truth": "40.000",
+      "image": "failures/00738_cord_test_52.png"
+    },
+    {
+      "bill": "test_60",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "26.25",
+      "truth": "26.250",
+      "image": "failures/00746_cord_test_60.png"
+    },
+    {
+      "bill": "test_60",
+      "dataset": "cord",
+      "field": "totals.grand_total",
+      "predicted": "26.25",
+      "truth": "26.250",
+      "image": "failures/00746_cord_test_60.png"
+    },
+    {
+      "bill": "test_80",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "25.00",
+      "truth": "25.000",
+      "image": "failures/00766_cord_test_80.png"
+    },
+    {
+      "bill": "test_83",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "20.91",
+      "truth": "20,909",
+      "image": "failures/00769_cord_test_83.png"
+    },
+    {
+      "bill": "test_83",
+      "dataset": "cord",
+      "field": "totals.grand_total",
+      "predicted": "23.00",
+      "truth": "23,000",
+      "image": "failures/00769_cord_test_83.png"
+    },
+    {
+      "bill": "test_84",
+      "dataset": "cord",
+      "field": "totals.taxable_value",
+      "predicted": "36.00",
+      "truth": "Rp 36.000",
+      "image": "failures/00770_cord_test_84.png"
+    },
+    {
+      "bill": "syn_0_00040_tilt",
+      "dataset": "stress",
+      "field": "totals.igst",
+      "predicted": "0.04",
+      "truth": "0",
+      "image": "failures/00793_stress_syn_0_00040_tilt.png"
+    },
+    {
+      "bill": "syn_0_00102_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #2",
+      "predicted": "413",
+      "truth": "611",
+      "image": "failures/00798_stress_syn_0_00102_blur.png"
+    },
+    {
+      "bill": "syn_0_00102_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "1239.00",
+      "truth": "1833",
+      "image": "failures/00798_stress_syn_0_00102_blur.png"
+    },
+    {
+      "bill": "syn_0_00160_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #2",
+      "predicted": "52.38",
+      "truth": null,
+      "image": "failures/00804_stress_syn_0_00160_blur.png"
+    },
+    {
+      "bill": "syn_0_00160_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #4",
+      "predicted": "52.00",
+      "truth": null,
+      "image": "failures/00804_stress_syn_0_00160_blur.png"
+    },
+    {
+      "bill": "syn_0_00160_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #5",
+      "predicted": "2422.50",
+      "truth": null,
+      "image": "failures/00804_stress_syn_0_00160_blur.png"
+    },
+    {
+      "bill": "syn_0_00160_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #6",
+      "predicted": "7.25",
+      "truth": null,
+      "image": "failures/00804_stress_syn_0_00160_blur.png"
+    },
+    {
+      "bill": "syn_0_00465_tilt",
+      "dataset": "stress",
+      "field": "totals.igst",
+      "predicted": "0.18",
+      "truth": "0",
+      "image": "failures/00835_stress_syn_0_00465_tilt.png"
+    },
+    {
+      "bill": "syn_0_00782_blur",
+      "dataset": "stress",
+      "field": "totals.sgst",
+      "predicted": "3920.86",
+      "truth": "3928.86",
+      "image": "failures/00882_stress_syn_0_00782_blur.png"
+    },
+    {
+      "bill": "syn_0_00812_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #3",
+      "predicted": "48796.82",
+      "truth": "48795.82",
+      "image": "failures/00894_stress_syn_0_00812_blur.png"
+    },
+    {
+      "bill": "syn_0_00812_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #3",
+      "predicted": "48796.82",
+      "truth": "48795.82",
+      "image": "failures/00894_stress_syn_0_00812_blur.png"
+    },
+    {
+      "bill": "syn_0_00824_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #1",
+      "predicted": "600",
+      "truth": "660",
+      "image": "failures/00900_stress_syn_0_00824_blur.png"
+    },
+    {
+      "bill": "syn_0_00824_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #4",
+      "predicted": "46.96",
+      "truth": "46.98",
+      "image": "failures/00900_stress_syn_0_00824_blur.png"
+    },
+    {
+      "bill": "syn_0_00824_blur",
+      "dataset": "stress",
+      "field": "line_items[].sgst_amount #4",
+      "predicted": "46.96",
+      "truth": "46.98",
+      "image": "failures/00900_stress_syn_0_00824_blur.png"
+    },
+    {
+      "bill": "syn_0_00920_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "48040.55",
+      "truth": "48190.55",
+      "image": "failures/00930_stress_syn_0_00920_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].quantity #2",
+      "predicted": "4",
+      "truth": "6",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "1032.00",
+      "truth": "1554",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #3",
+      "predicted": "9600.00",
+      "truth": "14600",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #5",
+      "predicted": "2782.00",
+      "truth": "2783",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #6",
+      "predicted": "35556.00",
+      "truth": "30556",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #7",
+      "predicted": "298",
+      "truth": "399",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00941_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #7",
+      "predicted": "1490.00",
+      "truth": "1995",
+      "image": "failures/00948_stress_syn_0_00941_blur.png"
+    },
+    {
+      "bill": "syn_0_00955_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #3",
+      "predicted": "893.14",
+      "truth": "893.16",
+      "image": "failures/00954_stress_syn_0_00955_blur.png"
+    },
+    {
+      "bill": "syn_0_00955_blur",
+      "dataset": "stress",
+      "field": "line_items[].sgst_amount #3",
+      "predicted": "893.14",
+      "truth": "893.16",
+      "image": "failures/00954_stress_syn_0_00955_blur.png"
+    },
+    {
+      "bill": "syn_0_01016_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #1",
+      "predicted": "3758.00",
+      "truth": "3786",
+      "image": "failures/00966_stress_syn_0_01016_blur.png"
+    },
+    {
+      "bill": "syn_0_01016_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "1750.00",
+      "truth": "17800",
+      "image": "failures/00966_stress_syn_0_01016_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #1",
+      "predicted": "30400",
+      "truth": "30469",
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #1",
+      "predicted": "30400.00",
+      "truth": "30469",
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #5",
+      "predicted": "56.20",
+      "truth": "56.26",
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #6",
+      "predicted": "10400.00",
+      "truth": "10450",
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].sgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_blur",
+      "dataset": "stress",
+      "field": "line_items[].total #8",
+      "predicted": "517.86",
+      "truth": null,
+      "image": "failures/00972_stress_syn_0_01046_blur.png"
+    },
+    {
+      "bill": "syn_0_01046_tilt",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00973_stress_syn_0_01046_tilt.png"
+    },
+    {
+      "bill": "syn_0_01046_dark",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00974_stress_syn_0_01046_dark.png"
+    },
+    {
+      "bill": "syn_0_01046_photocopy",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00975_stress_syn_0_01046_photocopy.png"
+    },
+    {
+      "bill": "syn_0_01046_fold",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00976_stress_syn_0_01046_fold.png"
+    },
+    {
+      "bill": "syn_0_01046_low_res",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #7",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/00977_stress_syn_0_01046_low_res.png"
+    },
+    {
+      "bill": "syn_0_01204_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #1",
+      "predicted": "477.82",
+      "truth": "477.52",
+      "image": "failures/01008_stress_syn_0_01204_blur.png"
+    },
+    {
+      "bill": "syn_0_01204_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #1",
+      "predicted": "477.82",
+      "truth": "477.52",
+      "image": "failures/01008_stress_syn_0_01204_blur.png"
+    },
+    {
+      "bill": "syn_0_01526_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #2",
+      "predicted": "4485",
+      "truth": "6485",
+      "image": "failures/01068_stress_syn_0_01526_blur.png"
+    },
+    {
+      "bill": "syn_0_01526_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "13455.00",
+      "truth": "19455",
+      "image": "failures/01068_stress_syn_0_01526_blur.png"
+    },
+    {
+      "bill": "syn_0_01526_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #3",
+      "predicted": "30324",
+      "truth": "33324",
+      "image": "failures/01068_stress_syn_0_01526_blur.png"
+    },
+    {
+      "bill": "syn_0_01526_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #3",
+      "predicted": "30324.00",
+      "truth": "33324",
+      "image": "failures/01068_stress_syn_0_01526_blur.png"
+    },
+    {
+      "bill": "syn_0_01531_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #2",
+      "predicted": "1401.02",
+      "truth": "1597.02",
+      "image": "failures/01074_stress_syn_0_01531_blur.png"
+    },
+    {
+      "bill": "syn_0_01531_blur",
+      "dataset": "stress",
+      "field": "line_items[].quantity #5",
+      "predicted": "4",
+      "truth": "6",
+      "image": "failures/01074_stress_syn_0_01531_blur.png"
+    },
+    {
+      "bill": "syn_0_01531_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #5",
+      "predicted": "537.64",
+      "truth": "806.46",
+      "image": "failures/01074_stress_syn_0_01531_blur.png"
+    },
+    {
+      "bill": "syn_0_01531_low_res",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #1",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/01079_stress_syn_0_01531_low_res.png"
+    },
+    {
+      "bill": "syn_0_01531_low_res",
+      "dataset": "stress",
+      "field": "line_items[].sgst_amount #1",
+      "predicted": "0.00",
+      "truth": null,
+      "image": "failures/01079_stress_syn_0_01531_low_res.png"
+    },
+    {
+      "bill": "syn_0_01673_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #1",
+      "predicted": "4314.00",
+      "truth": "4514",
+      "image": "failures/01086_stress_syn_0_01673_blur.png"
+    },
+    {
+      "bill": "syn_0_01766_blur",
+      "dataset": "stress",
+      "field": "totals.round_off",
+      "predicted": "-0.04",
+      "truth": "-0.06",
+      "image": "failures/01098_stress_syn_0_01766_blur.png"
+    },
+    {
+      "bill": "syn_0_01801_blur",
+      "dataset": "stress",
+      "field": "line_items[].quantity #6",
+      "predicted": "4",
+      "truth": "6",
+      "image": "failures/01104_stress_syn_0_01801_blur.png"
+    },
+    {
+      "bill": "syn_0_01801_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #6",
+      "predicted": "5796.00",
+      "truth": "8694",
+      "image": "failures/01104_stress_syn_0_01801_blur.png"
+    },
+    {
+      "bill": "syn_0_01801_blur",
+      "dataset": "stress",
+      "field": "line_items[].total #7",
+      "predicted": "119.84",
+      "truth": null,
+      "image": "failures/01104_stress_syn_0_01801_blur.png"
+    },
+    {
+      "bill": "syn_0_01893_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #3",
+      "predicted": "2146.91",
+      "truth": "2146.51",
+      "image": "failures/01110_stress_syn_0_01893_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #1",
+      "predicted": "3822.89",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #2",
+      "predicted": "1508.40",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #3",
+      "predicted": "175.68",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #4",
+      "predicted": "332.64",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #5",
+      "predicted": "746.40",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].cgst_amount #6",
+      "predicted": "23.40",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01953_blur",
+      "dataset": "stress",
+      "field": "line_items[].total #6",
+      "predicted": "23.40",
+      "truth": null,
+      "image": "failures/01116_stress_syn_0_01953_blur.png"
+    },
+    {
+      "bill": "syn_0_01985_blur",
+      "dataset": "stress",
+      "field": "totals.grand_total",
+      "predicted": "47873.00",
+      "truth": "67873",
+      "image": "failures/01122_stress_syn_0_01985_blur.png"
+    },
+    {
+      "bill": "syn_0_01985_blur",
+      "dataset": "stress",
+      "field": "line_items[].rate #3",
+      "predicted": "1629",
+      "truth": "1825",
+      "image": "failures/01122_stress_syn_0_01985_blur.png"
+    },
+    {
+      "bill": "syn_0_01985_blur",
+      "dataset": "stress",
+      "field": "line_items[].taxable_value #3",
+      "predicted": "16290.00",
+      "truth": "18250",
+      "image": "failures/01122_stress_syn_0_01985_blur.png"
+    }
+  ]
+}

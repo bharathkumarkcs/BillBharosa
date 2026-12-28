@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="38 20 248 248" role="img" aria-label="BillBharosa"><title>BillBharosa</title><defs>
+ <linearGradient id="main" x1="4%" y1="4%" x2="100%" y2="100%">
+  <stop offset="0" stop-color="#6556F0"/><stop offset=".5" stop-color="#4F46E5"/><stop offset="1" stop-color="#3730A3"/>
+ </linearGradient>
+ <linearGradient id="ribbon" x1="5%" y1="10%" x2="90%" y2="95%">
+  <stop offset="0" stop-color="#4F46E5"/><stop offset=".56" stop-color="#2563EB"/><stop offset="1" stop-color="#0891B2"/>
+ </linearGradient>
+ <linearGradient id="echo" x1="0%" y1="0%" x2="100%" y2="100%">
+  <stop offset="0" stop-color="#38C8D8"/><stop offset="1" stop-color="#0891B2"/>
+ </linearGradient>
+ <clipPath id="monogram-clip">
+  <path d="M40 19H85C112 19 130 34 130 54C130 66 125 74 116 81C135 86 146 99 146 117C146 141 127 153 99 153H83L72 145L61 153L50 145L39 153H37C28 153 23 147 23 138V36C23 26 30 19 40 19Z"/>
+ </clipPath>
+ <mask id="monogram-counter">
+  <rect width="170" height="170" fill="white"/>
+  <path d="M48 43H82C94 43 101 48 101 56S94 69 82 69H48Z" fill="black"/>
+  <path d="M49 105L69 123L116 89" fill="none" stroke="black" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ </mask>
+</defs><g transform="translate(32 22) scale(1.52)"><g>
+ <path d="M19 118V29Q19 13 35 13H76" fill="none" stroke="url(#echo)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <g mask="url(#monogram-counter)">
+  <path fill="url(#main)" d="M40 19H85C112 19 130 34 130 54C130 66 125 74 116 81C135 86 146 99 146 117C146 141 127 153 99 153H83L72 145L61 153L50 145L39 153H37C28 153 23 147 23 138V36C23 26 30 19 40 19Z"/>
+  <g clip-path="url(#monogram-clip)">
+   <path d="M14 139C59 118 87 89 120 77C145 68 158 72 175 80V170H14Z" fill="url(#ribbon)"/>
+   <path d="M90 147L154 103V160H90Z" fill="#0891B2" opacity=".35"/>
+  </g>
+ </g>
+ <path d="M139 12Q141 24 153 27Q141 30 139 42Q136 30 124 27Q136 24 139 12Z" fill="#0891B2"/>
+</g></g></svg>

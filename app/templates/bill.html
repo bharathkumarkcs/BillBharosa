@@ -1,137 +1,263 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, state_badge, steps %}
 {% set nav = "bill" %}
+{% set pass_mark = bill.versions.pass_mark %}
+{% set FLAG_WORDS = {
+  "NOT_A_BILL": "This page does not look like a bill or a receipt.",
+  "DUPLICATE_BILL": "The same supplier, bill number and financial year already exist.",
+  "SUSPICIOUS_TEXT": "This bill has text that looks like an instruction to the software.",
+  "BILL_MATHS_WRONG": "All readings agree, but the bill itself does not add up."} %}
 {% block title %}Check bill {{ bill.bill_id }}{% endblock %}
+{# The API sends NOT_ON_BILL as "abstain" (D-004). It is the abstain of a value that is
+   not needed and that no read called unreadable. #}
+{% macro not_on_bill(v) -%}{% if v.status == "abstain" and not v.needed and v.reason_code != "UNREADABLE" %}1{% endif %}{%- endmacro %}
 {% macro label(v) -%}
-  {%- if v.human_status == "CONFIRMED" -%}<span class="label green">Confirmed</span>
-  {%- elif v.human_status == "CORRECTED" -%}<span class="label green">Corrected</span>
-  {%- elif v.human_status == "UNREADABLE" -%}<span class="label grey">Can't read</span>
-  {%- else -%}{% set w = label_words[v.status] %}<span class="label {{ w[1] }}">{{ w[0] }}</span>{%- endif -%}
+  {%- if v.human_status == "CONFIRMED" -%}<span data-by="person" class="label green">Confirmed</span>
+  {%- elif v.human_status == "CORRECTED" -%}<span data-by="person" class="label green">Corrected</span>
+  {%- elif v.human_status == "UNREADABLE" -%}<span data-by="person" class="label purple">Can&#39;t read</span>
+  {%- elif not_on_bill(v) -%}<span class="label grey">Not on bill</span>
+  {%- else -%}{% set w = label_words[v.status] %}<span class="label {{ 'purple' if v.status == 'abstain' else w[1] }}">{{ w[0] }}</span>{%- endif -%}
+{%- endmacro %}
+{% macro meter(v) -%}
+  {%- if v.points is not none and not not_on_bill(v) -%}
+  <span class="meter" title="{{ '%.1f' | format(v.points) }} of 100 points. The pass mark is {{ '%g' | format(pass_mark) }}.">
+    <span class="meter-bar" aria-hidden="true"><i class="{{ 'pass' if v.points >= pass_mark }}" style="width:{{ [[v.points, 0] | max, 100] | min }}%"></i><b style="left:{{ pass_mark }}%"></b></span>{{ "%.1f" | format(v.points) }}<span class="sr"> points</span></span>
+  {%- endif -%}
 {%- endmacro %}
 {% macro value_text(v) -%}{{ shown(v.field, v.final_value if v.human_status == "CORRECTED" else v.value) }}{%- endmacro %}
+{% macro field_name(f, n=None) -%}{{ f | words(n) | replace("Cgst", "CGST") | replace("Sgst", "SGST") | replace("Igst", "IGST") | replace("gstin", "GSTIN") }}{%- endmacro %}
+{% macro section(title, rows) %}
+<section class="card vsec">
+  <h2>{{ title }}</h2>
+  <ul class="vlist">
+    {% for v in rows %}
+    <li data-value="{{ v.value_id }}" data-part="{{ v.part }}" class="vrow{% if v.doubtful %} doubtful{% endif %}"
+        {% if v.points is not none and not not_on_bill(v) %}title="{{ '%.1f' | format(v.points) }} of 100 points. The pass mark is {{ '%g' | format(pass_mark) }}."{% endif %}>
+      <button type="button" class="ghost field-name" data-show title="Show this part of the bill">{{ field_name(v.field) }}</button>
+      <span class="vval">{{ value_text(v) or "—" }}</span>
+      <span class="vlab">{{ label(v) }}</span>
+      <button type="button" class="edit-open" data-value="{{ v.value_id }}" data-name="{{ v.field | words }}" aria-label="Edit {{ v.field | words }}" title="Edit">{{ icon("edit") }}</button>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endmacro %}
 {% block main %}
-<div class="check" id="check" data-bill="{{ bill.bill_id }}" data-state="{{ bill.state }}"
-     data-next="{{ next_bill or '' }}">
-  <section class="image-side">
-    <div class="image-tools">
-      <button type="button" data-zoom="1.25">Zoom in</button>
-      <button type="button" data-zoom="0.8">Zoom out</button>
-      <button type="button" data-rotate="90">Rotate</button>
-      <button type="button" data-page="-1">Page −</button>
-      <button type="button" data-page="1">Page +</button>
-      <button type="button" data-whole>Whole page</button>
+{% set st = story %}
+<section class="hero-card">
+  <div class="hero-row">
+    <span class="hero-tile">{{ icon("bill") }}</span>
+    <div class="hero-main">
+      <nav class="crumbs-line" aria-label="Where you are"><a class="crumb" href="/app">My bills</a><span aria-hidden="true">›</span><span>{{ bill.bill_id }}</span></nav>
+      <h1><b>{{ st.one.get("invoice_number") or bill.file_name }}</b> <span>{{ st.one.get("supplier.name") or "" }}</span></h1>
+      <div class="chip-line">
+        {{ state_badge(bill.state) }}
+        <span class="chip">{{ icon("page") }}{{ (bill.document_type or "bill") | replace("_", " ") | replace("gst", "GST") | capitalize | replace("Gst", "GST") }}</span>
+        <span class="chip">File <code>{{ bill.file_name }}</code>{% if bill.version and bill.version > 1 %} · v{{ bill.version }}{% endif %}</span>
+        <span class="chip">{{ icon("right") }}Step {{ st.stage }} of 5 · <span id="top-words">{{ top_line }}</span></span>
+      </div>
     </div>
-    <div class="image-frame"><img id="bill-image" src="/api/bills/{{ bill.bill_id }}/image" alt="Bill image"></div>
+    <button type="button" class="hero-button" id="toggle-picture" aria-expanded="false" aria-controls="check">{{ icon("eye") }}<span>View bill</span></button>
+  </div>
+  <div class="kpis">
+    <div><span class="kf-tile green">{{ icon("double") }}</span><span><small>Grand total</small><b>{{ shown("totals.grand_total", st.one.get("totals.grand_total")) or "—" }}</b></span></div>
+    <div><span class="kf-tile blue">{{ icon("check") }}</span><span><small>Values accepted</small><b>{{ st.labels.accept }} <i>/ {{ st.value_count }}</i></b></span></div>
+    <div><span class="kf-tile amber">{{ icon("eye") }}</span><span><small>Needs you</small><b>{{ needs_you | length }}</b></span></div>
+    <div><span class="kf-tile violet">{{ icon("lock") }}</span><span><small>Checks passed</small><b>{{ st.checks_passed }} <i>/ {{ st.checks_ran }}</i></b></span></div>
+    <div><span class="kf-tile rose">{{ icon("clock") }}</span><span><small>Bill date</small><b>{{ st.one.get("invoice_date") or "—" }}</b></span></div>
+  </div>
+</section>
+
+<section class="card flow-card" aria-label="Where this bill is">
+  <ol class="stepper">
+    {% for step in st.steps %}
+    <li class="{{ 'done' if step.done }}{{ ' now' if step.now }}"><span class="num">{% if step.done %}{{ icon("check") }}{% else %}{{ step.n }}{% endif %}</span>{{ step.name }}</li>
+    {% endfor %}
+  </ol>
+  <div class="next-box">
+    <span class="kf-tile blue">{{ icon("right") }}</span>
+    <div><strong>Next step: {{ st.next.title }}</strong><p>{{ st.next.text }}</p></div>
+    {% if st.next.button %}<a class="button go" href="{{ st.next.href }}">{{ st.next.button }}{{ icon("right") }}</a>{% endif %}
+  </div>
+</section>
+
+
+<div class="check no-picture" id="check" data-bill="{{ bill.bill_id }}" data-state="{{ bill.state }}"
+     data-next="{{ next_bill or '' }}">
+  <section class="image-side card" aria-label="Bill picture">
+    <div class="image-tools">
+      <button type="button" data-zoom="1.25" aria-label="Zoom in" title="Zoom in">{{ icon("plus") }}</button>
+      <button type="button" data-zoom="0.8" aria-label="Zoom out" title="Zoom out">{{ icon("minus") }}</button>
+      <button type="button" data-rotate="90" aria-label="Rotate">{{ icon("rotate") }}<span class="tool-word">Rotate</span></button>
+      <button type="button" data-page="-1" aria-label="Previous page" title="Previous page">{{ icon("left") }}</button>
+      <button type="button" data-page="1" aria-label="Next page" title="Next page">{{ icon("right") }}</button>
+      <button type="button" data-whole aria-label="Whole page">{{ icon("page") }}<span class="tool-word">Whole page</span></button>
+      <span class="showing" id="showing" role="status">Page 1</span>
+      <button type="button" class="ghost" id="hide-picture" aria-label="Hide the picture">{{ icon("cross") }}</button>
+    </div>
+    <div class="image-frame" id="image-frame" tabindex="0" role="group" aria-label="Bill picture. Drag or use the arrow keys to move.">
+      <div class="image-stage" id="image-stage"><img id="bill-image" src="/api/bills/{{ bill.bill_id }}/image" alt="Bill image" draggable="false"></div>
+      <p class="image-problem muted" id="image-problem" hidden>The picture cannot be shown.</p>
+    </div>
   </section>
 
-  <section class="values-side">
-    <p class="top-line"><span class="state {{ bill.state | lower }}">{{ bill.state | replace("_", " ") | title }}</span>
-      {{ top_line }}</p>
-    {% if bill.photo_quality %}<div class="banner grey" id="photo-quality">{{ bill.photo_quality }}</div>{% endif %}
+  <div class="values-side">
+    {% if bill.state in ("UPLOADED", "READING") %}
+    <section class="card progress-card" id="reading-steps" aria-label="Reading steps">{{ steps(bill.progress, true) }}</section>
+    {% endif %}
+    {% if bill.photo_quality %}<div class="banner grey" id="photo-quality">{{ icon("warn") }}{{ bill.photo_quality }}</div>{% endif %}
 
     {% for f in bill.flags %}
-    <div class="banner {% if f.settled %}grey{% else %}red{% endif %}">
-      <strong>{{ f.flag | replace("_", " ") | title }}</strong>
-      {% if f.detail %}<pre class="plain">{{ f.detail }}</pre>{% endif %}
-      {% if f.settled %} — settled
-      {% elif f.flag != "NOT_A_BILL" %}
-      <form class="inline" data-flag="{{ f.flag }}">
-        <input name="note" placeholder="I have checked this: note" minlength="5" required>
-        <button type="submit">Settle</button>
-      </form>
-      {% else %}<span> — this page can only be rejected</span>{% endif %}
-    </div>
+    <section class="flag {{ f.flag | lower }}{% if f.settled %} settled{% endif %}">
+      <div>
+        <h2>{{ f.flag | replace("_", " ") | title }}{% if f.settled %} — settled{% endif %}</h2>
+        {% if FLAG_WORDS[f.flag] %}<p>{{ FLAG_WORDS[f.flag] }}</p>{% endif %}
+        {% if f.detail %}<pre class="plain">{{ f.detail }}</pre>{% endif %}
+        {% if f.settled %}
+        {% elif f.flag != "NOT_A_BILL" %}
+        <form class="inline" data-flag="{{ f.flag }}">
+          <label class="field">I have checked this: note
+            <input name="note" placeholder="5 letters or more" minlength="5" required></label>
+          <button type="submit">Settle</button>
+        </form>
+        {% else %}<p><strong>This page can only be rejected.</strong></p>{% endif %}
+      </div>
+    </section>
     {% endfor %}
 
     {% if needs_you %}
-    <h2>Needs you</h2>
+    <section class="doubts-list" aria-labelledby="needs-title">
+    <h2 id="needs-title">{{ icon("eye") }}Check these {{ needs_you | length }} value{{ "s" if needs_you | length != 1 }} <small>Patram was not sure. Look at the bill and choose.</small></h2>
     {% for v in needs_you %}
     <article class="doubt" data-value="{{ v.value_id }}" data-part="{{ v.part }}">
-      <header><strong>{{ v.field | words(v.item_no) }}</strong> {{ label(v) }}</header>
+      <header><h3>{{ field_name(v.field, v.item_no) }}</h3> {{ label(v) }}
+        <button type="button" class="ghost" data-show>{{ icon("search") }}Show on bill</button></header>
       <p class="value">{{ value_text(v) or "—" }}</p>
       {% if v.reason %}<p class="reason">{{ v.reason }}</p>{% endif %}
       {% if v.other_readings %}<p>Other readings:
-        {% for r in v.other_readings %}<button type="button" class="reading" data-use="{{ r }}">{{ shown(v.field, r) }}</button>{% endfor %}</p>{% endif %}
+        {% for r in v.other_readings %}<button type="button" class="reading" data-use="{{ r }}" title="Use this reading">{{ shown(v.field, r) }}</button>{% endfor %}</p>{% endif %}
       {% if v.expected_by_maths %}<p>The maths says
-        <button type="button" class="reading" data-use="{{ v.expected_by_maths }}">{{ shown(v.field, v.expected_by_maths) }}</button></p>{% endif %}
+        <button type="button" class="reading" data-use="{{ v.expected_by_maths }}" title="Use this value">{{ shown(v.field, v.expected_by_maths) }}</button></p>{% endif %}
       <div class="actions">
-        <form data-action="confirm"><input name="note" placeholder="Why it is correct (5+ letters)" minlength="5" required>
-          <button type="submit">Value is correct</button></form>
-        <form data-action="correct"><input name="new_value" placeholder="Right value" required>
-          <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select>
-          <input name="note" placeholder="Note (needed to keep a value that fails a check)">
-          <button type="submit">Edit</button></form>
-        <form data-action="unreadable"><input name="note" placeholder="Note (5+ letters)" minlength="5" required>
-          <button type="submit">Can't read</button></form>
+        <div class="row">
+          <button type="button" data-open="confirm" aria-expanded="false">{{ icon("check") }}Value is correct</button>
+          <button type="button" data-open="correct" aria-expanded="false">{{ icon("edit") }}Edit</button>
+          <button type="button" data-open="unreadable" aria-expanded="false">{{ icon("ban") }}Can&#39;t read</button>
+        </div>
+        <form data-action="confirm" hidden>
+          <label class="field">Why it is correct <input name="note" placeholder="5 letters or more" minlength="5" required></label>
+          <button type="submit" class="primary">Save as correct</button></form>
+        <form data-action="correct" hidden>
+          <label class="field">Right value <input name="new_value" required></label>
+          <label class="field">Reason <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+          <label class="field">Note <input name="note" placeholder="Needed to keep a value that fails a check"></label>
+          <button type="submit" class="primary">Save new value</button></form>
+        <form data-action="unreadable" hidden>
+          <label class="field">Note <input name="note" placeholder="5 letters or more" minlength="5" required></label>
+          <button type="submit" class="primary">Save as can&#39;t read</button></form>
       </div>
-      <p class="warning" hidden></p>
+      <p class="warning" role="alert" hidden></p>
     </article>
     {% endfor %}
+    </section>
     {% endif %}
 
-    {% for title, rows in sections.items() if rows %}
-    <h2>{{ title }}</h2>
-    <table class="fields">
-      {% for v in rows %}
-      <tr data-value="{{ v.value_id }}" data-part="{{ v.part }}" class="{% if v.doubtful %}doubtful{% endif %}">
-        <th>{{ v.field | words }}</th><td>{{ value_text(v) }}</td><td>{{ label(v) }}</td>
-        <td><button type="button" class="edit-open" data-value="{{ v.value_id }}">Edit</button></td>
-      </tr>
-      {% endfor %}
-    </table>
-    {% endfor %}
+    <div class="vgrid">
+    {% for title, rows in sections.items() if rows and title != "Totals" %}{{ section(title, rows) }}{% endfor %}
+    {% if sections["Totals"] %}{{ section("Totals", sections["Totals"]) }}{% endif %}
+    </div>
 
     {% if items %}
-    <h2>Items</h2>
-    <div class="scroll"><table class="items">
-      <thead><tr><th>#</th>{% for col in item_columns %}<th>{{ col | replace("_", " ") }}</th>{% endfor %}</tr></thead>
+    <section class="card">
+      <div class="card-head"><h2>Items</h2><small>Values with no label were accepted.</small></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Items table"><table class="items">
+      <thead><tr><th scope="col">#</th>{% for col in item_columns %}<th scope="col" class="{{ 'words' if col == 'description' else 'num' if col not in ('hsn_sac', 'unit') }}">{{ {"hsn_sac": "HSN/SAC", "gst_rate": "GST rate", "cgst_amount": "CGST", "sgst_amount": "SGST", "igst_amount": "IGST"}.get(col, col | replace("_", " ") | capitalize) }}</th>{% endfor %}</tr></thead>
       <tbody>{% for n, row in items.items() %}<tr><td>{{ n }}</td>
         {% for col in item_columns %}{% set v = row.get(col) %}
-        <td {% if v %}data-value="{{ v.value_id }}" data-part="items"{% endif %} class="{% if v and v.doubtful %}doubtful{% endif %}">
-          {% if v %}{{ value_text(v) }}{% if v.doubtful or v.human_status != "NONE" %} {{ label(v) }}{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
-    </table></div>
+        <td {% if v %}data-value="{{ v.value_id }}" data-part="items"{% endif %} class="{{ 'words' if col == 'description' else 'num' if col not in ('hsn_sac', 'unit') }}{% if v and v.doubtful %} doubtful{% endif %}">
+          {% if v %}<span class="cell-value">{{ value_text(v) or "—" }}</span>
+          {% if v.doubtful or v.human_status != "NONE" or v.status != "accept" and not not_on_bill(v) %}<div>{{ label(v) }}</div>
+          {% elif not_on_bill(v) %}<span class="mark off">Not on bill</span>
+          {% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
     {% endif %}
 
-    <dialog id="edit-dialog">
-      <form id="edit-form">
-        <h2>Edit value</h2>
-        <input type="hidden" name="value_id">
-        <label>Right value <input name="new_value" required></label>
-        <label>Reason <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
-        <label>Note <input name="note"></label>
-        <p class="warning" hidden></p>
-        <button type="submit" class="primary">Save</button> <button type="button" data-close>Cancel</button>
-      </form>
-    </dialog>
-  </section>
+
+    {% if bill.state not in ("UPLOADED", "READING") %}
+    <section class="card how-checked">
+      <h2>{{ icon("lock") }}How BillBharosa checked this bill</h2>
+      <ol class="how-steps">
+        <li><span class="rdot indigo">{{ icon("page") }}</span><strong>Read twice</strong>
+          <p>Patram 1.5 read {{ st.value_count }} values twice. Both reads must agree.</p></li>
+        <li><span class="rdot orange">{{ icon("search") }}</span><strong>Zoomed on doubt</strong>
+          <p>Weak values were read again on a zoomed part of the page.</p></li>
+        <li><span class="rdot violet">{{ icon("chart") }}</span><strong>Checked by code</strong>
+          <p>{% for g in st.groups %}{{ g.name }} {{ g.passed }}/{{ g.ran }}{% if not loop.last %} · {% endif %}{% else %}No check could run.{% endfor %}</p></li>
+        <li><span class="rdot teal">{{ icon("check") }}</span><strong>Labelled</strong>
+          <p>{{ st.labels.accept }} accepted · {{ st.labels.review }} to review · {{ st.labels.missing }} not on bill{% if st.labels.unreadable %} · {{ st.labels.unreadable }} can't read{% endif %}</p></li>
+      </ol>
+    </section>
+    {% endif %}
+  </div>
 </div>
 
-<footer class="bottom-bar">
+<footer class="bottom-bar" aria-label="Actions for this bill">
   {# AT20: a page that is not a bill offers only Reject. Reject and Send back show only in
      the states where they work (D-074). #}
   {% set not_a_bill = bill.flags | selectattr("flag", "equalto", "NOT_A_BILL")
                       | rejectattr("settled") | list %}
+  {% set can_reject = bill.state in ("NEEDS_REVIEW", "SENT_BACK", "FAILED") %}
+  {% set can_send_back = bill.state == "NEEDS_REVIEW" and not not_a_bill %}
   {% if not not_a_bill %}
   <button type="button" class="primary" id="approve" {% if bill.approve_locked %}disabled{% endif %}>
-    {% if bill.approve_locked %}{{ bill.lock_message or "Approve" }}{% else %}Approve{% endif %}</button>
+    {% if bill.approve_locked %}{{ icon("lock") }}{{ bill.lock_message or "Approve" }}{% else %}{{ icon("check") }}Approve{% endif %}</button>
+  {% elif bill.lock_message %}<span class="lock-note">{{ bill.lock_message }}</span>
   {% endif %}
-  {% if bill.state in ("NEEDS_REVIEW", "SENT_BACK", "FAILED") %}
-  <form id="reject-form" class="inline">
-    <select name="reason" required><option value="">Reject because…</option>
-      {% for r in reject_reasons %}<option>{{ r }}</option>{% endfor %}</select>
-    <input name="note" placeholder="Note">
-    <button type="submit">Reject</button>
-  </form>
-  {% endif %}
-  {% if bill.state == "NEEDS_REVIEW" and not not_a_bill %}
-  <button type="button" id="send-back">Send back</button>
-  {% endif %}
-  {% if bill.state == "SENT_BACK" %}<label class="link">Upload clear copy<input type="file" id="new-copy" hidden accept=".jpg,.jpeg,.png,.pdf"></label>{% endif %}
-  {% if bill.state == "FAILED" %}<button type="button" id="retry">Try again</button>{% endif %}
-  {% if next_bill %}<a href="/bills/{{ next_bill }}" id="next-bill">Next bill</a>{% endif %}
+  {% if can_reject %}<button type="button" class="danger" data-dialog="reject-dialog">{{ icon("cross") }}Reject</button>{% endif %}
+  {% if can_send_back %}<button type="button" id="send-back" data-dialog="sendback-dialog">{{ icon("back") }}Send back</button>{% endif %}
+  {% if bill.state == "SENT_BACK" %}<label class="button">{{ icon("upload") }}Upload clear copy<input type="file" id="new-copy" class="sr" accept=".jpg,.jpeg,.png,.pdf"></label>{% endif %}
+  {% if bill.state == "FAILED" %}<button type="button" class="primary" id="retry">{{ icon("rotate") }}Try again</button>{% endif %}
+  {% if next_bill %}<a class="button" href="/bills/{{ next_bill }}" id="next-bill">Next bill{{ icon("right") }}</a>{% endif %}
 </footer>
-<dialog id="message-dialog">
-  <h2>Message to send</h2>
-  <textarea id="message-text" readonly rows="4"></textarea>
-  <button type="button" id="copy-message" class="primary">Copy</button> <button type="button" data-close>Close</button>
+
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+  <form id="edit-form">
+    <h2 id="edit-title">Edit value</h2>
+    <input type="hidden" name="value_id">
+    <label class="field">Right value <input name="new_value" required></label>
+    <label class="field">Reason <select name="reason">{% for r in edit_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+    <label class="field">Note <input name="note" placeholder="Needed to keep a value that fails a check"></label>
+    <p class="warning" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+{% if can_reject %}
+<dialog id="reject-dialog" aria-labelledby="reject-title">
+  <form id="reject-form">
+    <h2 id="reject-title">Reject this bill?</h2>
+    <label class="field">Reason <select name="reason" required><option value="">Reject because…</option>
+      {% for r in reject_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+    <label class="field">Note <input name="note" placeholder="Needed when the reason is other"></label>
+    <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="danger solid">Reject bill</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% if can_send_back %}
+<dialog id="sendback-dialog" aria-labelledby="sendback-title">
+  <form id="sendback-form">
+    <h2 id="sendback-title">Send this bill back?</h2>
+    <p class="muted">You get a message to copy and send to the supplier.</p>
+    <label class="field">Why is the bill sent back? <input name="reason" value="cannot be read" required></label>
+    <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Send back</button></div>
+  </form>
+</dialog>
+{% endif %}
+<dialog id="message-dialog" aria-labelledby="message-title">
+  <div class="stack">
+    <h2 id="message-title">Message to send</h2>
+    <textarea id="message-text" aria-labelledby="message-title" readonly rows="5"></textarea>
+    <div class="dialog-actions"><button type="button" data-close>Close</button><button type="button" id="copy-message" class="primary">{{ icon("copy") }}Copy</button></div>
+  </div>
 </dialog>
 {% endblock %}

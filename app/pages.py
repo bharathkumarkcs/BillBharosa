@@ -1,4 +1,4 @@
-"""The four pages of BRD 5: My bills, Check bill, History, Test results.
+"""The front page, then the four pages of BRD 5: My bills, Check bill, History, Test results.
 
 Pages are Jinja2 templates with autoescape on, so text from a bill is always shown as
 plain text, never as HTML (BRD 5, AT30). Every action goes through the same API.
@@ -22,7 +22,7 @@ from app.deps import AppContext, ctx, person
 from core import config
 from core.clean import display
 from core.pipeline import VTYPES, field_name
-from core.schema import BillState, ErrorCode, ValueType
+from core.schema import ITEM_KEYS, BillState, ErrorCode, ValueType
 from store import actions, repo
 from store.db import session
 from store.errors import ActionError
@@ -79,19 +79,68 @@ def _page(request: Request, name: str, **data: Any) -> HTMLResponse:
     return TEMPLATES.TemplateResponse(request, name, data)
 
 
-# ------------------------------------------------------------------ My bills
+# ------------------------------------------------------------------ Front page
+
+# Real Patram numbers for the final version (V4), copied from results/final_v4b/tables.md
+# (test split) and results/fresh_gst/tables.md (fresh held-out GST bills, frozen rules).
+FRONT_NUMBERS = {
+    "fresh_wrong": "1 of 3,982", "fresh_right": "99.97%", "test_precision": "99.8%",
+    "test_catch": "98.0%", "test_accepted": "64.2%", "fresh_accepted": "70.2%",
+    "value_count": "39,443", "bills": "1,138", "fresh_bills": "90",
+}
+# Silent errors (wrong values accepted) per version on the test split, same file.
+SILENT_BY_VERSION = (("V0", "Patram alone", 2704), ("V1", "Two reads", 1201),
+                     ("V2", "Rules", 645), ("V3", "Zoom reads", 79),
+                     ("V4", "Final", 41))
+
 
 @router.get("/", response_class=HTMLResponse)
+def front_page(request: Request) -> HTMLResponse:
+    """The public page: what BillBharosa does and how well, with a way in. No login."""
+    top = max(n for _, _, n in SILENT_BY_VERSION)
+    bars = [{"key": k, "name": name, "n": n, "share": max(n / top, 0.012)}
+            for k, name, n in SILENT_BY_VERSION]
+    return _page(request, "landing.html", numbers=FRONT_NUMBERS, bars=bars)
+
+
+@router.get("/front/bill.png")
+def front_bill() -> FileResponse:
+    """The made-up sample bill shown on the front page."""
+    return FileResponse(config.ROOT / "samples" / "bill_01.png", media_type="image/png")
+
+
+# ------------------------------------------------------------------ My bills
+
+@router.get("/app", response_class=HTMLResponse)
 def my_bills(request: Request, c: Ctx, state: str | None = None, q: str | None = None,
-             page: int = 1) -> HTMLResponse:
+             page: int = 1, size: int | None = None) -> HTMLResponse:
     page = min(max(page, 1), 10_000)
-    listed = api.list_bills(c, state=state, q=q, page=page)
+    size = size if size in PAGE_SIZES else None
+    listed = api.list_bills(c, state=state, q=q, page=page, page_size=size)
     counts = listed["counts"]
-    pages = max(1, -(-listed["total"] // listed["page_size"]))
+    per_page = listed["page_size"]
+    pages = max(1, -(-listed["total"] // per_page))
+    first = (page - 1) * per_page + 1 if listed["total"] else 0
     return _page(request, "bills.html", bills=listed["bills"], counts=counts,
                  counters=COUNTERS, state=(state or "").upper(), q=q or "",
                  total=listed["total"], ready=api.ready_bills(c), page=page, pages=pages,
+                 page_links=page_links(page, pages), size=size, sizes=PAGE_SIZES, per_page=per_page,
+                 first=first, last=min(page * per_page, listed["total"]),
                  empty=sum(counts.values()) == 0)
+
+
+PAGE_SIZES = (10, 25, 50, 100)
+
+
+def page_links(page: int, pages: int) -> list[int | None]:
+    """Page numbers to show: the first, the last and two either side; None is a gap."""
+    keep = sorted({1, pages, *range(max(1, page - 2), min(pages, page + 2) + 1)})
+    out: list[int | None] = []
+    for n in keep:
+        if out and n - (out[-1] or 0) > 1:
+            out.append(None)
+        out.append(n)
+    return out
 
 
 @router.post("/samples/load")
@@ -141,7 +190,7 @@ def _bill_view(bill: dict[str, Any]) -> dict[str, Any]:
             items.setdefault(v["item_no"], {})[v["field"].removeprefix("line_items[].")] = v
         else:
             sections[_section_of(v["field"])].append(v)
-    columns = sorted({k for row in items.values() for k in row})
+    columns = [k for k in ITEM_KEYS if any(k in row for row in items.values())]  # bill order
     return {"needs_you": needs_you, "sections": sections, "items": dict(sorted(items.items())),
             "item_columns": columns}
 
@@ -165,14 +214,96 @@ def _top_line(bill: dict[str, Any], doubtful: int) -> str:
     return bill.get("lock_message") or "Every needed value is settled"
 
 
+CHECK_GROUPS = (("M", "Maths", "chart"), ("G", "GST rules", "bill"), ("D", "Dates", "clock"),
+                ("S", "Safety", "lock"))
+
+
+def _label_of(v: dict[str, Any]) -> str:
+    """One of accept, review, missing, unreadable: the same words the list's details use."""
+    if v["human_status"] in ("CONFIRMED", "CORRECTED"):
+        return "accept"
+    if v["human_status"] == "UNREADABLE":
+        return "unreadable"
+    if v["status"] == "abstain":
+        missing = not v["needed"] and v.get("reason_code") != "UNREADABLE"
+        return "missing" if missing else "unreadable"
+    return "accept" if v["status"] == "accept" else "review"
+
+
+AMOUNT_ROWS = (("Taxable value", "totals.taxable_value", "bill"), ("CGST", "totals.cgst", "chart"),
+               ("SGST", "totals.sgst", "chart"), ("IGST", "totals.igst", "chart"),
+               ("Round off", "totals.round_off", "minus"))
+
+
+def _next_step(bill: dict[str, Any], doubtful: int) -> dict[str, str]:
+    """The one thing to do now, in plain words, with where the button goes."""
+    state = bill["state"]
+    if state in ("UPLOADED", "READING"):
+        return {"title": "Wait for the reading", "text": "Patram is reading the bill. This page updates by itself.",
+                "button": "", "href": ""}
+    if state == "FAILED":
+        return {"title": "Try again", "text": bill.get("last_error") or "The bill could not be read.",
+                "button": "Go to Try again", "href": "#retry"}
+    if doubtful:
+        return {"title": f"Settle {doubtful} value{'s' if doubtful != 1 else ''}",
+                "text": "Check each value below against the bill, then approve it.",
+                "button": "Go to the values", "href": "#needs-title"}
+    if state == "READY":
+        return {"title": "Approve the bill", "text": "Every needed value is settled and proved.",
+                "button": "Go to Approve", "href": "#approve"}
+    words = {"APPROVED": "This bill is approved and in the export.",
+             "REJECTED": "This bill was rejected. The history shows why.",
+             "SENT_BACK": "This bill was sent back for a clear copy."}
+    return {"title": "Nothing to do", "text": words.get(state, "Nothing to do right now."), "button": "", "href": ""}
+
+
+def _story(bill: dict[str, Any], doubtful: int) -> dict[str, Any]:
+    """Everything the top of Check bill shows: facts, numbers, steps and the reasoning."""
+    one = {v["field"]: (v["final_value"] if v["human_status"] == "CORRECTED" else v["value"])
+           for v in bill["values"] if v["item_no"] is None}
+    labels = {k: 0 for k in ("accept", "review", "missing", "unreadable")}
+    for v in bill["values"]:
+        labels[_label_of(v)] += 1
+    groups = []
+    for prefix, name, icon_name in CHECK_GROUPS:
+        ran = [c for c in bill["checks"] if c["rule_id"].startswith(prefix)
+               and c["result"] != "not_applicable"]
+        if ran:
+            passed = sum(c["result"] == "pass" for c in ran)
+            groups.append({"name": name, "icon": icon_name, "passed": passed, "ran": len(ran)})
+    ran_all = sum(g["ran"] for g in groups)
+    passed_all = sum(g["passed"] for g in groups)
+    count = len(bill["values"])
+    read = bill["state"] not in ("UPLOADED", "READING", "FAILED")
+    done = [True, read, read, read and not doubtful, bill["state"] == "APPROVED"]
+    names = ["Received", "Read by Patram", "Checked by code",
+             f"Settle {doubtful} value{'s' if doubtful != 1 else ''}" if doubtful else "Values settled", "Approve"]
+    current = next((i for i, d in enumerate(done) if not d), None)
+    steps = [{"n": i + 1, "name": n, "done": d, "now": i == current} for i, (n, d) in enumerate(zip(names, done))]
+    all_checks = ran_all and passed_all == ran_all
+    confidence = ("High" if all_checks and not doubtful else
+                  "Medium" if all_checks and doubtful <= 3 else "Low") if read else "—"
+    amounts = [{"name": n, "value": one.get(k), "icon": i} for n, k, i in AMOUNT_ROWS
+               if one.get(k) not in (None, "", "0", "0.00", "0.0")]
+    return {"one": one, "labels": labels, "groups": groups, "steps": steps,
+            "stage": (current + 1) if current is not None else 5, "next": _next_step(bill, doubtful),
+            "accepted_share": round(100 * labels["accept"] / max(1, count)), "value_count": count,
+            "item_count": len({v["item_no"] for v in bill["values"] if v["item_no"] is not None}),
+            "checks_ran": ran_all, "checks_passed": passed_all, "confidence": confidence,
+            "amounts": amounts}
+
+
 @router.get("/bills/{bill_id}", response_class=HTMLResponse)
 def check_bill(request: Request, c: Ctx, bill_id: str) -> HTMLResponse:
     try:
         bill = api.get_bill(c, bill_id)
     except ActionError:
-        return _page(request, "missing.html", what=bill_id[:20])
+        missing = _page(request, "missing.html", what=bill_id[:20])
+        missing.status_code = 404
+        return missing
     view = _bill_view(bill)
     return _page(request, "bill.html", bill=bill, **view,
+                 story=_story(bill, len(view["needs_you"])),
                  top_line=_top_line(bill, len(view["needs_you"])),
                  next_bill=_next_bill(c, bill_id),
                  reject_reasons=actions.REJECT_REASONS,

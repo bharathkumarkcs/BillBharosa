@@ -95,8 +95,8 @@ def test_section_3_story_works_with_the_mock_reader(make):
     reader = StoryReader()
     app = make(reader)
     app.upload(*story_files(reader))
-    home = app.client.get("/").text
-    assert re.search(r'<span class="count">9</span>\s*<span>Ready</span>', home)
+    home = app.client.get("/app").text
+    assert re.search(r'>Ready <b>9</b></a>', home)
 
     # 1. Nine bills are Ready: "Approve all ready bills" with the count and total.
     ids = re.search(r'id="approve-ready"\s+data-ids="([^"]*)"', home).group(1).split(",")
@@ -138,7 +138,7 @@ def test_section_3_story_works_with_the_mock_reader(make):
     # 4. The GST number is smudged: "Send back" gives the message to copy.
     twelfth = bill_id_of(app, "twelfth.png")
     page = app.client.get(f"/bills/{twelfth}").text
-    assert "Supplier gstin" in page and "Can&#39;t read" in page
+    assert "Supplier GSTIN" in page and "Can&#39;t read" in page
     sent = app.post(f"/api/bills/{twelfth}/send-back", {"reason": "cannot be read"}).json()
     assert sent["message"].startswith("Please send a clear copy of bill 812 dated")
     assert sent["message"].endswith("We could not read: supplier gstin.")
@@ -148,9 +148,9 @@ def test_section_3_story_works_with_the_mock_reader(make):
     assert history.count("Bill Approved") == 11 and "Bill Sent Back" in history
     assert NOTE in history and "Asha" in history
     assert re.search(r"\d{2} \w{3} \d{4}, \d{2}:\d{2}", history)
-    home = app.client.get("/").text
-    assert re.search(r'<span class="count">11</span>\s*<span>Approved</span>', home)
-    assert re.search(r'<span class="count">1</span>\s*<span>Sent back</span>', home)
+    home = app.client.get("/app").text
+    assert re.search(r'>Approved <b>11</b></a>', home)
+    assert re.search(r'>Sent back <b>1</b></a>', home)
 
 
 def test_at30_html_in_a_bill_is_shown_as_plain_text(make):
@@ -163,7 +163,7 @@ def test_at30_html_in_a_bill_is_shown_as_plain_text(make):
     assert "<script>alert" not in page and "<img src=x" not in page
     assert "&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt;" in page
     assert "<b onmouseover" not in page
-    home = app.client.get("/").text
+    home = app.client.get("/app").text
     assert "<script>alert" not in home
     js = app.client.get("/static/app.js").text
     assert "innerHTML" not in js and "insertAdjacentHTML" not in js
@@ -171,17 +171,17 @@ def test_at30_html_in_a_bill_is_shown_as_plain_text(make):
 
 def test_empty_start_page_offers_the_sample_bills(make):
     app = make()
-    assert "No bills yet. Upload bills or try our sample bills." in app.client.get("/").text
+    assert "No bills yet. Upload bills or try our sample bills." in app.client.get("/app").text
     out = app.client.post("/samples/load", headers=EXEC).json()
     assert len(out["bills"]) == 5
     app.worker.run_pending()
-    assert "No bills yet" not in app.client.get("/").text
+    assert "No bills yet" not in app.client.get("/app").text
 
 
 def test_reading_bill_shows_its_step_and_failed_bill_shows_try_again(make):
     app = make()
     bill_id = app.upload(("a.png", sample()), run=False)["bills"][0]["bill_id"]
-    assert "waiting" in app.client.get("/").text
+    assert "waiting" in app.client.get("/app").text
     page = app.client.get(f"/bills/{bill_id}").text
     assert "Reading: waiting" in page
     from tests.test_p3_api import Switch
@@ -263,7 +263,7 @@ def test_names_in_any_script_and_the_reading_filter(make):
 
     app = make()
     bill_id = app.upload(("a.png", sample()), run=False)["bills"][0]["bill_id"]
-    assert bill_id in app.client.get("/", params={"state": "READING"}).text
+    assert bill_id in app.client.get("/app", params={"state": "READING"}).text
     app.worker.run_pending()
     headers = {"X-Person": quote("प्रीति"), "X-Role": "executive"}
     assert app.post(f"/api/bills/{bill_id}/approve", headers=headers).status_code == 200
@@ -290,8 +290,55 @@ def test_bill_list_and_history_have_pages(make, monkeypatch):
     app = make()
     for n in (1, 2, 3):
         app.one(sample(n))
-    home = app.client.get("/").text
+    home = app.client.get("/app").text
     assert "Page 1 of 2" in home and 'href="?page=2"' in home
-    assert "Approve all ready bills (3)" in app.client.get("/", params={"page": 2}).text
+    assert "Approve all ready bills (3)" in app.client.get("/app", params={"page": 2}).text
     history = app.client.get("/history", params={"person": "Asha"}).text
     assert 'href="?person=Asha&amp;page=2"' in history
+
+
+def test_front_page_is_public_and_leads_into_the_workspace(make):
+    app = make(MockReader())
+    front = app.client.get("/")
+    assert front.status_code == 200
+    assert "Every GST bill value" in front.text
+    assert 'href="/app?demo=1"' in front.text  # "Try it" needs no login
+    assert "Mock reader" not in front.text
+    assert app.client.get("/front/bill.png").headers["content-type"] == "image/png"
+    workspace = app.client.get("/app").text
+    assert "Mock reader" not in workspace and 'id="theme-button"' in workspace
+
+
+def test_page_links_keep_first_last_and_neighbours():
+    from app.pages import page_links
+    assert page_links(1, 1) == [1]
+    assert page_links(1, 4) == [1, 2, 3, 4]
+    assert page_links(10, 20) == [1, None, 8, 9, 10, 11, 12, None, 20]
+
+
+def test_bill_list_pages_by_size_and_bill_page_tells_its_story(make):
+    app = make()
+    for n in (1, 2, 3):
+        app.one(sample(n))
+    listed = app.client.get("/api/bills", params={"page_size": 5}).json()
+    assert listed["page_size"] == 5 and listed["total"] == 3
+    home = app.client.get("/app", params={"size": 10}).text
+    assert "Showing <b>1–3</b> of <b>3</b> bills" in home and 'class="peek-toggle' in home
+    bill_id = listed["bills"][0]["bill_id"]
+    page = app.client.get(f"/bills/{bill_id}").text
+    assert 'class="stepper"' in page and "Checked by code" in page and "built-in" not in page
+    assert 'class="check no-picture"' in page and 'id="toggle-picture"' in page  # picture only on request
+
+
+def test_demo_reader_reads_samples_and_refuses_a_bill_it_does_not_know(make):
+    # The app on its own (no Patram server) must never show a sample's values for another bill.
+    from app.sample_only import ONLY_SAMPLES, SampleOnlyReader
+
+    app = make(SampleOnlyReader())
+    assert app.one(sample(2))["state"] in ("READY", "NEEDS_REVIEW")
+    other = Image.new("RGB", (900, 1200), "white")
+    buf = io.BytesIO()
+    other.save(buf, format="PNG")
+    failed = app.one(buf.getvalue())
+    assert failed["state"] == "FAILED" and failed["last_error"] == ONLY_SAMPLES
+    assert ONLY_SAMPLES in app.client.get(f"/bills/{failed['bill_id']}").text

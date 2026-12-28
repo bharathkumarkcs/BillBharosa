@@ -30,6 +30,26 @@ TOP_KEYS = ("invoice_number", "invoice_date", "place_of_supply", "reverse_charge
             "supply_type")
 META_KEYS = ("level", "layout", "header", "font", "supply_type", "n_items", "attack",
              "attack_style", "attack_target", "script")
+# Answer-key fix (DECISIONS D-089): the thermal layout never prints these, yet the key
+# gives a value (reverse_charge "No"). Checked on the pictures: they are not on the page.
+NOT_PRINTED = {"thermal": ("reverse_charge",)}
+
+
+def drop_unprinted(truth: Mapping[FieldRef, str | None], layout: str | None
+                   ) -> dict[FieldRef, str | None]:
+    """A new truth where the fields the layout never prints are None."""
+    gone = NOT_PRINTED.get(layout or "", ())
+    return {ref: (None if ref[0] in gone else value) for ref, value in truth.items()}
+
+
+def layouts(root: Path = DATA_DIR) -> dict[str, str]:
+    """Bill id -> layout for every GST group that is on disk (used by the stress set)."""
+    out: dict[str, str] = {}
+    for group in GROUPS.values():
+        meta_file = root / "gst" / group / "metadata.jsonl"
+        if meta_file.exists():
+            out.update({r["id"]: r["layout"] for r in read_jsonl(meta_file) if r.get("layout")})
+    return out
 
 
 def truth_from_label(label: Mapping[str, Any]) -> dict[FieldRef, str | None]:
@@ -66,7 +86,7 @@ def load(name: str = "gst", split: str | None = None, root: Path = DATA_DIR,
         yield EvalBill(
             dataset=name, bill_id=row["id"], split=row.get("split", "test"),
             load_image=from_file(folder / row["file_name"]),
-            truth=truth_from_label(label),
+            truth=drop_unprinted(truth_from_label(label), row.get("layout")),
             meta={k: row[k] for k in META_KEYS if k in row},
         )
         count += 1

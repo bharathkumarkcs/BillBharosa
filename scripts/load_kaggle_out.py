@@ -7,8 +7,10 @@
    using the project's own cleaning and agreement rules (BRD 6.5, 6.6).
 4. Runs the full pipeline with cache_only where the saved reads are enough.
 
-Usage: .venv\\Scripts\\python scripts\\load_kaggle_out.py patram_out.zip
-Writes results/kaggle_patram/{manifest.json,raw/,compare.json,compare.md}.
+Usage: .venv\\Scripts\\python scripts\\load_kaggle_out.py patram_out.zip [--no-compare]
+Writes results/kaggle_patram/{manifest.json,raw/,compare.json,compare.md}. With
+--no-compare (dataset parts of the full evaluation, NEXT_STEPS F2) only steps 1 and 2 run,
+and the manifest and raw answers go to results/kaggle_patram/<zip name>/.
 """
 
 from __future__ import annotations
@@ -40,7 +42,7 @@ from core.schema import (  # noqa: E402
 
 SAMPLES = ROOT / "samples"
 OUT_DIR = ROOT / "results" / "kaggle_patram"
-BILL_OK = re.compile(r"bill_\w+")
+BILL_OK = re.compile(r"[A-Za-z0-9_][\w.-]{0,199}")  # sample "bill_01" or "<set>__<id>"
 KEY_OK = re.compile(r"[0-9a-f]{64}")
 READS_OK = {"read1", "read2", "zoom_header", "zoom_items", "zoom_totals"}
 NAME_OK = re.compile(r"^(manifest\.json|raw/[\w.-]+\.txt|cache/[0-9a-f]{2}/[0-9a-f]{64}\.json)$")
@@ -269,9 +271,26 @@ def to_markdown(rep: dict) -> str:
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: load_kaggle_out.py patram_out.zip")
-    manifest = load_zip(Path(sys.argv[1]))
+    args = sys.argv[1:]
+    no_compare = "--no-compare" in args
+    paths = [a for a in args if a != "--no-compare"]
+    if len(paths) != 1 or any(a.startswith("--") for a in paths):
+        raise SystemExit("usage: load_kaggle_out.py patram_out.zip [--no-compare]")
+    zip_path = Path(paths[0])
+    if no_compare:
+        part = re.sub(r"[^\w.-]", "_", zip_path.stem)
+        if not part or part.startswith(".") or part == "patram_out":
+            raise SystemExit("name each part's zip uniquely, e.g. patram_out_tune1.zip")
+        out_dir = OUT_DIR / part
+        if out_dir.exists():
+            raise SystemExit(f"{out_dir} exists: this part was loaded already "
+                             f"(remove the folder to load it again)")
+        manifest = load_zip(zip_path, out_dir=out_dir)
+        print(f"{zip_path.name}: {manifest.get('ok')} calls ok, {manifest.get('failed')} "
+              f"failed; {manifest['copied_cache_entries']} cache entries copied "
+              f"({manifest['replaced_cache_entries']} replaced). Manifest in {out_dir}")
+        return
+    manifest = load_zip(zip_path)
     rep = report(manifest)
     (OUT_DIR / "compare.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False),
                                           encoding="utf-8")

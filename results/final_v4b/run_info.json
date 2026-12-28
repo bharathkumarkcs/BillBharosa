@@ -1,0 +1,94 @@
+{
+  "run_id": "final_v4b",
+  "created_at": "2026-12-27T18:31:11+00:00",
+  "code_version": "ad37dd4fd514435a91afc071b3b9f1f4168f7f2f",
+  "code_changed_since_commit": true,
+  "app_version": "0.1.0",
+  "rules_version": "r1",
+  "prompt_version": "p1",
+  "model": {
+    "answered_by": [
+      "patram-1.5-7b"
+    ],
+    "cache_name": "patram-1.5-7b",
+    "server_name": "patram",
+    "backend": "cache_only",
+    "revision": "not given"
+  },
+  "dataset_versions": {
+    "gst": {
+      "repo": "Divya52/indian-gst-invoices",
+      "commit": "fece40b9a96ac3949934fc05c714853a5283d730",
+      "licence": "CC BY 4.0",
+      "files": 2067,
+      "downloaded": "2026-12-24T09:02:18+00:00"
+    },
+    "invoicebench": {
+      "repo": "jngb-labs/InvoiceBenchmark",
+      "commit": "f0699d8c94468fb2fefaa22f669684b22e68c3d3",
+      "licence": "MIT",
+      "files": 401,
+      "downloaded": "2026-12-24T09:02:18+00:00"
+    },
+    "sroie": {
+      "repo": "jsdnrs/ICDAR2019-SROIE",
+      "commit": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+      "licence": "CC BY 4.0",
+      "files": 2,
+      "downloaded": "2026-12-24T09:02:18+00:00"
+    },
+    "cord": {
+      "repo": "naver-clova-ix/cord-v2",
+      "commit": "7f0115a4b758a71d6473b8d085751692da2fef98",
+      "licence": "CC BY 4.0",
+      "files": 2,
+      "downloaded": "2026-12-24T09:02:18+00:00"
+    }
+  },
+  "pass_mark": 80.0,
+  "today": "2026-12-31",
+  "gpu": "unknown: saved answers; set GPU_NAME to the GPU that made them",
+  "python_packages": {
+    "pillow": "13.0.0",
+    "numpy": "2.5.5",
+    "opencv-python-headless": "5.1.0.95",
+    "pypdfium2": "5.16.0",
+    "pydantic": "2.14.4",
+    "rapidfuzz": "4.0.1",
+    "matplotlib": "3.11.2",
+    "pyarrow": "27.0.0",
+    "huggingface-hub": "2.8.0"
+  },
+  "arguments": {
+    "mode": "full",
+    "backend": "cache_only",
+    "sets": [
+      "gst",
+      "attack",
+      "regional",
+      "invoicebench",
+      "sroie",
+      "cord",
+      "stress",
+      "wrongdocs"
+    ],
+    "split": "test",
+    "pass_mark": null,
+    "no_zoom_parts": false,
+    "run_name": "final_v4b",
+    "list_missing": null,
+    "save_runs": "D:\\dev-cache\\tmp\\claude\\s\\427128965629\\scratchpad\\runs\\final_v4b.pkl",
+    "data_dir": "E:\\Bill\\datasets",
+    "results_dir": "E:\\Bill\\results"
+  },
+  "bills_per_set": {
+    "gst": 197,
+    "attack": 24,
+    "regional": 40,
+    "invoicebench": 64,
+    "sroie": 361,
+    "cord": 100,
+    "stress": 342,
+    "wrongdocs": 10
+  }
+}

@@ -324,10 +324,11 @@ def test_bill_whose_own_maths_is_wrong_raises_the_flag():
 
 
 def test_low_probability_gives_model_unsure():
-    decision = _decide(bill(), min_probs={("invoice_number", None): 0.6})
+    decision = _decide(bill(), min_probs={("invoice_number", None): 0.3})
 
     inv = _value(decision, "invoice_number")
-    assert inv.points == pytest.approx(72.0)
+    # 50 agree + 15 no-rule points for a text value (DECISIONS D-087) + 20 x 0.3
+    assert inv.points == pytest.approx(71.0)
     assert inv.reason_code is ReasonCode.MODEL_UNSURE
 
 

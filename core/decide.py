@@ -9,8 +9,16 @@ from enum import StrEnum
 from typing import Any
 
 from core import config
-from core.clean import UNREADABLE, canonical, clean_money, display, money_text, number_text, \
-    values_agree
+from core.clean import (
+    KEEP_MARKS,
+    UNREADABLE,
+    canonical,
+    clean_money,
+    display,
+    money_text,
+    number_text,
+    values_agree,
+)
 from core.rules import dates, safety
 from core.rules.blame import Blame, find_blame, maths_value
 from core.rules.runner import RuleContext, vtype_of
@@ -132,12 +140,31 @@ class BillDecision:
 # --------------------------------------------------------------------------
 
 
+# Values that no rule can prove: their no-rule points may differ (DECISIONS D-087).
+TEXT_TYPES = frozenset({ValueType.BILL_NUMBER, ValueType.DATE, ValueType.NAME, ValueType.TEXT,
+                        ValueType.YES_NO, ValueType.WORDS})
+
+
+def blur_pass_mark(pass_mark: float, page_sharpness: float | None,
+                   settings: config.Settings) -> float:
+    """The pass mark for a page: higher when the page is blurred (DECISIONS D-099)."""
+    if settings.blur_below is None or page_sharpness is None:
+        return pass_mark
+    return pass_mark + settings.blur_extra_points if page_sharpness < settings.blur_below \
+        else pass_mark
+
+
+def _has_indic(text: str | None) -> bool:
+    return bool(text) and any("\u0900" <= ch <= "\u0dff" for ch in text)
+
+
 def value_points(agreement: Agreement, proof: Proof, min_prob: float | None,
-                 settings: config.Settings) -> float:
+                 settings: config.Settings, *, is_text: bool = False) -> float:
     p = settings.points
     agree = {Agreement.ALL_THREE: p.three_agree, Agreement.FIRST_TWO: p.first_two_agree,
              Agreement.TWO_OF_THREE: p.two_of_three, Agreement.NONE: 0.0}[agreement]
-    prove = {Proof.PROVEN: p.proof, Proof.NO_RULE: p.no_rule, Proof.BLAMED: 0.0}[proof]
+    no_rule = p.no_rule_text if is_text and p.no_rule_text is not None else p.no_rule
+    prove = {Proof.PROVEN: p.proof, Proof.NO_RULE: no_rule, Proof.BLAMED: 0.0}[proof]
     prob = settings.default_min_prob if min_prob is None else min_prob
     return round(agree + prove + p.confidence * prob, 2)
 
@@ -189,6 +216,17 @@ def _agree_count(vtype: ValueType, value: str | None, canon: Mapping[ReadName, s
                if values_agree(vtype, value, c, min_name_similarity=similarity))
 
 
+MIN_PRESENT = 2
+
+
+def _agree_ignoring_missing(vtype: ValueType, value: str | None,
+                            canon: Mapping[ReadName, str | None], similarity: float) -> bool:
+    """Every read that found the value agrees with it; reads that found nothing are left out
+    (DECISIONS D-088). A read marked unreadable still counts against agreement."""
+    present = [c for c in canon.values() if c is not None]
+    return len(present) >= MIN_PRESENT and _agree_count(vtype, value, canon, similarity) == len(present)
+
+
 def _start_value(vtype: ValueType, canon: Mapping[ReadName, str | None], similarity: float
                  ) -> str | None:
     """The value most reads agree on; on a tie, read 1 first (BRD 7.5 step 1)."""
@@ -226,14 +264,23 @@ class _BillFacts:
     maths_wrong_refs: frozenset[FieldRef]
 
 
+# Patram can fill these from the GSTIN or place of supply when the bill does not print them,
+# so two agreeing reads do not show they were read (D-094).
+INFERABLE = frozenset({"supplier.state", "supplier.state_code", "buyer.state", "buyer.state_code"})
+
+
 def _agreement(v: ValueReads, value: str | None, canon: Mapping[ReadName, str | None],
-               similarity: float) -> Agreement:
+               similarity: float, sure_two_prob: float | None = None) -> Agreement:
     vtype = vtype_of(v.field)
     count = _agree_count(vtype, value, canon, similarity)
     if count >= 3:
         return Agreement.ALL_THREE
     if count == 2:
         read3_ran = zoom_read_for(v.field) in canon
+        sure = (sure_two_prob is not None and v.field not in INFERABLE
+                and v.min_prob is not None and v.min_prob >= sure_two_prob)
+        if sure and not read3_ran and len(canon) == 2:
+            return Agreement.ALL_THREE  # both reads asked agree and Patram is sure (V4, D-094)
         first_two = values_agree(vtype, canon.get(ReadName.READ1), canon.get(ReadName.READ2),
                                  min_name_similarity=similarity)
         return Agreement.FIRST_TWO if first_two and not read3_ran else Agreement.TWO_OF_THREE
@@ -274,12 +321,15 @@ def _decide_value(v: ValueReads, facts: _BillFacts) -> ValueDecision:
     unreadable = sum(1 for c in canon.values() if c == UNREADABLE)
     missing_all = all(c is None for c in canon.values())
     needed = is_needed(v.field, facts.document_type, printed=not missing_all)
-    agreement = _agreement(v, value, canon, similarity)
+    agreement = _agreement(v, value, canon, similarity, facts.settings.sure_two_reads_prob)
     is_blamed = v.ref in facts.blame.blamed
     # Values in a check the bill itself fails get 10 proof points (BRD 7.5 step 6).
     proven = v.ref in facts.blame.proven and v.ref not in facts.maths_wrong_refs
     proof = Proof.BLAMED if is_blamed else Proof.PROVEN if proven else Proof.NO_RULE
-    points = value_points(agreement, proof, v.min_prob, facts.settings)
+    strict = facts.settings.indic_names_strict and vtype is ValueType.NAME \
+        and _has_indic(value)
+    points = value_points(agreement, proof, v.min_prob, facts.settings,
+                          is_text=vtype in TEXT_TYPES and not strict)
 
     if unreadable >= 2 or (missing_all and needed):
         label = Label.ABSTAIN
@@ -320,11 +370,11 @@ def _decide_value(v: ValueReads, facts: _BillFacts) -> ValueDecision:
 
 
 def _flags(document_type: str | None, values: Mapping[FieldRef, str | None],
-           suspicious_text: Sequence[str], is_duplicate: bool, blame: Blame
-           ) -> tuple[FlagOut, ...]:
+           suspicious_text: Sequence[str], is_duplicate: bool, blame: Blame,
+           other_with_total_is_bill: bool = False) -> tuple[FlagOut, ...]:
     flags = []
     if dates.is_not_a_bill(document_type, values.get(("supplier.name", None)),
-                           values.get(("totals.grand_total", None))):
+                           values.get(("totals.grand_total", None)), other_with_total_is_bill):
         flags.append(FlagOut(flag=Flag.NOT_A_BILL))
     if is_duplicate:
         flags.append(FlagOut(flag=Flag.DUPLICATE_BILL))
@@ -343,7 +393,18 @@ def _doc_type(document_type: str | None) -> DocumentType | None:
         return DocumentType.OTHER
 
 
-def decide_bill(
+def decide_bill(values: Iterable[ValueReads], *, settings: config.Settings | None = None,
+                **kwargs) -> BillDecision:
+    """`_decide_bill`, comparing Indian-script names with their vowel marks when set (D-091)."""
+    settings = settings or config.load_settings()
+    token = KEEP_MARKS.set(settings.keep_indic_marks)
+    try:
+        return _decide_bill(values, settings=settings, **kwargs)
+    finally:
+        KEEP_MARKS.reset(token)
+
+
+def _decide_bill(
     values: Iterable[ValueReads],
     *,
     document_type: str | None,
@@ -374,6 +435,9 @@ def decide_bill(
         alternatives[v.ref] = _others(vtype, start[v.ref], canon, similarity)
         if _agree_count(vtype, start[v.ref], canon, similarity) == len(canon) >= 2:
             agreed.add(v.ref)
+        elif settings.maths_flag_ignores_missing and _agree_ignoring_missing(
+                vtype, start[v.ref], canon, similarity):
+            agreed.add(v.ref)
 
     item_count = max((v.item_no or 0 for v in reads), default=0)
     ctx = RuleContext.build(document_type=document_type, item_count=item_count, today=today,
@@ -385,7 +449,8 @@ def decide_bill(
         maths_wrong_refs=frozenset(r for c in blame.maths_wrong_checks for r in c.fields),
     )
     decided = tuple(_decide_value(v, facts) for v in reads)
-    flags = _flags(document_type, blame.values, suspicious_text, is_duplicate, blame)
+    flags = _flags(document_type, blame.values, suspicious_text, is_duplicate, blame,
+                   settings.other_with_total_is_bill)
     grand = clean_money(blame.values.get(("totals.grand_total", None)))
     always_review = dates.needs_review_for_amount(grand, settings.always_review_above)
     no_items = doc_type is DocumentType.GST_INVOICE and item_count == 0

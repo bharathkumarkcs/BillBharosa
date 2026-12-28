@@ -44,6 +44,9 @@ class Points(_Frozen):
     proof: float
     no_rule: float
     confidence: float
+    # Points when no rule checks a text value (names, dates, bill numbers...). None: same
+    # as no_rule. Chosen on the tune split only (DECISIONS D-087).
+    no_rule_text: float | None = None
 
 
 class ImageSettings(_Frozen):
@@ -79,6 +82,24 @@ class Settings(_Frozen):
     always_review_above: Decimal | None
     own_gstins: tuple[str, ...]
     today: date | None
+    repair_reads: bool = False  # core/repair.py (DECISIONS D-087)
+    # BILL_MATHS_WRONG: a read that found no value does not count against agreement (D-088)
+    maths_flag_ignores_missing: bool = False
+    # NOT_A_BILL: a page Patram calls "other" that has a grand total is still a bill (D-088)
+    other_with_total_is_bill: bool = False
+    keep_indic_marks: bool = False
+    sure_two_reads_prob: float | None = None
+    # Totals zoom found nothing on any band: the whole page's totals read counts as it (D-097)
+    totals_whole_page: bool = False
+    # A page below `blur_below` (core.intake.sharpness) needs
+    # `blur_extra_points` more to accept a value: on a blurred page all reads see the same
+    # smudged digit, so their agreement proves less (DECISIONS D-099).
+    blur_below: float | None = None
+    blur_extra_points: float = Field(default=0.0, ge=0)
+    # A name in an Indian script gets the plain no-rule points, not the text ones (D-099).
+    indic_names_strict: bool = False
+    # Token probabilities of Indian-script answers lined up over split letters (D-099).
+    split_letter_probs: bool = False
 
     @field_validator("bands")
     @classmethod

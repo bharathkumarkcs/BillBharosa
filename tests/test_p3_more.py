@@ -80,7 +80,8 @@ def test_duplicate_flag_is_settled_with_a_note_then_approve_opens(make):
 def test_not_a_bill_flag_can_only_be_rejected(make):
     letter = answer()
     letter["document_type"] = "other"
-    app = make(MockReader(per_read={ReadName.READ1: letter}))
+    letter["totals"] = {**letter["totals"], "grand_total": None}  # a letter has no total (D-088)
+    app = make(MockReader(answer=letter))
     bill = app.one()
     assert "NOT_A_BILL" in [f["flag"] for f in bill["flags"]]
     r = app.post(f"/api/bills/{bill['bill_id']}/flags/NOT_A_BILL/settle", {"note": NOTE})

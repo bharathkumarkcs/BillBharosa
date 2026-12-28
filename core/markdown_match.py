@@ -127,8 +127,25 @@ def _numbers(text: str) -> list[str]:
 _PRE_TAX_WORDS = ("before", "excl", "without", "taxable", "sub total", "subtotal", "sub-total")
 
 
-def _total_rows(page: Page, field: str) -> list[str]:
-    rows = [" ".join(r) for r in page.rows] + list(page.lines)
+# Extra amounts that follow the taxable value on a bill; above it, a row with "Freight" is an
+# item ("Freight Charges (GTA)"), not a bill total (V4 repair, DECISIONS D-090).
+BELOW_TAXABLE = ("totals.other_charges", "totals.discount")
+
+
+def _after_taxable(texts: list[str]) -> list[str]:
+    labels = TOTAL_LABELS["totals.taxable_value"]
+    for i, text in enumerate(texts):
+        if any(lb in text.lower() for lb in labels):
+            return texts[i:]
+    return texts
+
+
+def _total_rows(page: Page, field: str, below_taxable: bool = False) -> list[str]:
+    table_rows = [" ".join(r) for r in page.rows]
+    lines = list(page.lines)
+    if below_taxable and field in BELOW_TAXABLE:
+        table_rows, lines = _after_taxable(table_rows), _after_taxable(lines)
+    rows = table_rows + lines
     labels = TOTAL_LABELS[field]
     labelled = [r for r in rows if any(lb in r.lower() for lb in labels)]
     if field != "totals.grand_total":
@@ -143,8 +160,9 @@ def _total_rows(page: Page, field: str) -> list[str]:
             and not any(w in r.lower() for w in _OTHER_TOTAL_WORDS)]
 
 
-def _match_total(page: Page, field: str, candidate: str | None) -> str | None:
-    rows = _total_rows(page, field)
+def _match_total(page: Page, field: str, candidate: str | None,
+                 below_taxable: bool = False) -> str | None:
+    rows = _total_rows(page, field, below_taxable)
     for row in rows:
         if candidate and any(values_agree(ValueType.MONEY, candidate, n)
                              for n in _numbers(row)):
@@ -258,6 +276,11 @@ def _match_text(page: Page, vtype: ValueType, candidate: str) -> str | None:
         if cleaned and fuzz.partial_ratio(wanted, cleaned) >= SIMILAR:
             return candidate
     return None
+
+
+def match_extra_total(markdown: str, field: str, candidate: str | None) -> str | None:
+    """Read 2's value of an extra amount (BELOW_TAXABLE), looking only below the taxable value."""
+    return _match_total(parse_page(markdown), field, candidate, below_taxable=True)
 
 
 def match_read2(markdown: str, candidates: Mapping[FieldRef, str | None],

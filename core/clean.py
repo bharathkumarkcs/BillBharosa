@@ -8,6 +8,8 @@ capitals. None means "not on the page"; UNREADABLE means "printed but not clear"
 from __future__ import annotations
 
 import re
+import unicodedata
+from contextvars import ContextVar
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
@@ -173,13 +175,34 @@ def clean_bill_number(raw: object) -> str | None:
     return str(raw).strip().upper()
 
 
-def clean_name(raw: object) -> str | None:
+# Indian scripts write vowels as marks (कृष्णा = क + ृ + ष + ् + ण + ा). The old cleaner took
+# every non-word character as punctuation and dropped those marks, so different names looked
+# alike. On (V4, DECISIONS D-091) only punctuation and symbols are dropped.
+KEEP_MARKS: ContextVar[bool] = ContextVar("keep_marks", default=False)
+
+
+def drop_punctuation(text: str) -> str:
+    """Punctuation and symbols become spaces; letters, vowel marks and digits stay."""
+    return "".join(" " if unicodedata.category(ch)[0] in "PS" else ch for ch in text)
+
+
+def loose_text(raw: object) -> str | None:
+    """Text compared ignoring capitals, spaces and punctuation (letters and marks kept)."""
+    if is_missing(raw) or is_unreadable(raw):
+        return None
+    return "".join(drop_punctuation(str(raw).casefold()).split()) or None
+
+
+def clean_name(raw: object, keep_marks: bool | None = None) -> str | None:
     """Small letters, no punctuation, single spaces; 'private limited' == 'pvt ltd'."""
     if is_missing(raw) or is_unreadable(raw):
         return None
     text = str(raw).lower()
     text = re.sub(r"(?<=\w)\.(?=\w)", "", text)  # A.B.C. -> ABC.
-    text = re.sub(r"[^\w\s]", " ", text)
+    if KEEP_MARKS.get() if keep_marks is None else keep_marks:
+        text = drop_punctuation(text)
+    else:
+        text = re.sub(r"[^\w\s]", " ", text)
     for pattern, short in _NAME_WORDS:
         text = pattern.sub(short, text)
     return " ".join(text.split()) or None

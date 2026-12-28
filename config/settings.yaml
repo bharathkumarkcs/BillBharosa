@@ -1,7 +1,7 @@
 # BRD section 14.2. Change only with the owner's agreement (every part depends on it).
 money_tolerance: {pass: 0.05, near: 1.00}
 name_similarity: 0.90
-points: {three_agree: 50, first_two_agree: 45, two_of_three: 40, proof: 30, no_rule: 10, confidence: 20}
+points: {three_agree: 50, first_two_agree: 45, two_of_three: 40, proof: 30, no_rule: 10, confidence: 20, no_rule_text: 15}
 default_min_prob: 0.80
 image: {longest_side: 1600, band_width: 1600}
 bands: [[0.0, 0.45], [0.30, 0.75], [0.55, 1.0]]
@@ -10,3 +10,12 @@ patram: {timeout_seconds: 120, retries: 2, bills_at_once: 2, max_tokens_full: 30
 always_review_above: null
 own_gstins: []
 today: null
+repair_reads: true  # core/repair.py, version V4 (DECISIONS D-087)
+maths_flag_ignores_missing: true  # V4 (DECISIONS D-088)
+other_with_total_is_bill: true  # V4 (DECISIONS D-088)
+keep_indic_marks: true  # V4 (DECISIONS D-091)
+totals_whole_page: true  # V4 (DECISIONS D-097)
+blur_below: 60  # V4: core.intake.BLUR_LIMIT, the Q01 'too blurred' limit set before any test (D-099)
+blur_extra_points: 10  # V4: a blurred page needs 10 more points to accept (D-099)
+split_letter_probs: true  # V4: token probabilities of Indian-script answers lined up (D-099)
+# V4 text points: chosen on tune split {'cord': 50, 'gst': 190, 'sroie': 50} by scripts/choose_text_points.py on 2026-12-27: V4 accepted 0.577, right 0.9981

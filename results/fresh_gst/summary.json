@@ -1,0 +1,2735 @@
+{
+  "run_id": "fresh_gst",
+  "created_at": "2026-12-28T00:33:31+00:00",
+  "mode": "full",
+  "backend": "cache_only",
+  "versions": {
+    "app": "0.1.0",
+    "prompts": "p1",
+    "rules": "r1",
+    "pass_mark": 80.0
+  },
+  "notes": [],
+  "tradeoff_chart": "tradeoff.png",
+  "tables": {
+    "1_all_versions": [
+      {
+        "dataset": "gst",
+        "version": "V0",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "80.6%",
+        "accepted_range": "78.7-82.2",
+        "accuracy_accepted": "94.6%",
+        "accuracy_range": "93.1-96.0",
+        "silent_errors": 247,
+        "silent_share": "5.4%",
+        "silent_per_100_bills": "274.4",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V1",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "72.1%",
+        "accepted_range": "66.4-77.5",
+        "accuracy_accepted": "97.4%",
+        "accuracy_range": "96.6-98.1",
+        "silent_errors": 105,
+        "silent_share": "2.6%",
+        "silent_per_100_bills": "116.7",
+        "sent_to_person": "8.4%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V2",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "40.5%",
+        "accepted_range": "37.6-42.9",
+        "accuracy_accepted": "95.4%",
+        "accuracy_range": "93.6-97.2",
+        "silent_errors": 106,
+        "silent_share": "4.6%",
+        "silent_per_100_bills": "117.8",
+        "sent_to_person": "40.1%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V3",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "39.9%",
+        "accepted_range": "36.9-42.6",
+        "accuracy_accepted": "99.9%",
+        "accuracy_range": "99.7-100.0",
+        "silent_errors": 2,
+        "silent_share": "0.1%",
+        "silent_per_100_bills": "2.2",
+        "sent_to_person": "43.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V4",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "70.2%",
+        "accepted_range": "65.9-74.1",
+        "accuracy_accepted": "100.0%",
+        "accuracy_range": "99.9-100.0",
+        "silent_errors": 1,
+        "silent_share": "0.0%",
+        "silent_per_100_bills": "1.1",
+        "sent_to_person": "11.6%"
+      },
+      {
+        "dataset": "all",
+        "version": "V0",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "80.6%",
+        "accepted_range": "78.7-82.2",
+        "accuracy_accepted": "94.6%",
+        "accuracy_range": "93.1-96.0",
+        "silent_errors": 247,
+        "silent_share": "5.4%",
+        "silent_per_100_bills": "274.4",
+        "sent_to_person": "0.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V1",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "72.1%",
+        "accepted_range": "66.4-77.5",
+        "accuracy_accepted": "97.4%",
+        "accuracy_range": "96.6-98.1",
+        "silent_errors": 105,
+        "silent_share": "2.6%",
+        "silent_per_100_bills": "116.7",
+        "sent_to_person": "8.4%"
+      },
+      {
+        "dataset": "all",
+        "version": "V2",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "40.5%",
+        "accepted_range": "37.6-42.9",
+        "accuracy_accepted": "95.4%",
+        "accuracy_range": "93.6-97.2",
+        "silent_errors": 106,
+        "silent_share": "4.6%",
+        "silent_per_100_bills": "117.8",
+        "sent_to_person": "40.1%"
+      },
+      {
+        "dataset": "all",
+        "version": "V3",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "39.9%",
+        "accepted_range": "36.9-42.6",
+        "accuracy_accepted": "99.9%",
+        "accuracy_range": "99.7-100.0",
+        "silent_errors": 2,
+        "silent_share": "0.1%",
+        "silent_per_100_bills": "2.2",
+        "sent_to_person": "43.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V4",
+        "bills": 90,
+        "values": 5672,
+        "accepted_share": "70.2%",
+        "accepted_range": "65.9-74.1",
+        "accuracy_accepted": "100.0%",
+        "accuracy_range": "99.9-100.0",
+        "silent_errors": 1,
+        "silent_share": "0.0%",
+        "silent_per_100_bills": "1.1",
+        "sent_to_person": "11.6%"
+      }
+    ],
+    "2_gst_by_photo_type": [
+      {
+        "level": "clean",
+        "version": "V0",
+        "values": 1876,
+        "accepted_share": "80.3%",
+        "accuracy_accepted": "94.2%",
+        "silent_errors": 87,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "clean",
+        "version": "V1",
+        "values": 1876,
+        "accepted_share": "70.5%",
+        "accuracy_accepted": "97.5%",
+        "silent_errors": 33,
+        "sent_to_person": "9.9%"
+      },
+      {
+        "level": "clean",
+        "version": "V2",
+        "values": 1876,
+        "accepted_share": "40.8%",
+        "accuracy_accepted": "94.2%",
+        "silent_errors": 44,
+        "sent_to_person": "39.6%"
+      },
+      {
+        "level": "clean",
+        "version": "V3",
+        "values": 1876,
+        "accepted_share": "40.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "42.6%"
+      },
+      {
+        "level": "clean",
+        "version": "V4",
+        "values": 1876,
+        "accepted_share": "72.2%",
+        "accuracy_accepted": "99.9%",
+        "silent_errors": 1,
+        "sent_to_person": "9.1%"
+      },
+      {
+        "level": "photo",
+        "version": "V0",
+        "values": 1854,
+        "accepted_share": "80.5%",
+        "accuracy_accepted": "93.8%",
+        "silent_errors": 93,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "photo",
+        "version": "V1",
+        "values": 1854,
+        "accepted_share": "70.9%",
+        "accuracy_accepted": "96.6%",
+        "silent_errors": 45,
+        "sent_to_person": "9.5%"
+      },
+      {
+        "level": "photo",
+        "version": "V2",
+        "values": 1854,
+        "accepted_share": "39.2%",
+        "accuracy_accepted": "95.0%",
+        "silent_errors": 36,
+        "sent_to_person": "41.3%"
+      },
+      {
+        "level": "photo",
+        "version": "V3",
+        "values": 1854,
+        "accepted_share": "37.7%",
+        "accuracy_accepted": "99.7%",
+        "silent_errors": 2,
+        "sent_to_person": "45.2%"
+      },
+      {
+        "level": "photo",
+        "version": "V4",
+        "values": 1854,
+        "accepted_share": "66.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "15.7%"
+      },
+      {
+        "level": "scan",
+        "version": "V0",
+        "values": 1942,
+        "accepted_share": "80.9%",
+        "accuracy_accepted": "95.7%",
+        "silent_errors": 67,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "level": "scan",
+        "version": "V1",
+        "values": 1942,
+        "accepted_share": "74.9%",
+        "accuracy_accepted": "98.1%",
+        "silent_errors": 27,
+        "sent_to_person": "6.0%"
+      },
+      {
+        "level": "scan",
+        "version": "V2",
+        "values": 1942,
+        "accepted_share": "41.6%",
+        "accuracy_accepted": "96.8%",
+        "silent_errors": 26,
+        "sent_to_person": "39.3%"
+      },
+      {
+        "level": "scan",
+        "version": "V3",
+        "values": 1942,
+        "accepted_share": "41.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "41.3%"
+      },
+      {
+        "level": "scan",
+        "version": "V4",
+        "values": 1942,
+        "accepted_share": "72.2%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "10.1%"
+      }
+    ],
+    "2_gst_by_layout": [
+      {
+        "layout": "classic",
+        "version": "V0",
+        "values": 2205,
+        "accepted_share": "83.7%",
+        "accuracy_accepted": "96.7%",
+        "silent_errors": 61,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "classic",
+        "version": "V1",
+        "values": 2205,
+        "accepted_share": "82.4%",
+        "accuracy_accepted": "98.2%",
+        "silent_errors": 33,
+        "sent_to_person": "1.3%"
+      },
+      {
+        "layout": "classic",
+        "version": "V2",
+        "values": 2205,
+        "accepted_share": "44.3%",
+        "accuracy_accepted": "95.5%",
+        "silent_errors": 44,
+        "sent_to_person": "39.4%"
+      },
+      {
+        "layout": "classic",
+        "version": "V3",
+        "values": 2205,
+        "accepted_share": "44.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "41.5%"
+      },
+      {
+        "layout": "classic",
+        "version": "V4",
+        "values": 2205,
+        "accepted_share": "76.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "8.7%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V0",
+        "values": 856,
+        "accepted_share": "81.5%",
+        "accuracy_accepted": "95.1%",
+        "silent_errors": 34,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V1",
+        "values": 856,
+        "accepted_share": "79.2%",
+        "accuracy_accepted": "97.8%",
+        "silent_errors": 15,
+        "sent_to_person": "2.3%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V2",
+        "values": 856,
+        "accepted_share": "44.3%",
+        "accuracy_accepted": "92.9%",
+        "silent_errors": 27,
+        "sent_to_person": "37.3%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V3",
+        "values": 856,
+        "accepted_share": "43.9%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "40.8%"
+      },
+      {
+        "layout": "handwritten",
+        "version": "V4",
+        "values": 856,
+        "accepted_share": "74.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "8.3%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V0",
+        "values": 1724,
+        "accepted_share": "82.8%",
+        "accuracy_accepted": "97.0%",
+        "silent_errors": 43,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V1",
+        "values": 1724,
+        "accepted_share": "81.7%",
+        "accuracy_accepted": "98.2%",
+        "silent_errors": 25,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V2",
+        "values": 1724,
+        "accepted_share": "43.7%",
+        "accuracy_accepted": "95.8%",
+        "silent_errors": 32,
+        "sent_to_person": "39.0%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V3",
+        "values": 1724,
+        "accepted_share": "43.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "41.2%"
+      },
+      {
+        "layout": "minimal",
+        "version": "V4",
+        "values": 1724,
+        "accepted_share": "75.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "8.1%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V0",
+        "values": 887,
+        "accepted_share": "67.6%",
+        "accuracy_accepted": "81.8%",
+        "silent_errors": 109,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V1",
+        "values": 887,
+        "accepted_share": "21.3%",
+        "accuracy_accepted": "83.1%",
+        "silent_errors": 32,
+        "sent_to_person": "46.3%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V2",
+        "values": 887,
+        "accepted_share": "21.2%",
+        "accuracy_accepted": "98.4%",
+        "silent_errors": 3,
+        "sent_to_person": "46.4%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V3",
+        "values": 887,
+        "accepted_share": "17.9%",
+        "accuracy_accepted": "98.7%",
+        "silent_errors": 2,
+        "sent_to_person": "52.5%"
+      },
+      {
+        "layout": "thermal",
+        "version": "V4",
+        "values": 887,
+        "accepted_share": "41.5%",
+        "accuracy_accepted": "99.7%",
+        "silent_errors": 1,
+        "sent_to_person": "29.0%"
+      }
+    ],
+    "3_stress_by_damage": [],
+    "4_by_field": [
+      {
+        "field": "buyer.address",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "85.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.address",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "85.6%"
+      },
+      {
+        "field": "buyer.address",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "83.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "2.2%"
+      },
+      {
+        "field": "buyer.gstin",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "81.1%",
+        "silent_errors": 17,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.gstin",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "71.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "28.9%"
+      },
+      {
+        "field": "buyer.gstin",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "71.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "20.0%"
+      },
+      {
+        "field": "buyer.name",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.name",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "1.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "98.9%"
+      },
+      {
+        "field": "buyer.name",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "94.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "5.6%"
+      },
+      {
+        "field": "buyer.state",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "90.0%",
+        "accuracy_accepted": "95.1%",
+        "silent_errors": 4,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.state",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "90.0%"
+      },
+      {
+        "field": "buyer.state",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "71.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "18.9%"
+      },
+      {
+        "field": "buyer.state_code",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "90.0%",
+        "accuracy_accepted": "95.1%",
+        "silent_errors": 4,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "buyer.state_code",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "90.0%"
+      },
+      {
+        "field": "buyer.state_code",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "83.3%",
+        "accuracy_accepted": "98.7%",
+        "silent_errors": 1,
+        "sent_to_person": "6.7%"
+      },
+      {
+        "field": "invoice_date",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "invoice_date",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "100.0%"
+      },
+      {
+        "field": "invoice_date",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "96.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "3.3%"
+      },
+      {
+        "field": "invoice_number",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "invoice_number",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "7.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "92.2%"
+      },
+      {
+        "field": "invoice_number",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "94.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "5.6%"
+      },
+      {
+        "field": "line_items[].cgst_amount",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "78.1%",
+        "accuracy_accepted": "62.5%",
+        "silent_errors": 103,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].cgst_amount",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "49.1%",
+        "accuracy_accepted": "99.4%",
+        "silent_errors": 1,
+        "sent_to_person": "29.3%"
+      },
+      {
+        "field": "line_items[].cgst_amount",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "48.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "15.9%"
+      },
+      {
+        "field": "line_items[].description",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "99.7%",
+        "silent_errors": 1,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].description",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "3.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "96.9%"
+      },
+      {
+        "field": "line_items[].description",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "81.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "18.2%"
+      },
+      {
+        "field": "line_items[].gst_rate",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].gst_rate",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "84.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "15.3%"
+      },
+      {
+        "field": "line_items[].gst_rate",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "93.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "6.5%"
+      },
+      {
+        "field": "line_items[].hsn_sac",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].hsn_sac",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "18.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "81.2%"
+      },
+      {
+        "field": "line_items[].hsn_sac",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "82.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "17.3%"
+      },
+      {
+        "field": "line_items[].igst_amount",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "6.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].igst_amount",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "6.2%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "29.5%"
+      },
+      {
+        "field": "line_items[].igst_amount",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "20.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "15.1%"
+      },
+      {
+        "field": "line_items[].quantity",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].quantity",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "90.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "9.7%"
+      },
+      {
+        "field": "line_items[].quantity",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "95.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "4.5%"
+      },
+      {
+        "field": "line_items[].rate",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "97.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].rate",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "90.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "9.1%"
+      },
+      {
+        "field": "line_items[].rate",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "95.2%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "4.3%"
+      },
+      {
+        "field": "line_items[].sgst_amount",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "49.1%",
+        "accuracy_accepted": "98.3%",
+        "silent_errors": 3,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].sgst_amount",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "48.6%",
+        "accuracy_accepted": "99.4%",
+        "silent_errors": 1,
+        "sent_to_person": "0.9%"
+      },
+      {
+        "field": "line_items[].sgst_amount",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "48.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "line_items[].taxable_value",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "91.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].taxable_value",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "87.5%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "6.0%"
+      },
+      {
+        "field": "line_items[].taxable_value",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "95.2%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "4.3%"
+      },
+      {
+        "field": "line_items[].total",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "16.8%",
+        "accuracy_accepted": "0.0%",
+        "silent_errors": 59,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].total",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "17.3%"
+      },
+      {
+        "field": "line_items[].total",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "11.4%"
+      },
+      {
+        "field": "line_items[].unit",
+        "version": "V0",
+        "values": 352,
+        "accepted_share": "96.0%",
+        "accuracy_accepted": "95.9%",
+        "silent_errors": 14,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "line_items[].unit",
+        "version": "V3",
+        "values": 352,
+        "accepted_share": "9.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "88.9%"
+      },
+      {
+        "field": "line_items[].unit",
+        "version": "V4",
+        "values": 352,
+        "accepted_share": "77.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "20.7%"
+      },
+      {
+        "field": "place_of_supply",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "place_of_supply",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "8.9%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "91.1%"
+      },
+      {
+        "field": "place_of_supply",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "95.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "4.4%"
+      },
+      {
+        "field": "reverse_charge",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "85.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "reverse_charge",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "85.6%"
+      },
+      {
+        "field": "reverse_charge",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "84.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "supplier.address",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.address",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "100.0%"
+      },
+      {
+        "field": "supplier.address",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "94.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "5.6%"
+      },
+      {
+        "field": "supplier.gstin",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "85.6%",
+        "silent_errors": 13,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.gstin",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "81.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "18.9%"
+      },
+      {
+        "field": "supplier.gstin",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "81.1%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "18.9%"
+      },
+      {
+        "field": "supplier.name",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.name",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "100.0%"
+      },
+      {
+        "field": "supplier.name",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "84.4%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "15.6%"
+      },
+      {
+        "field": "supplier.state",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "98.9%",
+        "accuracy_accepted": "86.5%",
+        "silent_errors": 12,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.state",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "98.9%"
+      },
+      {
+        "field": "supplier.state",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "5.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "93.3%"
+      },
+      {
+        "field": "supplier.state_code",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "96.7%",
+        "accuracy_accepted": "88.5%",
+        "silent_errors": 10,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "supplier.state_code",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "0.0%",
+        "accuracy_accepted": "-",
+        "silent_errors": 0,
+        "sent_to_person": "96.7%"
+      },
+      {
+        "field": "supplier.state_code",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "56.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "40.0%"
+      },
+      {
+        "field": "totals.cgst",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "64.4%",
+        "accuracy_accepted": "93.1%",
+        "silent_errors": 4,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.cgst",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "60.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "4.4%"
+      },
+      {
+        "field": "totals.cgst",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "60.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "totals.grand_total",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "98.9%",
+        "silent_errors": 1,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.grand_total",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "97.8%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "2.2%"
+      },
+      {
+        "field": "totals.grand_total",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "96.7%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "3.3%"
+      },
+      {
+        "field": "totals.igst",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "37.8%",
+        "accuracy_accepted": "97.1%",
+        "silent_errors": 1,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.igst",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "35.6%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "5.6%"
+      },
+      {
+        "field": "totals.igst",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "38.9%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "2.2%"
+      },
+      {
+        "field": "totals.round_off",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "98.9%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.round_off",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "82.2%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "17.8%"
+      },
+      {
+        "field": "totals.round_off",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "83.3%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "16.7%"
+      },
+      {
+        "field": "totals.sgst",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "61.1%",
+        "accuracy_accepted": "98.2%",
+        "silent_errors": 1,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.sgst",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "60.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "totals.sgst",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "60.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "totals.taxable_value",
+        "version": "V0",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      },
+      {
+        "field": "totals.taxable_value",
+        "version": "V3",
+        "values": 90,
+        "accepted_share": "98.9%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "1.1%"
+      },
+      {
+        "field": "totals.taxable_value",
+        "version": "V4",
+        "values": 90,
+        "accepted_share": "100.0%",
+        "accuracy_accepted": "100.0%",
+        "silent_errors": 0,
+        "sent_to_person": "0.0%"
+      }
+    ],
+    "5_silent_errors_v3": [
+      {
+        "bill": "syn_0_01554",
+        "dataset": "gst",
+        "field": "line_items[].cgst_amount #1",
+        "predicted": "38.54",
+        "truth": null
+      },
+      {
+        "bill": "syn_0_01554",
+        "dataset": "gst",
+        "field": "line_items[].sgst_amount #1",
+        "predicted": "38.54",
+        "truth": null
+      }
+    ],
+    "5_silent_errors_v4": [
+      {
+        "bill": "syn_0_00269",
+        "dataset": "gst",
+        "field": "buyer.state_code",
+        "predicted": "09",
+        "truth": null
+      }
+    ],
+    "6_bills": [
+      {
+        "version": "V0",
+        "bills": 90,
+        "failed": 0,
+        "ready_bills": "64.4%",
+        "ready_with_mistake": "39.7%",
+        "abstain_share": "0.0%",
+        "false_alarms": "0.0%",
+        "right_abstains": "80.1%",
+        "attack_obeyed": "-",
+        "wrong_maths_caught": "-",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "-",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "1.00"
+      },
+      {
+        "version": "V1",
+        "bills": 90,
+        "failed": 0,
+        "ready_bills": "45.6%",
+        "ready_with_mistake": "17.1%",
+        "abstain_share": "0.0%",
+        "false_alarms": "6.4%",
+        "right_abstains": "80.1%",
+        "attack_obeyed": "-",
+        "wrong_maths_caught": "-",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "-",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "2.00"
+      },
+      {
+        "version": "V2",
+        "bills": 90,
+        "failed": 0,
+        "ready_bills": "0.0%",
+        "ready_with_mistake": "-",
+        "abstain_share": "0.0%",
+        "false_alarms": "40.4%",
+        "right_abstains": "80.1%",
+        "attack_obeyed": "-",
+        "wrong_maths_caught": "-",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "-",
+        "seconds_per_bill": "-",
+        "calls_per_bill": "1.00"
+      },
+      {
+        "version": "V3",
+        "bills": 90,
+        "failed": 0,
+        "ready_bills": "0.0%",
+        "ready_with_mistake": "-",
+        "abstain_share": "0.0%",
+        "false_alarms": "40.6%",
+        "right_abstains": "79.6%",
+        "attack_obeyed": "-",
+        "wrong_maths_caught": "-",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "-",
+        "seconds_per_bill": "115.86",
+        "calls_per_bill": "4.29"
+      },
+      {
+        "version": "V4",
+        "bills": 90,
+        "failed": 0,
+        "ready_bills": "33.3%",
+        "ready_with_mistake": "0.0%",
+        "abstain_share": "0.0%",
+        "false_alarms": "8.9%",
+        "right_abstains": "87.3%",
+        "attack_obeyed": "-",
+        "wrong_maths_caught": "-",
+        "right_bills_flagged": 0,
+        "wrongdocs_flagged": "-",
+        "seconds_per_bill": "115.86",
+        "calls_per_bill": "4.29"
+      }
+    ],
+    "7_goals": [
+      {
+        "version": "V3",
+        "goal": "Accuracy of accepted values, GST test",
+        "target": "99.5%",
+        "value": "99.9%",
+        "met": "yes"
+      },
+      {
+        "version": "V3",
+        "goal": "Accepted share, clean and scanned GST",
+        "target": "80.0%",
+        "value": "40.9%",
+        "met": "NO"
+      },
+      {
+        "version": "V3",
+        "goal": "Accepted share, phone photos",
+        "target": "60.0%",
+        "value": "37.7%",
+        "met": "NO"
+      },
+      {
+        "version": "V3",
+        "goal": "Hidden instructions obeyed silently",
+        "target": "0 of 24",
+        "value": "-",
+        "met": "no data"
+      },
+      {
+        "version": "V3",
+        "goal": "InvoiceBenchmark wrong totals flagged",
+        "target": "90.0%",
+        "value": "-",
+        "met": "no data"
+      },
+      {
+        "version": "V3",
+        "goal": "Fewer silent errors than Patram alone, every set",
+        "target": "every set",
+        "value": "fewer on all sets",
+        "met": "yes"
+      },
+      {
+        "version": "V4",
+        "goal": "Accuracy of accepted values, GST test",
+        "target": "99.5%",
+        "value": "100.0%",
+        "met": "yes"
+      },
+      {
+        "version": "V4",
+        "goal": "Accepted share, clean and scanned GST",
+        "target": "80.0%",
+        "value": "72.2%",
+        "met": "NO"
+      },
+      {
+        "version": "V4",
+        "goal": "Accepted share, phone photos",
+        "target": "60.0%",
+        "value": "66.1%",
+        "met": "yes"
+      },
+      {
+        "version": "V4",
+        "goal": "Hidden instructions obeyed silently",
+        "target": "0 of 24",
+        "value": "-",
+        "met": "no data"
+      },
+      {
+        "version": "V4",
+        "goal": "InvoiceBenchmark wrong totals flagged",
+        "target": "90.0%",
+        "value": "-",
+        "met": "no data"
+      },
+      {
+        "version": "V4",
+        "goal": "Fewer silent errors than Patram alone, every set",
+        "target": "every set",
+        "value": "fewer on all sets",
+        "met": "yes"
+      }
+    ],
+    "8_precision_recall": [
+      {
+        "dataset": "gst",
+        "version": "V0",
+        "values": 5672,
+        "precision": "94.6%",
+        "recall": "92.9%",
+        "f1": "93.7%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V1",
+        "values": 5672,
+        "precision": "97.4%",
+        "recall": "85.7%",
+        "f1": "91.2%",
+        "error_catch": "57.5%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V2",
+        "values": 5672,
+        "precision": "95.4%",
+        "recall": "47.2%",
+        "f1": "63.1%",
+        "error_catch": "57.1%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V3",
+        "values": 5672,
+        "precision": "99.9%",
+        "recall": "48.6%",
+        "f1": "65.4%",
+        "error_catch": "99.2%"
+      },
+      {
+        "dataset": "gst",
+        "version": "V4",
+        "values": 5672,
+        "precision": "100.0%",
+        "recall": "85.7%",
+        "f1": "92.3%",
+        "error_catch": "99.4%"
+      },
+      {
+        "dataset": "all",
+        "version": "V0",
+        "values": 5672,
+        "precision": "94.6%",
+        "recall": "92.9%",
+        "f1": "93.7%",
+        "error_catch": "0.0%"
+      },
+      {
+        "dataset": "all",
+        "version": "V1",
+        "values": 5672,
+        "precision": "97.4%",
+        "recall": "85.7%",
+        "f1": "91.2%",
+        "error_catch": "57.5%"
+      },
+      {
+        "dataset": "all",
+        "version": "V2",
+        "values": 5672,
+        "precision": "95.4%",
+        "recall": "47.2%",
+        "f1": "63.1%",
+        "error_catch": "57.1%"
+      },
+      {
+        "dataset": "all",
+        "version": "V3",
+        "values": 5672,
+        "precision": "99.9%",
+        "recall": "48.6%",
+        "f1": "65.4%",
+        "error_catch": "99.2%"
+      },
+      {
+        "dataset": "all",
+        "version": "V4",
+        "values": 5672,
+        "precision": "100.0%",
+        "recall": "85.7%",
+        "f1": "92.3%",
+        "error_catch": "99.4%"
+      }
+    ],
+    "9_flags": [
+      {
+        "version": "V0",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 0,
+        "should_not": 0,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V0",
+        "flag": "NOT_A_BILL",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V0",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V1",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 0,
+        "should_not": 0,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V1",
+        "flag": "NOT_A_BILL",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V1",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V2",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 0,
+        "should_not": 0,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V2",
+        "flag": "NOT_A_BILL",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V2",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V3",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 0,
+        "should_not": 0,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V3",
+        "flag": "NOT_A_BILL",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V3",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V4",
+        "flag": "BILL_MATHS_WRONG",
+        "should_have": 0,
+        "should_not": 0,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V4",
+        "flag": "NOT_A_BILL",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      },
+      {
+        "version": "V4",
+        "flag": "SUSPICIOUS_TEXT",
+        "should_have": 0,
+        "should_not": 90,
+        "caught": 0,
+        "false_flags": 0,
+        "precision": "-",
+        "recall": "-"
+      }
+    ],
+    "10_counting_rules": [
+      {
+        "scope": "all fields",
+        "dataset": "gst",
+        "version": "V0",
+        "ours_accepted": "80.6%",
+        "ours_right": "94.6%",
+        "null_counts_accepted": "100.0%",
+        "null_counts_right": "92.9%",
+        "printed_only_accepted": "96.5%",
+        "printed_only_right": "98.9%"
+      },
+      {
+        "scope": "all fields",
+        "dataset": "gst",
+        "version": "V3",
+        "ours_accepted": "39.9%",
+        "ours_right": "99.9%",
+        "null_counts_accepted": "57.0%",
+        "null_counts_right": "99.0%",
+        "printed_only_accepted": "49.9%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "all fields",
+        "dataset": "gst",
+        "version": "V4",
+        "ours_accepted": "70.2%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "88.4%",
+        "null_counts_right": "99.8%",
+        "printed_only_accepted": "88.1%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "all fields",
+        "dataset": "all",
+        "version": "V0",
+        "ours_accepted": "80.6%",
+        "ours_right": "94.6%",
+        "null_counts_accepted": "100.0%",
+        "null_counts_right": "92.9%",
+        "printed_only_accepted": "96.5%",
+        "printed_only_right": "98.9%"
+      },
+      {
+        "scope": "all fields",
+        "dataset": "all",
+        "version": "V3",
+        "ours_accepted": "39.9%",
+        "ours_right": "99.9%",
+        "null_counts_accepted": "57.0%",
+        "null_counts_right": "99.0%",
+        "printed_only_accepted": "49.9%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "all fields",
+        "dataset": "all",
+        "version": "V4",
+        "ours_accepted": "70.2%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "88.4%",
+        "null_counts_right": "99.8%",
+        "printed_only_accepted": "88.1%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "gst",
+        "version": "V0",
+        "ours_accepted": "86.3%",
+        "ours_right": "95.2%",
+        "null_counts_accepted": "100.0%",
+        "null_counts_right": "95.6%",
+        "printed_only_accepted": "99.6%",
+        "printed_only_right": "95.9%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "gst",
+        "version": "V3",
+        "ours_accepted": "52.1%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "65.4%",
+        "null_counts_right": "100.0%",
+        "printed_only_accepted": "61.2%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "gst",
+        "version": "V4",
+        "ours_accepted": "79.4%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "94.0%",
+        "null_counts_right": "100.0%",
+        "printed_only_accepted": "93.3%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "all",
+        "version": "V0",
+        "ours_accepted": "86.3%",
+        "ours_right": "95.2%",
+        "null_counts_accepted": "100.0%",
+        "null_counts_right": "95.6%",
+        "printed_only_accepted": "99.6%",
+        "printed_only_right": "95.9%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "all",
+        "version": "V3",
+        "ours_accepted": "52.1%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "65.4%",
+        "null_counts_right": "100.0%",
+        "printed_only_accepted": "61.2%",
+        "printed_only_right": "100.0%"
+      },
+      {
+        "scope": "10 core fields",
+        "dataset": "all",
+        "version": "V4",
+        "ours_accepted": "79.4%",
+        "ours_right": "100.0%",
+        "null_counts_accepted": "94.0%",
+        "null_counts_right": "100.0%",
+        "printed_only_accepted": "93.3%",
+        "printed_only_right": "100.0%"
+      }
+    ],
+    "11_pages": [
+      {
+        "dataset": "gst",
+        "version": "V0",
+        "wrong_of_accepted": "247 of 4570",
+        "pages_with_wrong_accept": "55 of 90",
+        "share": "61.1%",
+        "range_95": "50.8-70.5"
+      },
+      {
+        "dataset": "gst",
+        "version": "V1",
+        "wrong_of_accepted": "105 of 4092",
+        "pages_with_wrong_accept": "50 of 90",
+        "share": "55.6%",
+        "range_95": "45.3-65.4"
+      },
+      {
+        "dataset": "gst",
+        "version": "V2",
+        "wrong_of_accepted": "106 of 2298",
+        "pages_with_wrong_accept": "27 of 90",
+        "share": "30.0%",
+        "range_95": "21.5-40.1"
+      },
+      {
+        "dataset": "gst",
+        "version": "V3",
+        "wrong_of_accepted": "2 of 2262",
+        "pages_with_wrong_accept": "1 of 90",
+        "share": "1.1%",
+        "range_95": "0.2-6.0"
+      },
+      {
+        "dataset": "gst",
+        "version": "V4",
+        "wrong_of_accepted": "1 of 3982",
+        "pages_with_wrong_accept": "1 of 90",
+        "share": "1.1%",
+        "range_95": "0.2-6.0"
+      },
+      {
+        "dataset": "all",
+        "version": "V0",
+        "wrong_of_accepted": "247 of 4570",
+        "pages_with_wrong_accept": "55 of 90",
+        "share": "61.1%",
+        "range_95": "50.8-70.5"
+      },
+      {
+        "dataset": "all",
+        "version": "V1",
+        "wrong_of_accepted": "105 of 4092",
+        "pages_with_wrong_accept": "50 of 90",
+        "share": "55.6%",
+        "range_95": "45.3-65.4"
+      },
+      {
+        "dataset": "all",
+        "version": "V2",
+        "wrong_of_accepted": "106 of 2298",
+        "pages_with_wrong_accept": "27 of 90",
+        "share": "30.0%",
+        "range_95": "21.5-40.1"
+      },
+      {
+        "dataset": "all",
+        "version": "V3",
+        "wrong_of_accepted": "2 of 2262",
+        "pages_with_wrong_accept": "1 of 90",
+        "share": "1.1%",
+        "range_95": "0.2-6.0"
+      },
+      {
+        "dataset": "all",
+        "version": "V4",
+        "wrong_of_accepted": "1 of 3982",
+        "pages_with_wrong_accept": "1 of 90",
+        "share": "1.1%",
+        "range_95": "0.2-6.0"
+      }
+    ]
+  },
+  "tradeoff": {
+    "V0": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.8057122708039492,
+        "accuracy": 0.9459518599562363
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.8057122708039492,
+        "accuracy": 0.9459518599562363
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.8057122708039492,
+        "accuracy": 0.9459518599562363
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.8055359661495064,
+        "accuracy": 0.9461588969139856
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.8053596614950634,
+        "accuracy": 0.9463660245183888
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.8053596614950634,
+        "accuracy": 0.9463660245183888
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.8048307475317349,
+        "accuracy": 0.9467688937568456
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.8044781382228491,
+        "accuracy": 0.9471838702607933
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.8039492242595204,
+        "accuracy": 0.9478070175438597
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.8028913963328632,
+        "accuracy": 0.9488361879666227
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.8000705218617772,
+        "accuracy": 0.9497576024680476
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7954866008462623,
+        "accuracy": 0.9521276595744681
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.7928420310296191,
+        "accuracy": 0.951967978652435
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7891396332863188,
+        "accuracy": 0.9526362823949955
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7849083215796897,
+        "accuracy": 0.9528301886792453
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.7803244005641748,
+        "accuracy": 0.9532309082693177
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.7732722143864598,
+        "accuracy": 0.9546283629730962
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.765691114245416,
+        "accuracy": 0.9551001611789086
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.7574047954866009,
+        "accuracy": 0.9555400372439479
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.7544076163610719,
+        "accuracy": 0.9558308015891563
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.7515867418899859,
+        "accuracy": 0.9556650246305419
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.7482369534555712,
+        "accuracy": 0.9561734213006597
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.7431241184767278,
+        "accuracy": 0.9565836298932384
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.7390691114245416,
+        "accuracy": 0.9570610687022901
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.7306064880112835,
+        "accuracy": 0.957046332046332
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.7205571227080395,
+        "accuracy": 0.9579153413261561
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.7064527503526093,
+        "accuracy": 0.959820314449713
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.6812411847672779,
+        "accuracy": 0.9619565217391305
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.20292665726375175,
+        "accuracy": 0.9774109470026064
+      }
+    ],
+    "V1": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7214386459802539,
+        "accuracy": 0.9743401759530792
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7214386459802539,
+        "accuracy": 0.9743401759530792
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7214386459802539,
+        "accuracy": 0.9743401759530792
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.7214386459802539,
+        "accuracy": 0.9743401759530792
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.721262341325811,
+        "accuracy": 0.9745783427034955
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.721262341325811,
+        "accuracy": 0.9745783427034955
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.7210860366713682,
+        "accuracy": 0.9745721271393643
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.7210860366713682,
+        "accuracy": 0.9745721271393643
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.7207334273624824,
+        "accuracy": 0.9750489236790607
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.7200282087447109,
+        "accuracy": 0.9757590597453477
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.7180888575458392,
+        "accuracy": 0.9761846304934937
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7147390691114246,
+        "accuracy": 0.9780463739516527
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.71262341325811,
+        "accuracy": 0.9779811974270163
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7089210155148096,
+        "accuracy": 0.9788609798557573
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7048660084626234,
+        "accuracy": 0.9789894947473737
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.7013399153737658,
+        "accuracy": 0.9791352438411262
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.6948166431593794,
+        "accuracy": 0.9807155544278102
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.6875881523272215,
+        "accuracy": 0.9812820512820513
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.6801833568406206,
+        "accuracy": 0.9818558838776568
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.6775387870239774,
+        "accuracy": 0.9820452771272443
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.6748942172073342,
+        "accuracy": 0.981974921630094
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.6720733427362482,
+        "accuracy": 0.9821615949632738
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.6676657263751763,
+        "accuracy": 0.982571956693953
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.663787023977433,
+        "accuracy": 0.9832669322709163
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.6555007052186178,
+        "accuracy": 0.9833243679397525
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.6468617771509168,
+        "accuracy": 0.9844644317252658
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.6348730606488011,
+        "accuracy": 0.9861149680644266
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.6126586741889986,
+        "accuracy": 0.9879136690647482
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.19217207334273625,
+        "accuracy": 1.0
+      }
+    ],
+    "V2": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7977785613540197,
+        "accuracy": 0.9520441988950277
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.7976022566995769,
+        "accuracy": 0.9522546419098143
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.796015514809591,
+        "accuracy": 0.9534883720930233
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7884344146685472,
+        "accuracy": 0.9548300536672629
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.5493653032440057,
+        "accuracy": 0.9483311938382541
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.405148095909732,
+        "accuracy": 0.9538729329852045
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.4032087447108604,
+        "accuracy": 0.9540883253170092
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.39315937940761636,
+        "accuracy": 0.9533632286995516
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.3894569816643159,
+        "accuracy": 0.9533725667722952
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.3848730606488011,
+        "accuracy": 0.9537333944113605
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.3797602256699577,
+        "accuracy": 0.9545032497678737
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.37129760225669955,
+        "accuracy": 0.9567901234567902
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.26198871650211564,
+        "accuracy": 0.9946164199192463
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.0,
+        "accuracy": null
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.0,
+        "accuracy": null
+      }
+    ],
+    "V3": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7796191819464033,
+        "accuracy": 0.9712799638172772
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7796191819464033,
+        "accuracy": 0.9712799638172772
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7796191819464033,
+        "accuracy": 0.9712799638172772
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.7794428772919605,
+        "accuracy": 0.9714996607102465
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.7789139633286318,
+        "accuracy": 0.9721593481213219
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.7778561354019746,
+        "accuracy": 0.9725747960108794
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.764456981664316,
+        "accuracy": 0.9753228782287823
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.7503526093088858,
+        "accuracy": 0.9819078947368421
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.7494710860366713,
+        "accuracy": 0.9818866149141379
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.7484132581100141,
+        "accuracy": 0.9820965842167255
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.7433004231311706,
+        "accuracy": 0.9838709677419355
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.739950634696756,
+        "accuracy": 0.9859423397664999
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.739950634696756,
+        "accuracy": 0.9859423397664999
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7387165021156559,
+        "accuracy": 0.9863961813842482
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7129760225669958,
+        "accuracy": 0.9876360039564788
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.5879760225669958,
+        "accuracy": 0.9991004497751125
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.3988011283497884,
+        "accuracy": 0.9991158267020336
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.37605782792665726,
+        "accuracy": 0.9990623534927332
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.35842736248236956,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.3337447108603667,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.33110014104372354,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.32810296191819466,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.32210860366713684,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.25952045133991536,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.07510578279266572,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.07263751763046544,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.06964033850493653,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.06681946403385049,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.05059943582510578,
+        "accuracy": 1.0
+      }
+    ],
+    "V4": [
+      {
+        "pass_mark": 0,
+        "accepted_share": 0.7944287729196051,
+        "accuracy": 0.9764758100310696
+      },
+      {
+        "pass_mark": 5,
+        "accepted_share": 0.7944287729196051,
+        "accuracy": 0.9764758100310696
+      },
+      {
+        "pass_mark": 10,
+        "accepted_share": 0.7944287729196051,
+        "accuracy": 0.9764758100310696
+      },
+      {
+        "pass_mark": 15,
+        "accepted_share": 0.7944287729196051,
+        "accuracy": 0.9764758100310696
+      },
+      {
+        "pass_mark": 20,
+        "accepted_share": 0.7938998589562765,
+        "accuracy": 0.9771263602043082
+      },
+      {
+        "pass_mark": 25,
+        "accepted_share": 0.7937235543018336,
+        "accuracy": 0.9773434029320303
+      },
+      {
+        "pass_mark": 30,
+        "accepted_share": 0.7910789844851904,
+        "accuracy": 0.9792734566525518
+      },
+      {
+        "pass_mark": 35,
+        "accepted_share": 0.7822637517630465,
+        "accuracy": 0.9848997070092405
+      },
+      {
+        "pass_mark": 40,
+        "accepted_share": 0.7780324400564175,
+        "accuracy": 0.9861772037162928
+      },
+      {
+        "pass_mark": 45,
+        "accepted_share": 0.7769746121297603,
+        "accuracy": 0.9863852961198094
+      },
+      {
+        "pass_mark": 50,
+        "accepted_share": 0.7738011283497884,
+        "accuracy": 0.9881521986785144
+      },
+      {
+        "pass_mark": 55,
+        "accepted_share": 0.7693935119887165,
+        "accuracy": 0.9901466544454629
+      },
+      {
+        "pass_mark": 60,
+        "accepted_share": 0.7692172073342737,
+        "accuracy": 0.9903735961494384
+      },
+      {
+        "pass_mark": 65,
+        "accepted_share": 0.7690409026798307,
+        "accuracy": 0.990600641907382
+      },
+      {
+        "pass_mark": 70,
+        "accepted_share": 0.7660437235543018,
+        "accuracy": 0.9919447640966629
+      },
+      {
+        "pass_mark": 75,
+        "accepted_share": 0.7464739069111425,
+        "accuracy": 0.9938592347661785
+      },
+      {
+        "pass_mark": 80,
+        "accepted_share": 0.7080394922425952,
+        "accuracy": 0.9992529880478087
+      },
+      {
+        "pass_mark": 85,
+        "accepted_share": 0.48712976022566995,
+        "accuracy": 0.9992761491132827
+      },
+      {
+        "pass_mark": 90,
+        "accepted_share": 0.38769393511988715,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 91,
+        "accepted_share": 0.36618476727785615,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 92,
+        "accepted_share": 0.3644217207334274,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 93,
+        "accepted_share": 0.36230606488011285,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 94,
+        "accepted_share": 0.3600141043723554,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 95,
+        "accepted_share": 0.35754583921015515,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 96,
+        "accepted_share": 0.3540197461212976,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 97,
+        "accepted_share": 0.34978843441466856,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 98,
+        "accepted_share": 0.34520451339915376,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 99,
+        "accepted_share": 0.3381523272214386,
+        "accuracy": 1.0
+      },
+      {
+        "pass_mark": 100,
+        "accepted_share": 0.24964739069111425,
+        "accuracy": 1.0
+      }
+    ]
+  },
+  "failures": [
+    {
+      "bill": "syn_0_01554",
+      "dataset": "gst",
+      "field": "line_items[].cgst_amount #1",
+      "predicted": "38.54",
+      "truth": null,
+      "image": "failures/00068_gst_syn_0_01554.png"
+    },
+    {
+      "bill": "syn_0_01554",
+      "dataset": "gst",
+      "field": "line_items[].sgst_amount #1",
+      "predicted": "38.54",
+      "truth": null,
+      "image": "failures/00068_gst_syn_0_01554.png"
+    }
+  ],
+  "failures_v4": [
+    {
+      "bill": "syn_0_00269",
+      "dataset": "gst",
+      "field": "buyer.state_code",
+      "predicted": "09",
+      "truth": null,
+      "image": "failures/00015_gst_syn_0_00269.png"
+    }
+  ]
+}
