@@ -83,7 +83,7 @@ laptop without a GPU (see [Repeat our numbers](#repeat-our-numbers)).
 | Right when accepted (test: 1,138 bills, 39,443 values) | 91.6% | **99.84%** |
 | Silent errors (wrong values accepted, nobody told) | 2,704 | **41** |
 | Values accepted with no person | 82.1% | 64.2% |
-| **Fresh bills, never seen, scored once** (90 GST bills, 3,982 values) | 247 wrong | **1 wrong** (99.97% right, 70.2% accepted) |
+| **Fresh bills, never seen, scored once** (90 GST bills, 5,672 values) | 247 wrong of 4,570 accepted | **1 wrong of 3,982 accepted** (99.97% right, 70.2% accepted) |
 | Hidden instructions obeyed (24 attack bills) | 3 of 24 | **0 of 24** |
 
 ### Every version on the same test bills
@@ -133,7 +133,7 @@ more and being right, for every version:
 - **V3 was frozen before the test.** V4 was built after looking at test errors, so its test
   numbers are not a clean held-out result. That is why V4 was then checked on **90 fresh GST
   bills**, picked by hash before any read, with the rules locked by file hashes
-  (`docs/FROZEN.sha256`) and scored once: **1 wrong of 3,982**. Every change made after seeing
+  (`docs/FROZEN.sha256`) and scored once: **1 wrong of 3,982 accepted values**. Every change made after seeing
   the test is listed in `DECISIONS.md`.
 - **Where it fails:** most remaining errors are on blurred pages and on receipts whose answer
   key and page disagree. See `results/final_v4b/failures.csv`, the pictures in
