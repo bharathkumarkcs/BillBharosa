@@ -43,3 +43,13 @@ kaggle/eval/
 kaggle/missing_*.json
 release/
 kaggle/eval_*/
+
+# Working notes kept on this laptop only
+HANDOFF.md
+NEXT_STEPS.md
+NEXT_SESSION_PROMPT.md
+RULES.md
+BRD.md
+docs/writeup_draft.md
+docs/SUBMISSION.md
+docs/BillBharosa_*

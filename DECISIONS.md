@@ -1,6 +1,6 @@
 # Decisions
 
-Choices made where the BRD is silent (BRD section 1, rule 5). Newest last.
+Choices made where our requirements document (the BRD, kept private) is silent. Newest last.
 
 | ID | Package | Decision | Why |
 |---|---|---|---|

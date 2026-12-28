@@ -1,7 +1,7 @@
 # BillBharosa: zero silent errors when reading GST bills with Patram 1.5
 
 Patram Innovision, Track 3. Every number comes from `results/final_v4b/` (real Patram 1.5
-answers, test split). Longer notes: `docs/writeup_draft.md`; where to look: `docs/JUDGES.md`.
+answers, test split). Where to look: `docs/JUDGES.md`.
 
 ## 1. Problem
 

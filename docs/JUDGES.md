@@ -45,7 +45,7 @@ Source: `results/final_v4b/tables.md`.
 | India impact | Hidden instructions on the page are flagged, never obeyed | attack set, flag SUSPICIOUS_TEXT |
 | Demo and documents | App: upload, review queue, approval lock, history | `python run.py`, then http://127.0.0.1:8080 |
 | Demo and documents | One bill from the command line | `python check.py samples/bill_01.png` |
-| Demo and documents | Write-up (2 pages), longer notes and README | `docs/writeup.md`, `docs/writeup_draft.md`, `README.md` |
+| Demo and documents | Write-up (2 pages) and README | `docs/writeup.md`, `README.md` |
 
 ## Honest limits
 
