@@ -137,7 +137,7 @@ more and being right, for every version:
   the test is listed in `DECISIONS.md`.
 - **Where it fails:** most remaining errors are on blurred pages and on receipts whose answer
   key and page disagree. See `results/final_v4b/failures.csv`, the pictures in
-  `results/final_v4b/failures/` and section 5 of `docs/writeup.md`.
+  `results/final_v4b/failures/` and section 4 of `docs/writeup.md`.
 - **Trade-off:** CORD receipt photos are hard, so V4 accepts only 6% there, but none of those
   is wrong. BillBharosa sends a value to a person rather than guess.
 

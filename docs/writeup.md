@@ -15,6 +15,7 @@ lets code, not the model, decide which values may be accepted.
 
 1. **Several reads.** Patram reads each page as JSON, as a Markdown copy, and as a zoomed
    header band; zoomed item and total bands only for values still below the pass mark.
+   Patram may abstain: `null` (not printed) or `"UNREADABLE"`; code keeps both as signals.
 2. **One label per value:** Accept, Review, Abstain or Not on bill. Points come from agreement
    between reads (up to 50), a rule that proves the value (30: GST number check digit and
    state code, CGST = SGST, intra- vs inter-state, rate slabs, dates, bill maths) and
@@ -30,7 +31,9 @@ plus all rules, V3 BillBharosa frozen before the test, V4 BillBharosa after the 
 
 ## 3. Results
 
-Test split: 1,138 bills, 39,443 values, every field counted (names, addresses and items too).
+Test split: 1,138 bills, 39,443 values, every field counted (names, addresses and items too):
+GST invoices 197, SROIE 361, CORD v2 100, InvoiceBenchmark 64, Hindi/Kannada 40, attack 24,
+and our stress set of 342 damaged copies (blur, tilt, low resolution, photocopy, dark, fold).
 Answers came from a free Kaggle notebook (2 x T4, fp16, temperature 0) and are saved, so
 `python evaluate.py --mode full --backend cache_only --split test` repeats every number with
 no GPU.
@@ -47,6 +50,8 @@ no GPU.
   515 wrong values at V3's share and 1,276 at V4's.
 - **GST bills:** V4 accepts 70.8% at 99.95% right (4 wrong of 8,774); photos 66.5%.
 - **Fewer silent errors than Patram alone on every set**, for V3 and V4.
+- **Bad scans (stress set):** silent errors 1,671 to 17 at 99.9% right; blur 718 to 10,
+  tilt 304 to 5, low resolution 196 to 1, photocopy 155 to 1, dark and fold to 0.
 - **Whole bills:** 13.4% of bills need no person, none with a mistake; 0 of 24 hidden
   instructions obeyed (23 flagged); 22 of 27 wrong totals flagged (1 false alarm); 9 of 10
   non-bills caught. 38 of 1,128 pages (3.4%) hold any wrong accepted value.
